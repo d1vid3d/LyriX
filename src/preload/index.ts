@@ -93,6 +93,8 @@ const library: LibraryApi = {
   saveVolume: (volume: number): Promise<void> => ipcRenderer.invoke('settings:set-volume', volume),
   saveSidebarCollapsed: (collapsed: boolean): Promise<void> =>
     ipcRenderer.invoke('settings:set-sidebar-collapsed', collapsed),
+  saveSidebarWidth: (width: number): Promise<void> =>
+    ipcRenderer.invoke('settings:set-sidebar-width', width),
   saveUiState: (state: UiState): Promise<void> => ipcRenderer.invoke('settings:set-ui', state),
   savePlaybackSettings: (settings: PlaybackSettingsInput): Promise<void> =>
     ipcRenderer.invoke('settings:set-playback', settings),

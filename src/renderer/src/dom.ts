@@ -13,7 +13,8 @@ export interface AppElements {
 
   sidebarRoot: HTMLElement
   sidebarNav: HTMLElement
-  sidebarToggleButton: HTMLButtonElement
+  sidebarResizer: HTMLElement
+  appShell: HTMLElement
 
   gridView: HTMLElement
   detailView: HTMLElement
@@ -143,7 +144,8 @@ export function getAppElements(): AppElements {
 
     sidebarRoot: getElement<HTMLElement>('sidebar'),
     sidebarNav: getElement<HTMLElement>('sidebar-nav'),
-    sidebarToggleButton: getElement<HTMLButtonElement>('sidebar-toggle'),
+    sidebarResizer: getElement<HTMLElement>('sidebar-resizer'),
+    appShell: getElement<HTMLElement>('app-shell'),
 
     gridView: getElement<HTMLElement>('grid-view'),
     detailView: getElement<HTMLElement>('detail-view'),

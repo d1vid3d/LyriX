@@ -13,6 +13,11 @@ import type {
   PlaylistCreateResult
 } from './playlists'
 
+/** Sidebar rail geometry shared by the renderer and settings normalization. */
+export const SIDEBAR_MIN_WIDTH = 64
+export const SIDEBAR_DEFAULT_WIDTH = 224
+export const SIDEBAR_MAX_WIDTH = 360
+
 export interface Track {
   id: string
   title: string
@@ -169,6 +174,8 @@ export interface PlaybackSettingsInput {
 export interface Settings extends UiState {
   lastFolder: string | null
   volume: number
+  /** Live sidebar width in px; `sidebarCollapsed` is kept in sync for older builds. */
+  sidebarWidth: number
   sidebarCollapsed: boolean
   lyricPreference: LyricPreference
   translationEnabled: boolean
@@ -202,6 +209,7 @@ export interface LibraryApi {
   getSettings(): Promise<Settings>
   saveVolume(volume: number): Promise<void>
   saveSidebarCollapsed(collapsed: boolean): Promise<void>
+  saveSidebarWidth(width: number): Promise<void>
   saveUiState(state: UiState): Promise<void>
   savePlaybackSettings(settings: PlaybackSettingsInput): Promise<void>
   getSession(): Promise<RestoredSession | null>

@@ -3,14 +3,15 @@
 **Purpose:** theme variables and the presentation rules for the app shell, lyric view, Now Playing,
 source menu, and translation controls.
 
-**Owning source paths:** `src/renderer/src/style.css`, `src/renderer/styles/lyrics.css`,
+**Owning source paths:** `src/renderer/src/style.css`, `src/renderer/assets/`,
+`src/renderer/styles/lyrics.css`,
 `src/renderer/styles/lyricSourceMenu.css`, `src/renderer/styles/contextMenu.css`,
 `src/renderer/styles/queuePanel.css`, `src/renderer/styles/toast.css`,
 `src/renderer/styles/shortcutOverlay.css`, `src/renderer/styles/favorites.css`,
 `src/renderer/styles/dataDisclaimer.css`, `src/renderer/styles/history.css`,
 `src/renderer/styles/confirmDialog.css`.
 
-**Last verified:** 2026-11-10 against LyriX 0.1.0.
+**Last verified:** 2026-12-05 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md),
 [renderer/lyric-view.md](lyric-view.md), [renderer/lyric-source-menu.md](lyric-source-menu.md),
@@ -23,6 +24,15 @@ source menu, and translation controls.
 
 Theme variables (`--bg`, `--panel`, `--border`, `--text`, `--muted`, `--accent`), toolbar, views,
 album grid, artist rows, track lists, detail views, player bar, and scrollbars.
+
+Sidebar geometry variables: `--sidebar-width` (live, default 224px), `--sidebar-min-width` (64px),
+`--sidebar-max-width` (360px), and the 6 px resizer column. The resizer draws a 1 px resting line and
+an accent line on hover, focus, and drag (`body.is-resizing-sidebar`); it uses `cursor: col-resize`
+and disables selection while dragging. The sidebar top row is space-between: brand mark/wordmark on
+the left, Back/Forward on the right. Compact rails (below 184px) hide the whole top row (brand and
+Back/Forward) and drop labels/headings/badges. Rail rows are uniform 48 px squares:
+24 px nav icons, or a 48 px playlist cover that fills the rail width with rounded corners and no
+extra padding. Below 900px the CSS forces the same rail and hides the resizer.
 
 ## Lyric and Now Playing presentation (`src/renderer/styles/lyrics.css`)
 

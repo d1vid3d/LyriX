@@ -17,9 +17,9 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run format:check` | Passes (Prettier, code and configuration only). |
 | `npm run lint` | Passes (ESLint flat config, including type-aware TypeScript rules). |
 | `npm run typecheck` | Passes (main/preload and renderer projects). |
-| `npm test` | 727 tests pass across 70 files. |
+| `npm test` | 742 tests pass across 71 files. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
-| `npm run test:e2e` | Passes; 140 checks (Tier 1 smoke). |
+| `npm run test:e2e` | Passes; 144 checks (Tier 1 smoke). |
 | `npm run test:e2e:full` | Passes; 158 checks (Tier 2 regression). |
 | `npm run test:e2e:visual` | Passes; 29 checks (Tier 3 visual). |
 | `npm run dev` | Starts electron-vite and Electron. |
@@ -109,7 +109,8 @@ workflow scope is owned by [build-and-config.md](build-and-config.md).
 | `tests/playlistModels.test.ts` | Playlist row status/missing/search/summary/cover precedence and fallback, cover menu enablement, status-line read-only, queue/album/artist id conversions. |
 | `tests/detailKinds.test.ts` | Playlist detail-kind registration and id validation. |
 | `tests/segmentGroups.test.ts` | Syllable grouping; `spaceAfter` boundaries; trailing final group; empty input. |
-| `tests/settings.test.ts` | Volume clamping; missing/malformed files; invalid fields; empty sort values dropped; folder, view, sidebar-collapsed, lyric-preference, translation, shuffle, and repeat fallbacks; save normalization. Documents that unknown view and sort keys currently pass through main-side normalization and are validated by the renderer. |
+| `tests/settings.test.ts` | Volume clamping; missing/malformed files; invalid fields; empty sort values dropped; folder, view, sidebar-width clamp/legacy-collapsed fallback, sidebar-collapsed, lyric-preference, translation, shuffle, and repeat fallbacks; save normalization. Documents that unknown view and sort keys currently pass through main-side normalization and are validated by the renderer. |
+| `tests/sidebarResize.test.ts` | Width clamping, compact threshold, release snapping, and keyboard Home/End/arrow stepping for the resizable sidebar. |
 | `tests/translation.test.ts` | Time matching within/outside tolerance; equal-count index fallback; partial/none; missing and extra lines; blank and music-note lines; duet timestamps; untimed documents; custom options; non-mutating attachment with merged translations. |
 
 Tests that pin behavior which conflicts with a stated invariant are marked with an inline comment
@@ -155,7 +156,9 @@ Each script runs `npm run build` first. The harness layout is:
   PASS/FAIL runner with failure artifacts.
 - `tests/e2e/smoke.mjs` - Tier 1. Native file/folder dialogs are not driveable over CDP, so the
   playlist-cover checks seed the portable JSON stamp and JPEG, then rescan to exercise the sidebar,
-  header, media route, and removal fallback.
+  header, media route, and removal fallback. Sidebar chrome checks move Back/Forward into the
+  sidebar, drive the separator with Home/End/arrows and a pointer drag across the compact threshold,
+  assert the compact rail/logo/nav visibility, and confirm the width round-trips through settings.
 - `tests/e2e/full/index.mjs` — Tier 2 orchestrator; `library.mjs`, `playback.mjs`, and `views.mjs`
   hold the domain checks.
 - `tests/e2e/full/visual.mjs` — Tier 3.

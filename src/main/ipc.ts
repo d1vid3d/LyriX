@@ -27,11 +27,13 @@ import { revealTrackFile } from './reveal'
 import type { ScanCoordinator } from './scanCoordinator'
 import type { SessionStore } from './sessionStore'
 import type { TranslationSettingsInput } from '../shared/types'
+import { SIDEBAR_MIN_WIDTH } from '../shared/types'
 import {
   clampVolume,
   normalizeRepeat,
   normalizeShuffle,
   normalizeSidebarCollapsed,
+  normalizeSidebarWidth,
   normalizeTranslationLanguage,
   normalizeUiState,
   saveSettings
@@ -376,6 +378,20 @@ export function registerIpc(
       await saveSettings(store.settingsFile, store.settings)
     } catch (error) {
       console.error('[settings] Could not save sidebar state', error)
+    }
+  })
+
+  ipcMain.handle('settings:set-sidebar-width', async (_event, value: unknown) => {
+    const sidebarWidth = normalizeSidebarWidth(value)
+    store.settings = {
+      ...store.settings,
+      sidebarWidth,
+      sidebarCollapsed: sidebarWidth <= SIDEBAR_MIN_WIDTH
+    }
+    try {
+      await saveSettings(store.settingsFile, store.settings)
+    } catch (error) {
+      console.error('[settings] Could not save sidebar width', error)
     }
   })
 

@@ -20,6 +20,7 @@ import { PlayTracker } from '../history/playTracker'
 import { formatHistoryMeta } from '../history/relativeTime'
 import { LyricsController } from '../lyrics/lyricsController'
 import type { Album, Track } from '../../shared/types'
+import { SIDEBAR_DEFAULT_WIDTH } from '../../shared/types'
 import type { PlaylistDetailView, PlaylistSummary } from '../../shared/playlists'
 import type { RecentItem } from '../library/query'
 import { ContextActions } from '../menus/contextActions'
@@ -30,6 +31,8 @@ import { buildNavModel } from '../navigation/navModel'
 import { buildNavShortcuts, getAllNavItems, NAV_SECTIONS } from '../navigation/navRegistry'
 import { mouseButtonToCommand } from '../navigation/mouseNavigation'
 import { Sidebar } from '../navigation/sidebar'
+import { isCompactSidebar } from '../navigation/sidebarResizeModel'
+import { SidebarResizer } from '../navigation/sidebarResizer'
 import { HtmlAudioEngine } from '../player/engine'
 import { PlaybackQueue } from '../player/queue'
 import { DEFAULT_SHORTCUTS } from '../shortcuts/defaultShortcuts'
@@ -91,7 +94,8 @@ let queuePanelController: QueuePanelController
 let shellFeatures: ShellFeatures | null = null
 let openers: ContextMenuOpeners
 let sidebar: Sidebar
-let sidebarCollapsed = false
+let sidebarResizer: SidebarResizer
+let sidebarWidth = SIDEBAR_DEFAULT_WIDTH
 
 const isMac = /mac/i.test(navigator.platform)
 const navItems = getAllNavItems()
@@ -561,7 +565,6 @@ screen = new ScreenController({
 sidebar = new Sidebar({
   root: elements.sidebarRoot,
   nav: elements.sidebarNav,
-  toggleButton: elements.sidebarToggleButton,
   callbacks: {
     onActivate: (item) => {
       if (item.detail?.kind === 'playlist') {
@@ -575,14 +578,24 @@ sidebar = new Sidebar({
       if (actionId === 'new-playlist') void createPlaylistWithTracks('', [])
       else if (actionId === 'import-playlist') void importPlaylist()
     },
-    onItemMenu: (item, position) => openPlaylistSidebarMenu(item, position),
-    onToggleCollapsed: (collapsed) => {
-      sidebarCollapsed = collapsed
-      syncSidebar()
-      void window.library
-        .saveSidebarCollapsed(collapsed)
-        .catch((error) => console.error('[renderer] Could not save sidebar state', error))
-    }
+    onItemMenu: (item, position) => openPlaylistSidebarMenu(item, position)
+  }
+})
+
+sidebarResizer = new SidebarResizer({
+  shell: elements.appShell,
+  sidebar: elements.sidebarRoot,
+  handle: elements.sidebarResizer,
+  initialWidth: sidebarWidth,
+  onWidthChange: (width) => {
+    sidebarWidth = width
+  },
+  onWidthCommit: (width) => {
+    sidebarWidth = width
+    syncSidebar()
+    void window.library
+      .saveSidebarWidth(width)
+      .catch((error) => console.error('[renderer] Could not save sidebar width', error))
   }
 })
 
@@ -602,7 +615,8 @@ library = new LibraryController({
     elements.volumeSlider.value = String(settings.volume)
     queue.setShuffle(settings.shuffle)
     queue.setRepeat(settings.repeat)
-    sidebarCollapsed = settings.sidebarCollapsed
+    sidebarWidth = settings.sidebarWidth
+    sidebarResizer.setWidth(sidebarWidth)
     toolbar.applyUiSettings(settings)
     syncSidebar()
     lyricsController.setPreference(settings.lyricPreference, { persist: false })
@@ -909,7 +923,7 @@ function syncSidebar(): void {
         tracks: trackCount,
         favorites: favoritesController.getState().ids.size
       },
-      collapsed: sidebarCollapsed,
+      collapsed: isCompactSidebar(sidebarWidth),
       isMac,
       sections: [
         ...NAV_SECTIONS,
@@ -1018,6 +1032,7 @@ window.addEventListener('beforeunload', () => {
   for (const dispose of disposers) dispose()
   toolbar.dispose()
   sidebar.destroy()
+  sidebarResizer.destroy()
   nowPlaying.destroy()
   lyricView.destroy()
   tracksList.destroy()

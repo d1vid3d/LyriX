@@ -9,8 +9,9 @@ renderers.
 `src/renderer/src/toolbar.ts`, `src/renderer/src/libraryController.ts`,
 `src/renderer/src/screen.ts`, `src/renderer/src/views/`, `src/renderer/src/format.ts`,
 `src/renderer/navigation/` (`navRegistry.ts`, `navModel.ts`, `navIcons.ts`, `sidebar.ts`,
-`navigationHistory.ts`, `detailKinds.ts`, `scrollRestore.ts`, `mouseNavigation.ts`),
-`src/renderer/library/artistTracks.ts`.
+`sidebarResizer.ts`, `sidebarResizeModel.ts`, `navigationHistory.ts`, `detailKinds.ts`,
+`scrollRestore.ts`, `mouseNavigation.ts`), `src/renderer/library/artistTracks.ts`,
+`src/renderer/assets/lyrix-mark.svg`.
 
 **Last verified:** 2026-12-05 against LyriX 0.1.0.
 
@@ -21,24 +22,31 @@ renderers.
 
 ## Shell layout (`src/renderer/index.html`, `src/renderer/src/style.css`)
 
-The app is one CSS-grid shell (`.app-shell`) with four named areas:
+The app is one CSS-grid shell (`.app-shell`) with five named areas:
 
 | Area | Element | Contents |
 | --- | --- | --- |
-| `header` | `<header class="toolbar app-header">` | Back/Forward, Open Folder, Rescan, status/progress, sort, search, help. |
-| `sidebar` | `<aside id="sidebar">` containing `<nav aria-label="Library navigation">` | Collapse toggle and registry-rendered sections/footer. |
+| `header` | `<header class="toolbar app-header">` | Open Folder, Rescan, status/progress, sort, search, help. |
+| `sidebar` | `<aside id="sidebar">` containing `<nav aria-label="Library navigation">` | Brand mark + wordmark, Back/Forward, and registry-rendered sections/footer. |
+| `resizer` | `<div id="sidebar-resizer" role="separator">` | Draggable splitter between the sidebar and main. |
 | `main` | `<main class="content">` | Existing views, detail views, Now Playing, and the queue panel. |
 | `player` | `<footer class="player">` | Player bar, transport, seek/volume. |
 
-Shell sizes are variables only: `--sidebar-width` (224px), `--sidebar-width-collapsed` (64px),
-`--header-height` (56px), and `--player-height` (64px). The grid uses
-`header / sidebar / main / player` rows and `sidebar / main` columns. The sidebar root gets
-`.sidebar--collapsed`; the shell switches to `--sidebar-width-collapsed` using `:has()`. Below
-`900px` the grid and label/badge visibility collapse automatically in CSS, independent of the
-persisted toggle. The sidebar's `<nav>` is its own vertical scroller.
+Shell sizes are variables only: `--sidebar-width` (live, default 224px), `--sidebar-min-width`
+(64px), `--sidebar-max-width` (360px), `--header-height` (56px), and `--player-height` (64px). The
+grid uses `header`, `sidebar`, `resizer`, `main`, and `player` areas with
+`sidebar / 6px resizer / main` columns. `SidebarResizer` owns the live width: pointer drag,
+`←/→` steps, `Home`/`End`, and double-click/Enter toggle between the 64px rail and the last open
+width. Crossing below 184px collapses instantly to the 64px rail while the drag continues; dragging
+back past the threshold re-expands. The rail hides the entire top row (brand, wordmark, and
+Back/Forward) and labels/headings/badges.
+Rail rows are uniform 48 px squares: 24 px nav icons, or a 48 px playlist cover with rounded corners
+and no inner padding. Below `900px` the CSS forces the rail width and hides the resizer; the
+persisted width returns when the window grows. The sidebar's `<nav>` is its own vertical scroller.
 
 The segmented view switcher is not part of the header anymore; the sidebar owns view selection.
-Header Back/Forward are the only navigation buttons. Detail views render no separate Back button.
+Back/Forward live in the sidebar top row and are the only navigation buttons. Detail views render no
+separate Back button.
 
 ## Composition root (`src/renderer/src/main.ts`)
 
@@ -53,14 +61,16 @@ Header Back/Forward are the only navigation buttons. Detail views render no sepa
 - Uses `contextMenus.ts` for every menu trigger and `shellFeatures.ts` for shortcut commands, the
   Escape layer stack, session tracking, and Media Session wiring.
 - Builds the sidebar model from the navigation registry, the current route, library counts, the
-  favorites count, and the persisted collapsed flag; refreshes it from screen refreshes and
+  favorites count, and the live width's compact state; refreshes it from screen refreshes and
   favorites changes.
+- Constructs `SidebarResizer` against the shell, sidebar, and separator, restores the persisted
+  width, and persists committed widths through `saveSidebarWidth`.
 - Appends generated navigation shortcuts to the default shortcut table before constructing the
   help overlay and shortcut controller.
 - Subscribes to engine, library, lyric, queue, and queue-panel events, starts the restore/session/
   media flow after `library.initialize()`, and cleans up on `beforeunload`.
-- `applySettings` restores volume, shuffle/repeat, view/sort, sidebar collapsed state, lyric
-  preference, and translation settings without writing them back to disk.
+- `applySettings` restores volume, shuffle/repeat, view/sort, sidebar width, lyric preference, and
+  translation settings without writing them back to disk.
 - Wires the DOM-free favorites/status controllers, the Favorites view/list, the disclaimer modal,
   and every heart surface; favorites state changes sync rendered hearts and refresh the library
   index/Favorites view/sidebar badge without touching the library snapshot.
@@ -80,8 +90,8 @@ wiring by [renderer/shortcuts.md](shortcuts.md) and
 
 `getAppElements()` returns a typed `AppElements` object. It looks up every required element by id
 once and throws `Missing element #<id>` immediately when the markup is incomplete. `AppElements`
-includes the header Back/Forward buttons, sidebar root/nav/toggle, and the link-style player-bar and
-Now Playing artist/album buttons.
+includes the sidebar Back/Forward buttons, sidebar root/nav/resizer, shell, and the link-style
+player-bar and Now Playing artist/album buttons.
 
 ## Navigation registry (`src/renderer/navigation/navRegistry.ts`)
 
@@ -140,14 +150,18 @@ section/footer item models. Rules:
 - The active item gets `active: true` and `ariaCurrent: 'page'`; all others get `null`.
 - Badges come from the badge source and are omitted when the count is zero, negative, missing, or
   not finite.
-- `collapsed` is passed through; shortcut labels are formatted from the generated definitions.
+- `collapsed` is passed through and means "compact rail": labels, headings, badges, the wordmark, and
+  Back/Forward are hidden. Shortcut labels are formatted from the generated definitions.
 
 `Sidebar` renders the model into the existing `<nav>` and footer. Items are real buttons with a
 visible label, badge, icon, `title` tooltip (`label (shortcut)`), and `aria-current="page"` when
 active. An item with `thumbnailUrl` (playlists) renders a 24 px rounded `<img>` instead of the SVG
 icon and swaps back to the icon when the image fails. Up/Down/Home/End move roving focus within the
-sidebar; Enter/Space use native button activation. Clicking the toggle reports the next collapsed
-state; the composition root owns persistence. The component knows nothing about controllers.
+sidebar; Enter/Space use native button activation. The component knows nothing about controllers.
+
+`SidebarResizer` (`sidebarResizer.ts`) owns the splitter. It captures the pointer, applies
+`--sidebar-width` to the shell, toggles `.sidebar--collapsed` and `aria-valuenow`, and reports live
+and committed widths. `sidebarResizeModel.ts` holds the pure clamp/snap/compact/keyboard-step rules.
 
 ## Detail kind registry (`src/renderer/navigation/detailKinds.ts`)
 
@@ -207,7 +221,7 @@ Owns the current history and exposes `getActiveView`, `setActiveView`, `getDetai
 - `resetStack` resets to one entry for the current view (Open Folder). `pruneInvalidRoutes` turns
   invalid detail entries back into their parent lists after a library snapshot.
 - Now Playing is an overlay and never creates a history entry.
-- Header Back/Forward disabled states come from `canGoBack()`/`canGoForward()`.
+- Sidebar Back/Forward disabled states come from `canGoBack()`/`canGoForward()`.
 - `Alt+ArrowLeft`/`Alt+ArrowRight` and mouse side buttons 3/4 call Back/Forward. The mouse mapping
   is pure in `mouseNavigation.ts`; the window `mouseup` glue calls `preventDefault`.
 

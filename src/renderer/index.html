@@ -12,35 +12,6 @@
   <body>
     <div id="app-shell" class="app-shell">
       <header class="toolbar app-header">
-        <div class="nav-buttons">
-          <button
-            id="nav-back"
-            class="icon-button"
-            type="button"
-            aria-label="Back"
-            aria-keyshortcuts="Alt+ArrowLeft"
-            title="Back (Alt+←)"
-            disabled
-          >
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
-            </svg>
-          </button>
-          <button
-            id="nav-forward"
-            class="icon-button"
-            type="button"
-            aria-label="Forward"
-            aria-keyshortcuts="Alt+ArrowRight"
-            title="Forward (Alt+→)"
-            disabled
-          >
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z" />
-            </svg>
-          </button>
-        </div>
-
         <button id="open-folder" type="button">Open Folder</button>
         <button id="rescan" class="secondary" type="button" disabled>Rescan</button>
         <span id="status" class="status" role="status">No folder selected</span>
@@ -71,22 +42,53 @@
 
       <aside id="sidebar" class="sidebar" aria-label="Sidebar">
         <div class="sidebar__top">
-          <button
-            id="sidebar-toggle"
-            class="icon-button sidebar__toggle"
-            type="button"
-            aria-label="Collapse sidebar"
-            aria-expanded="true"
-            aria-controls="sidebar-nav"
-            title="Collapse sidebar"
-          >
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
-            </svg>
-          </button>
+          <div class="sidebar__brand">
+            <img class="sidebar__brand-mark" src="./assets/lyrix-mark.svg" alt="" />
+            <span class="sidebar__brand-text">Lyrix</span>
+          </div>
+          <div class="nav-buttons sidebar__nav-buttons">
+            <button
+              id="nav-back"
+              class="icon-button"
+              type="button"
+              aria-label="Back"
+              aria-keyshortcuts="Alt+ArrowLeft"
+              title="Back (Alt+←)"
+              disabled
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+              </svg>
+            </button>
+            <button
+              id="nav-forward"
+              class="icon-button"
+              type="button"
+              aria-label="Forward"
+              aria-keyshortcuts="Alt+ArrowRight"
+              title="Forward (Alt+→)"
+              disabled
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z" />
+              </svg>
+            </button>
+          </div>
         </div>
         <nav id="sidebar-nav" class="sidebar__nav" aria-label="Library navigation"></nav>
       </aside>
+
+      <div
+        id="sidebar-resizer"
+        class="sidebar-resizer"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize sidebar"
+        aria-valuemin="64"
+        aria-valuemax="360"
+        aria-valuenow="224"
+        tabindex="0"
+      ></div>
 
       <main class="content app-main">
         <section id="grid-view" class="view grid-view">

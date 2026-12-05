@@ -1,10 +1,12 @@
 import type { RepeatMode, Settings, UiState } from '../shared/types'
+import { SIDEBAR_DEFAULT_WIDTH, SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH } from '../shared/types'
 import type { LyricPreference } from '../shared/lyrics/sources'
 import { readJsonFile, writeJsonAtomic } from './json-file'
 
 const DEFAULT_SETTINGS: Settings = {
   lastFolder: null,
   volume: 1,
+  sidebarWidth: SIDEBAR_DEFAULT_WIDTH,
   sidebarCollapsed: false,
   lastView: 'albums',
   sortByView: {},
@@ -32,6 +34,14 @@ export function normalizeShuffle(value: unknown): boolean {
 
 export function normalizeSidebarCollapsed(value: unknown): boolean {
   return value === true
+}
+
+/** Clamps a persisted width; missing width falls back to the legacy collapsed boolean. */
+export function normalizeSidebarWidth(value: unknown, legacyCollapsed?: unknown): number {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, Math.round(value)))
+  }
+  return normalizeSidebarCollapsed(legacyCollapsed) ? SIDEBAR_MIN_WIDTH : SIDEBAR_DEFAULT_WIDTH
 }
 
 export function normalizeRepeat(value: unknown): RepeatMode {
@@ -68,6 +78,7 @@ export function normalizeUiState(value: unknown): UiState {
 }
 
 function normalize(value: Partial<Settings> | null): Settings {
+  const sidebarWidth = normalizeSidebarWidth(value?.sidebarWidth, value?.sidebarCollapsed)
   return {
     lastFolder:
       typeof value?.lastFolder === 'string' && value.lastFolder.trim() !== ''
@@ -75,7 +86,8 @@ function normalize(value: Partial<Settings> | null): Settings {
         : null,
     volume: clampVolume(value?.volume ?? DEFAULT_SETTINGS.volume),
     ...normalizeUiState(value),
-    sidebarCollapsed: normalizeSidebarCollapsed(value?.sidebarCollapsed),
+    sidebarWidth,
+    sidebarCollapsed: sidebarWidth <= SIDEBAR_MIN_WIDTH,
     lyricPreference: normalizeLyricPreference(value?.lyricPreference),
     translationEnabled: value?.translationEnabled === true,
     translationLanguage: normalizeTranslationLanguage(value?.translationLanguage),

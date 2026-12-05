@@ -56,17 +56,121 @@ async function main(runner, ctx) {
     JSON.stringify(['Library', 'Collections', 'Playlists'])
   )
 
-  await clickSelector(cdp, '#sidebar-toggle')
-  await cdp.waitFor(
-    'sidebar collapses',
-    `document.querySelector('#sidebar').classList.contains('sidebar--collapsed') &&
-      document.querySelector('#sidebar-toggle').getAttribute('aria-expanded') === 'false'`
+  const sidebarChrome = await cdp.evaluate(`(() => ({
+    brandSrc: document.querySelector('#sidebar .sidebar__brand-mark')?.getAttribute('src') ?? '',
+    wordmark: document.querySelector('#sidebar .sidebar__brand-text')?.textContent ?? '',
+    backInSidebar: Boolean(document.querySelector('#sidebar #nav-back')),
+    forwardInSidebar: Boolean(document.querySelector('#sidebar #nav-forward')),
+    navInHeader: Boolean(document.querySelector('.app-header #nav-back')),
+    width: getComputedStyle(document.querySelector('#app-shell')).getPropertyValue('--sidebar-width').trim()
+  }))()`)
+  runner.check(
+    'sidebar shows the app mark and wordmark',
+    (sidebarChrome.brandSrc.includes('lyrix-mark') ||
+      sidebarChrome.brandSrc.startsWith('data:image/svg+xml')) &&
+      sidebarChrome.wordmark === 'Lyrix',
+    JSON.stringify(sidebarChrome)
   )
-  await clickSelector(cdp, '#sidebar-toggle')
+  runner.check(
+    'back and forward live in the sidebar top row',
+    sidebarChrome.backInSidebar && sidebarChrome.forwardInSidebar && !sidebarChrome.navInHeader,
+    JSON.stringify(sidebarChrome)
+  )
+  runner.equal('sidebar starts at the default width', sidebarChrome.width, '224px')
+
+  await cdp.evaluate(`(() => {
+    const handle = document.querySelector('#sidebar-resizer')
+    handle.focus()
+    handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
+  })()`)
   await cdp.waitFor(
-    'sidebar expands',
+    'sidebar collapses to the rail',
+    `document.querySelector('#sidebar').classList.contains('sidebar--collapsed') &&
+      document.querySelector('#sidebar-resizer').getAttribute('aria-valuenow') === '64' &&
+      getComputedStyle(document.querySelector('.sidebar__top')).display === 'none'`
+  )
+  runner.check(
+    'collapsed sidebar removes the brand row and nav buttons',
+    await cdp.evaluate(
+      `getComputedStyle(document.querySelector('.sidebar__top')).display === 'none' &&
+        document.querySelector('#nav-back').getBoundingClientRect().width === 0 &&
+        document.querySelector('.sidebar__brand-mark').getBoundingClientRect().width === 0`
+    )
+  )
+
+  await cdp.evaluate(`(() => {
+    const handle = document.querySelector('#sidebar-resizer')
+    handle.focus()
+    handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+  })()`)
+  await cdp.waitFor(
+    'sidebar expands to the maximum width',
     `!document.querySelector('#sidebar').classList.contains('sidebar--collapsed') &&
-      document.querySelector('#sidebar-toggle').getAttribute('aria-expanded') === 'true'`
+      document.querySelector('#sidebar-resizer').getAttribute('aria-valuenow') === '360' &&
+      getComputedStyle(document.querySelector('.sidebar__nav-buttons')).display !== 'none'`
+  )
+
+  await cdp.evaluate(`(() => {
+    const handle = document.querySelector('#sidebar-resizer')
+    handle.focus()
+    handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+    handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+  })()`)
+  await cdp.waitFor(
+    'sidebar width persists through settings',
+    `(async () => (await window.library.getSettings()).sidebarWidth === 328)()`
+  )
+  await cdp.evaluate(`(() => {
+    const handle = document.querySelector('#sidebar-resizer')
+    handle.focus()
+    handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
+    handle.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+  })()`)
+  await cdp.waitFor(
+    'double click restores the last open width',
+    `document.querySelector('#sidebar-resizer').getAttribute('aria-valuenow') === '328' &&
+      !document.querySelector('#sidebar').classList.contains('sidebar--collapsed')`
+  )
+
+  // Dragging across the compact threshold must collapse instantly, not on release.
+  const resizerPoint = await cdp.evaluate(`(() => {
+    const rect = document.querySelector('#sidebar-resizer').getBoundingClientRect()
+    return { x: rect.x + rect.width / 2, y: rect.y + 40 }
+  })()`)
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mousePressed',
+    x: resizerPoint.x,
+    y: resizerPoint.y,
+    button: 'left',
+    buttons: 1,
+    clickCount: 1
+  })
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mouseMoved',
+    x: resizerPoint.x - 200,
+    y: resizerPoint.y,
+    button: 'left',
+    buttons: 1
+  })
+  await cdp.waitFor(
+    'sidebar collapses while the drag is still held',
+    `document.querySelector('#sidebar').classList.contains('sidebar--collapsed') &&
+      document.querySelector('#sidebar-resizer').getAttribute('aria-valuenow') === '64'`
+  )
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mouseReleased',
+    x: resizerPoint.x - 200,
+    y: resizerPoint.y,
+    button: 'left',
+    buttons: 0,
+    clickCount: 1
+  })
+  await cdp.evaluate(
+    `document.querySelector('#sidebar-resizer').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))`
+  )
+  await cdp.waitFor(
+    'double click reopens after the drag collapse',
+    `document.querySelector('#sidebar-resizer').getAttribute('aria-valuenow') === '328'`
   )
 
   runner.step('open album and start playback')

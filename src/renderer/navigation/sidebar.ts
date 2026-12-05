@@ -5,7 +5,6 @@ import type { MenuPosition } from '../ui/contextMenu'
 
 export interface SidebarCallbacks {
   onActivate(item: NavItemModel): void
-  onToggleCollapsed(collapsed: boolean): void
   onSectionAction?(sectionId: string, actionId: string): void
   onItemMenu?(item: NavItemModel, position: MenuPosition): void
 }
@@ -13,7 +12,6 @@ export interface SidebarCallbacks {
 export interface SidebarDeps {
   root: HTMLElement
   nav: HTMLElement
-  toggleButton: HTMLButtonElement
   callbacks: SidebarCallbacks
 }
 
@@ -41,21 +39,14 @@ export class Sidebar {
 
   constructor(deps: SidebarDeps) {
     this.deps = deps
-    deps.toggleButton.addEventListener('click', () => {
-      const collapsed = !deps.root.classList.contains('sidebar--collapsed')
-      deps.callbacks.onToggleCollapsed(collapsed)
-    })
     deps.nav.addEventListener('keydown', this.handleNavKeydown)
   }
 
   update(model: NavModel): void {
     const focusedId = this.focusedItemId()
-    const { root, toggleButton } = this.deps
+    const { root } = this.deps
 
     root.classList.toggle('sidebar--collapsed', model.collapsed)
-    toggleButton.setAttribute('aria-expanded', String(!model.collapsed))
-    toggleButton.setAttribute('aria-label', model.collapsed ? 'Expand sidebar' : 'Collapse sidebar')
-    toggleButton.title = model.collapsed ? 'Expand sidebar' : 'Collapse sidebar'
 
     const fragment = document.createDocumentFragment()
     for (const section of model.sections) fragment.append(this.renderSection(section))
@@ -163,6 +154,7 @@ export class Sidebar {
     label.textContent = item.label
 
     if (item.thumbnailUrl) {
+      button.classList.add('sidebar__item--thumb')
       button.append(this.renderThumbnail(item), label)
     } else {
       button.append(createIcon(item.icon), label)

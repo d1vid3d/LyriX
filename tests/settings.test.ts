@@ -7,6 +7,7 @@ import {
   loadSettings,
   normalizeRepeat,
   normalizeShuffle,
+  normalizeSidebarWidth,
   saveSettings
 } from '../src/main/settings'
 import type { RepeatMode, Settings } from '../src/shared/types'
@@ -16,6 +17,7 @@ const DEFAULTS: Settings = {
   volume: 1,
   lastView: 'albums',
   sortByView: {},
+  sidebarWidth: 224,
   sidebarCollapsed: false,
   lyricPreference: 'sidecar',
   translationEnabled: false,
@@ -84,6 +86,7 @@ describe('loadSettings', () => {
       volume: 1,
       lastView: 'albums',
       sortByView: { tracks: 'title' },
+      sidebarWidth: 224,
       sidebarCollapsed: false,
       lyricPreference: 'sidecar',
       translationEnabled: false,
@@ -107,6 +110,43 @@ describe('loadSettings', () => {
       expect((await loadSettings(settingsPath())).sidebarCollapsed).toBe(expected)
     }
   )
+
+  it.each([
+    [200, 200],
+    [64, 64],
+    [360, 360],
+    [20, 64],
+    [999, 360],
+    [180.6, 181],
+    [Number.NaN, 224],
+    [undefined, 224]
+  ] as Array<[unknown, number]>)('normalizes sidebarWidth %j to %j', (value, expected) => {
+    expect(normalizeSidebarWidth(value)).toBe(expected)
+  })
+
+  it('derives the width from the legacy collapsed flag and syncs it back', async () => {
+    await writeJson({ sidebarCollapsed: true })
+    const collapsed = await loadSettings(settingsPath())
+    expect(collapsed).toMatchObject({ sidebarWidth: 64, sidebarCollapsed: true })
+
+    await writeJson({ sidebarCollapsed: false })
+    const open = await loadSettings(settingsPath())
+    expect(open).toMatchObject({ sidebarWidth: 224, sidebarCollapsed: false })
+  })
+
+  it('persists a dragged width and keeps the collapsed flag compatible', async () => {
+    await saveSettings(settingsPath(), { ...DEFAULTS, sidebarWidth: 300 })
+    expect(await loadSettings(settingsPath())).toMatchObject({
+      sidebarWidth: 300,
+      sidebarCollapsed: false
+    })
+
+    await saveSettings(settingsPath(), { ...DEFAULTS, sidebarWidth: 64 })
+    expect(await loadSettings(settingsPath())).toMatchObject({
+      sidebarWidth: 64,
+      sidebarCollapsed: true
+    })
+  })
 
   it.each([
     [true, true],
@@ -254,6 +294,7 @@ describe('saveSettings', () => {
       volume: 0,
       lastView: 'albums',
       sortByView: { artists: 'name' },
+      sidebarWidth: 224,
       sidebarCollapsed: false,
       lyricPreference: 'sidecar',
       translationEnabled: false,

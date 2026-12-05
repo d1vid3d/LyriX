@@ -19,7 +19,8 @@ albums.
 | `CachedTrack` | Tag values plus `mtimeMs` and `size` for cache validation. |
 | `LibraryCache` | `version`, `folder`, `tracks: Record<absolutePath, CachedTrack>`. |
 | `UiState` | `lastView`, `sortByView`. |
-| `Settings` | `UiState` + `lastFolder`, `volume`, `sidebarCollapsed`, `lyricPreference`, `translationEnabled`, `translationLanguage`, `shuffle`, `repeat`. |
+| `Settings` | `UiState` + `lastFolder`, `volume`, `sidebarWidth`, `sidebarCollapsed`, `lyricPreference`, `translationEnabled`, `translationLanguage`, `shuffle`, `repeat`. |
+| `Sidebar width constants` | `SIDEBAR_MIN_WIDTH` (64), `SIDEBAR_DEFAULT_WIDTH` (224), `SIDEBAR_MAX_WIDTH` (360), shared by settings normalization and the renderer. |
 | `RepeatMode` | `"off"`, `"all"`, or `"one"` (shared by settings and the renderer queue). |
 | `QueueContext` | `kind` (`album`/`artist`/`tracks`/`search`/`favorites`/`recent`/`playlist`/`other`) and `label`; shared because the session serializes it. |
 | `QueueOrigin` | `"context"`, `"playNext"`, or `"added"`. |

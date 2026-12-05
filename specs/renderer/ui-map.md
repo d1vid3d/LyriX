@@ -14,12 +14,15 @@ and components named below.
 
 ## Markup regions (`src/renderer/index.html`)
 
-- **Shell** — `.app-shell` CSS grid with `header`, `sidebar`, `main`, and `player` areas.
-- **Header** — Back, Forward, Open Folder, Rescan, status, scan progress, sort select, search, and a
-  `?` keyboard-shortcuts button. The segmented view switcher is gone.
-- **Sidebar** — collapsible `<aside>` with a toggle and a `<nav aria-label="Library navigation">`
-  rendered from the navigation registry: Library (Albums, Artists, Tracks), Collections
-  (Favorites, Recently played), and a dynamic Playlists section. Playlist items carry a square
+- **Shell** — `.app-shell` CSS grid with `header`, `sidebar`, `resizer`, `main`, and `player` areas.
+- **Header** — Open Folder, Rescan, status, scan progress, sort select, search, and a `?`
+  keyboard-shortcuts button. Back/Forward moved to the sidebar. The segmented view switcher is gone.
+- **Sidebar** — draggable `<aside>` with a brand row (logo mark + “Lyrix” wordmark and Back/Forward)
+  and a `<nav aria-label="Library navigation">` rendered from the navigation registry: Library
+  (Albums, Artists, Tracks), Collections (Favorites, Recently played), and a dynamic Playlists
+  section. A 6 px separator drags the width from the 64 px rail to 360 px; below 184 px the row labels
+  and the whole top row (brand + Back/Forward) hide, and each rail row becomes a 48 px square
+  with a 24 px icon or a 48 px playlist cover. Playlist items carry a square
   thumbnail (custom cover, else first-track album art, else the playlist icon), a track-count
   badge, and context menu; the section header exposes New and Import actions and shows "No
   playlists yet" when empty.
@@ -32,7 +35,7 @@ and components named below.
   Clear history, Play/Shuffle, a virtualized history list with play-count/relative-time meta, and
   off/empty states with a Start-recording action.
 - **Album detail** — cover, title/artist/year, Play and Shuffle, ordered track list (no inline
-  Back button; header Back/Forward handle history).
+  Back button; sidebar Back/Forward handle history).
 - **Artist detail** — artist name/counts, Play and Shuffle, album grid (no inline Back button).
 - **Playlist detail** - cover button with a Change cover overlay, inline-editable name,
   summary/status, Play/Shuffle/More, a virtualized playlist list with drag/remove/missing variants,
@@ -112,13 +115,19 @@ listener; component-local keys are listed separately. The full table and matchin
 | Drag a playlist row's handle | Reorder with an insertion indicator; `Escape` cancels. |
 | Double-click/Enter on a playlist row | Play that row from the visible list. |
 | `Delete`/`Backspace` on a playlist row | Remove it from the playlist. |
+| Drag the sidebar separator | Resize from the 64 px rail to 360 px; crossing below 184 px collapses instantly to the rail while the drag continues. |
+| `←`/`→` on the focused sidebar separator | Step width by 16 px (`←` from the open edge collapses to the rail). |
+| `Home`/`End` on the sidebar separator | Jump to the rail or maximum width. |
+| Double-click/`Enter`/`Space` on the sidebar separator | Toggle the rail and the last open width. |
 
 ## Accessibility details
 
 - Sidebar items are buttons with an accessible label, a native `title` tooltip containing the label
   and shortcut, and `aria-current="page"` only on the active destination. Detail views keep their
-  parent item current. The collapse toggle uses `aria-expanded` plus a state-driven label/title.
-- Header Back/Forward buttons are disabled at the history edges and expose shortcut tooltips.
+  parent item current. The sidebar separator uses `role="separator"` with
+  `aria-orientation="vertical"`, `aria-label`, `aria-valuemin/max/now`, and full keyboard control.
+- Sidebar Back/Forward buttons are disabled at the history edges and expose shortcut tooltips; they
+  hide (with `Alt+←/→` still working) when the sidebar is a compact rail.
 - Playlist sidebar items use `aria-current="page"` when their detail is open; the section actions
   and row menus are real buttons/menu items. Thumbnails are decorative (`alt=""`) because the button
   already exposes the playlist name. The header cover is a button with an explicit

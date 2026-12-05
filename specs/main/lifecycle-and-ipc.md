@@ -107,6 +107,8 @@ subscribe.
 | `lyrics:set-translation-choice` | `trackId: unknown`, `sourceId: string \| null` | `void` |
 | `settings:get` | — | `Settings` |
 | `settings:set-volume` | `volume: unknown` | `void` (clamped) |
+| `settings:set-sidebar-width` | `width: unknown` | `void` (clamped 64–360; refreshes the legacy collapsed flag) |
+| `settings:set-sidebar-collapsed` | `collapsed: unknown` | `void` (legacy boolean flag) |
 | `settings:set-ui` | `UiState` candidate | `void` (normalized) |
 | `settings:set-playback` | `{ shuffle: unknown, repeat: unknown }` | `void` (normalized) |
 | `settings:set-lyric-preference` | `preference: unknown` | `void` (validated) |
@@ -165,6 +167,8 @@ The preload exposes exactly one global, `window.library`, typed by `LibraryApi`:
 | `exportPlaylist(id)` / `importPlaylist()` | `playlists:export` / `import` | Native dialogs live in main; only counts/ids cross. |
 | `getSettings()` | `settings:get` | Returns normalized settings. |
 | `saveVolume(volume)` | `settings:set-volume` | Main clamps the value. |
+| `saveSidebarWidth(width)` | `settings:set-sidebar-width` | Main clamps to 64–360 and syncs the collapsed flag. |
+| `saveSidebarCollapsed(collapsed)` | `settings:set-sidebar-collapsed` | Legacy boolean; the renderer now saves the width. |
 | `saveUiState(state)` | `settings:set-ui` | Main normalizes the value. |
 | `savePlaybackSettings({ shuffle, repeat })` | `settings:set-playback` | Main normalizes both fields and writes atomically. |
 | `getLyricSources(trackId)` | `lyrics:get-sources` | Returns ordered source options and selection context, or `null`. |
