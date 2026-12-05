@@ -24,6 +24,18 @@ export const DEFAULT_SHORTCUTS: readonly ShortcutDefinition[] = [
     keys: [{ key: 'p' }, { key: 'ArrowLeft', mod: true }]
   },
   {
+    id: 'navigateBack',
+    label: 'Back',
+    category: 'Navigation',
+    keys: [{ key: 'ArrowLeft', alt: true }]
+  },
+  {
+    id: 'navigateForward',
+    label: 'Forward',
+    category: 'Navigation',
+    keys: [{ key: 'ArrowRight', alt: true }]
+  },
+  {
     id: 'seekBackward',
     label: 'Seek back 10 seconds',
     category: 'Navigation',

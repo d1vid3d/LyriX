@@ -85,6 +85,11 @@ states, shuffle/repeat state, queue toggle state, duration, seek value, and time
 current track, playing state, queue snapshot, next/previous availability, and queue-panel open state
 through callbacks.
 
+- The current-track title opens Now Playing; the artist name is a separate link-style button that
+  navigates to that artist's detail.
+- The Now Playing artist and album lines are link-style buttons too; they close Now Playing first and
+  then navigate. Missing targets use the existing context-action toast.
+- Both link surfaces are keyboard-focusable buttons and never nest inside another button.
 - Shuffle sets `aria-pressed` and a `Shuffle: on|off` label/title.
 - Repeat sets `aria-pressed` (true for `all` and `one`), a `Repeat: <mode>` label/title, and
   `data-repeat`; the inline badge is shown only for `one`.

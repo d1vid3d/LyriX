@@ -83,8 +83,8 @@ Details: [renderer/playback.md](renderer/playback.md).
    dispatches through `ContextActions`.
 4. Play next / add to queue with no current entry starts the first added track immediately; otherwise
    the entries are inserted after the current entry or appended.
-5. Go to album/artist validates the target and navigates through the normal route stack, which closes
-   Now Playing; a missing target shows a toast instead.
+5. Go to album/artist validates the target and navigates through the normal navigation history,
+   which closes Now Playing; a missing target shows a toast instead.
 6. Show in file manager sends only the track id over IPC. Main resolves, canonicalizes, and validates
    the path before revealing it; a `false` result shows a toast.
 7. Each toast replaces the previous one and auto-dismisses; toasts never take focus.

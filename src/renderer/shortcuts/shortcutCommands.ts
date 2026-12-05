@@ -2,6 +2,8 @@ export type ShortcutCommandId =
   | 'playPause'
   | 'nextTrack'
   | 'previousTrack'
+  | 'navigateBack'
+  | 'navigateForward'
   | 'seekBackward'
   | 'seekForward'
   | 'volumeUp'
@@ -19,6 +21,8 @@ export interface ShortcutCommandDeps {
   playPause(): void
   nextTrack(): void
   previousTrack(): void
+  navigateBack(): void
+  navigateForward(): void
   seekBy(delta: number): void
   adjustVolume(delta: number): void
   toggleShuffle(): void
@@ -43,6 +47,8 @@ export function createShortcutCommands(
     playPause: () => deps.playPause(),
     nextTrack: () => deps.nextTrack(),
     previousTrack: () => deps.previousTrack(),
+    navigateBack: () => deps.navigateBack(),
+    navigateForward: () => deps.navigateForward(),
     seekBackward: () => deps.seekBy(-SEEK_STEP_SECONDS),
     seekForward: () => deps.seekBy(SEEK_STEP_SECONDS),
     volumeUp: () => deps.adjustVolume(VOLUME_STEP),

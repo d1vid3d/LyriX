@@ -14,9 +14,13 @@ and components named below.
 
 ## Markup regions (`src/renderer/index.html`)
 
-- **Toolbar** — Open Folder, Rescan, status, scan progress,
-  Albums/Artists/Tracks/Favorites/Recent view switcher, sort select, search, and a `?`
-  keyboard-shortcuts button.
+- **Shell** — `.app-shell` CSS grid with `header`, `sidebar`, `main`, and `player` areas.
+- **Header** — Back, Forward, Open Folder, Rescan, status, scan progress, sort select, search, and a
+  `?` keyboard-shortcuts button. The segmented view switcher is gone.
+- **Sidebar** — collapsible `<aside>` with a toggle and a `<nav aria-label="Library navigation">`
+  rendered from the navigation registry: Library (Albums, Artists, Tracks) and Collections
+  (Favorites, Recently played), with optional badges and tooltips. Footer items render below the
+  sections when registered.
 - **Albums view** — album grid + empty state.
 - **Artists view** — artist list + empty state.
 - **Tracks view** — virtualized track list + empty state.
@@ -25,15 +29,17 @@ and components named below.
 - **Recently played view** — header with title, status line, optional Why, Record-history toggle,
   Clear history, Play/Shuffle, a virtualized history list with play-count/relative-time meta, and
   off/empty states with a Start-recording action.
-- **Album detail** — back button, cover, title/artist/year, Play and Shuffle, ordered track list.
-- **Artist detail** — back button, artist name/counts, Play and Shuffle, album grid.
-- **Now Playing** — close button, large cover, title/artist/album, translation quick toggle, lyric
-  source chip + popover (including the Translation section), lyric status/scroller.
+- **Album detail** — cover, title/artist/year, Play and Shuffle, ordered track list (no inline
+  Back button; header Back/Forward handle history).
+- **Artist detail** — artist name/counts, Play and Shuffle, album grid (no inline Back button).
+- **Now Playing** — close button, large cover, title, link-style artist and album buttons,
+  translation quick toggle, lyric source chip + popover (including the Translation section), lyric
+  status/scroller.
 - **Queue panel** — slide-over inside the content area with context/summary header, Clear/close,
   Now playing/Next up/History sections, and a virtualized entry list.
-- **Player bar** — clickable current-track target, Shuffle/Previous/Play/Pause/Next/Repeat/Queue,
-  time, seek, duration, volume.
-- **Toast region** — bottom-center live region above the player bar, outside the content area.
+- **Player bar** — clickable current-track title (opens Now Playing), link-style artist button,
+  Shuffle/Previous/Play/Pause/Next/Repeat/Queue, time, seek, duration, volume.
+- **Toast region** — bottom-center live region above the player bar, outside the shell grid.
 - **Shortcuts overlay** — modal `role="dialog"` generated from the shortcut registry, appended to
   `<body>` with a backdrop, category groups, focus trap, and a close button.
 - **Data disclaimer** — modal `role="dialog"` with the LyrixData reason, feature list, Retry (busy
@@ -56,6 +62,8 @@ listener; component-local keys are listed separately. The full table and matchin
 | `Space` | Play / pause (native button activation wins when a button is focused). |
 | `N` / `Ctrl/Cmd+→` | Next track. |
 | `P` / `Ctrl/Cmd+←` | Previous track (restarts when more than 3 s in). |
+| `Alt+←` / `Alt+→` | Back / Forward through navigation history. |
+| `Ctrl/Cmd+1`…`Ctrl/Cmd+N` | Go to the corresponding sidebar destination in registry order. |
 | `J` / `L` | Seek -10 s / +10 s. |
 | `Ctrl/Cmd+↑` / `Ctrl/Cmd+↓` | Volume +5% / -5%. |
 | `S` | Toggle shuffle. |
@@ -71,6 +79,10 @@ listener; component-local keys are listed separately. The full table and matchin
 | `Tab` in the shortcuts overlay | Cycle focus inside the dialog; Escape or the backdrop closes it. |
 | `Shift+F10` / Menu key | Open the context menu for the focused track row, album card, artist row, queue row, or current-track target. |
 | `Enter`/`Space` | Activate the bottom-bar target or a focused lyric line. |
+| `ArrowUp`/`ArrowDown`/`Home`/`End` in the sidebar | Move roving focus through sidebar items. |
+| `Enter`/`Space` on a sidebar item | Activate that destination. |
+| `Enter`/`Space` on the bottom-bar artist link | Navigate to that artist's detail. |
+| `Enter`/`Space` on a Now Playing artist/album link | Close Now Playing and navigate to that detail. |
 | `Enter`/`Space`/`ArrowDown` on the source chip | Open the source menu and focus its first enabled item. |
 | `ArrowUp`/`ArrowDown` in the source menu | Move focus through enabled items, skipping disabled ones and wrapping. |
 | `Home`/`End` in the source menu | Focus the first/last enabled item. |
@@ -90,7 +102,12 @@ listener; component-local keys are listed separately. The full table and matchin
 
 ## Accessibility details
 
-- View buttons use `aria-pressed`.
+- Sidebar items are buttons with an accessible label, a native `title` tooltip containing the label
+  and shortcut, and `aria-current="page"` only on the active destination. Detail views keep their
+  parent item current. The collapse toggle uses `aria-expanded` plus a state-driven label/title.
+- Header Back/Forward buttons are disabled at the history edges and expose shortcut tooltips.
+- The player-bar artist and Now Playing artist/album links are separate keyboard-focusable
+  `.link-button` buttons; they never nest inside another button.
 - Shuffle and Repeat use `aria-pressed` with state-driven `aria-label`/`title`; Repeat also exposes
   `data-repeat` and a decorative "1" badge for repeat-one.
 - The queue toggle uses `aria-pressed` and `aria-expanded`, synchronized with the panel, and exposes

@@ -54,9 +54,7 @@ export const LIBRARY_STATE_EXPRESSION = `(() => {
     },
     currentTime: document.querySelector('#current-time')?.textContent ?? '',
     rescanDisabled: document.querySelector('#rescan')?.disabled ?? true,
-    activeView: [...document.querySelectorAll('#view-switcher button')].find(
-      (item) => item.getAttribute('aria-pressed') === 'true'
-    )?.dataset.view ?? '',
+    activeView: document.querySelector('#sidebar-nav [aria-current="page"]')?.dataset.view ?? '',
     sort: document.querySelector('#sort-select')?.value ?? '',
     sortOptions: [...document.querySelectorAll('#sort-select option')].map((option) => option.value),
     search: document.querySelector('#search')?.value ?? '',
@@ -132,9 +130,7 @@ export const NOW_PLAYING_STATE_EXPRESSION = `(() => {
       activeSegments: line.querySelectorAll('.lyric-seg--active').length,
       activeProgress: line.querySelector('.lyric-seg--active')?.style.getPropertyValue('--progress') ?? ''
     })),
-    activeView: [...document.querySelectorAll('#view-switcher button')].find(
-      (item) => item.getAttribute('aria-pressed') === 'true'
-    )?.dataset.view ?? '',
+    activeView: document.querySelector('#sidebar-nav [aria-current="page"]')?.dataset.view ?? '',
     detailHidden: document.querySelector('#detail-view')?.hidden ?? true,
     tracksHidden: document.querySelector('#tracks-view')?.hidden ?? true,
     search: document.querySelector('#search')?.value ?? '',
@@ -212,7 +208,7 @@ export async function clickTrack(cdp, title) {
 }
 
 export async function clickView(cdp, view) {
-  return clickSelector(cdp, `#view-switcher button[data-view="${view}"]`)
+  return clickSelector(cdp, `#sidebar-nav button[data-view="${view}"]`)
 }
 
 export async function clickArtist(cdp, name) {

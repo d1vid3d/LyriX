@@ -5,6 +5,7 @@ import { readJsonFile, writeJsonAtomic } from './json-file'
 const DEFAULT_SETTINGS: Settings = {
   lastFolder: null,
   volume: 1,
+  sidebarCollapsed: false,
   lastView: 'albums',
   sortByView: {},
   lyricPreference: 'sidecar',
@@ -26,6 +27,10 @@ export function normalizeTranslationLanguage(value: unknown): string | null {
 }
 
 export function normalizeShuffle(value: unknown): boolean {
+  return value === true
+}
+
+export function normalizeSidebarCollapsed(value: unknown): boolean {
   return value === true
 }
 
@@ -70,6 +75,7 @@ function normalize(value: Partial<Settings> | null): Settings {
         : null,
     volume: clampVolume(value?.volume ?? DEFAULT_SETTINGS.volume),
     ...normalizeUiState(value),
+    sidebarCollapsed: normalizeSidebarCollapsed(value?.sidebarCollapsed),
     lyricPreference: normalizeLyricPreference(value?.lyricPreference),
     translationEnabled: value?.translationEnabled === true,
     translationLanguage: normalizeTranslationLanguage(value?.translationLanguage),

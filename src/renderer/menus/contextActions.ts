@@ -217,8 +217,16 @@ export class ContextActions {
     this.deps.toast(TOAST_MESSAGES.removedFromQueue)
   }
 
-  private goToAlbum(payload: ContextActionPayload): void {
-    const albumId = payload.albumId
+  goToAlbum(payload: ContextActionPayload): void {
+    this.goToAlbumId(payload.albumId ?? '')
+  }
+
+  goToArtist(payload: ContextActionPayload): void {
+    this.goToArtistName(payload.artistName ?? '')
+  }
+
+  /** Public entry point for link-style surfaces outside the context menu. */
+  goToAlbumId(albumId: string): void {
     if (!albumId || !this.deps.findAlbum(albumId)) {
       this.deps.toast(TOAST_MESSAGES.albumMissing)
       return
@@ -226,8 +234,8 @@ export class ContextActions {
     this.deps.openAlbum(albumId)
   }
 
-  private goToArtist(payload: ContextActionPayload): void {
-    const artistName = payload.artistName
+  /** Public entry point for link-style surfaces outside the context menu. */
+  goToArtistName(artistName: string): void {
     if (!artistName || !this.deps.findArtist(artistName)) {
       this.deps.toast(TOAST_MESSAGES.artistMissing)
       return

@@ -54,6 +54,8 @@ const library: LibraryApi = {
     ipcRenderer.invoke('history:set-recording', enabled),
   clearHistory: (): Promise<HistorySetResult> => ipcRenderer.invoke('history:clear'),
   saveVolume: (volume: number): Promise<void> => ipcRenderer.invoke('settings:set-volume', volume),
+  saveSidebarCollapsed: (collapsed: boolean): Promise<void> =>
+    ipcRenderer.invoke('settings:set-sidebar-collapsed', collapsed),
   saveUiState: (state: UiState): Promise<void> => ipcRenderer.invoke('settings:set-ui', state),
   savePlaybackSettings: (settings: PlaybackSettingsInput): Promise<void> =>
     ipcRenderer.invoke('settings:set-playback', settings),

@@ -153,7 +153,7 @@ export async function run(ctx) {
     detailCoverSrc
   )
 
-  await clickSelector(cdp, '#back')
+  await clickSelector(cdp, '#nav-back')
   await cdp.waitFor(
     'back to artist detail',
     `document.querySelector('#artist-detail-view').hidden === false`
@@ -161,7 +161,7 @@ export async function run(ctx) {
   ui = await readState(cdp)
   runner.equal('back restores artist detail', ui.artistName, 'Album Artist A')
 
-  await clickSelector(cdp, '#artist-back')
+  await clickSelector(cdp, '#nav-back')
   await cdp.waitFor(
     'back to artist list',
     `document.querySelector('#artists-view').hidden === false`
@@ -183,7 +183,7 @@ export async function run(ctx) {
     'album detail from search',
     `document.querySelector('#detail-view').hidden === false`
   )
-  await clickSelector(cdp, '#back')
+  await clickSelector(cdp, '#nav-back')
   await cdp.waitFor(
     'back to filtered album grid',
     `document.querySelector('#grid-view').hidden === false`

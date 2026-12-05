@@ -16,6 +16,7 @@ const DEFAULTS: Settings = {
   volume: 1,
   lastView: 'albums',
   sortByView: {},
+  sidebarCollapsed: false,
   lyricPreference: 'sidecar',
   translationEnabled: false,
   translationLanguage: null,
@@ -83,6 +84,7 @@ describe('loadSettings', () => {
       volume: 1,
       lastView: 'albums',
       sortByView: { tracks: 'title' },
+      sidebarCollapsed: false,
       lyricPreference: 'sidecar',
       translationEnabled: false,
       translationLanguage: null,
@@ -90,6 +92,21 @@ describe('loadSettings', () => {
       repeat: 'off'
     })
   })
+
+  it.each([
+    [true, true],
+    [false, false],
+    ['true', false],
+    [1, false],
+    [null, false]
+  ] as Array<[unknown, boolean]>)(
+    'normalizes sidebarCollapsed %j to %j',
+    async (collapsed, expected) => {
+      await writeJson({ sidebarCollapsed: collapsed })
+
+      expect((await loadSettings(settingsPath())).sidebarCollapsed).toBe(expected)
+    }
+  )
 
   it.each([
     [true, true],
@@ -237,6 +254,7 @@ describe('saveSettings', () => {
       volume: 0,
       lastView: 'albums',
       sortByView: { artists: 'name' },
+      sidebarCollapsed: false,
       lyricPreference: 'sidecar',
       translationEnabled: false,
       translationLanguage: null,

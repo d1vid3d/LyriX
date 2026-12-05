@@ -94,8 +94,9 @@ state, and lyric presentation.**
 │                                                                      │
 │  src/main.ts ── composition root only                                │
 │    ├─ dom.ts ── typed element lookup                                 │
-│    ├─ navigation.ts + routeStack.ts ── views + detail stack          │
-│    ├─ toolbar.ts ── search, sort, view switcher, shortcuts           │
+│    ├─ navigation.ts ── history-backed routing                       │
+│    ├─ navigation/* ── registry, model, sidebar, detail kinds         │
+│    ├─ toolbar.ts ── search, sort, shortcuts                         │
 │    ├─ libraryController.ts ── snapshot, scan state, startup          │
 │    ├─ transport.ts ── queue + engine + seek + volume                 │
 │    ├─ nowPlaying.ts + playerBar.ts ── playback views                 │
@@ -224,9 +225,16 @@ who-depends-on-whom, run `graphify query "<question>"`, `graphify path "<A>" "<B
 | `src/main.ts` | Composition root. |
 | `src/dom.ts` | Typed element lookup. |
 | `src/format.ts` | Shared DOM/time helpers. |
-| `src/routeStack.ts` | Pure route-stack operations. |
-| `src/navigation.ts` | Active view + detail stack. |
-| `src/toolbar.ts` | Search, sort, view switcher, shortcuts. |
+| `src/navigation.ts` | History-backed routing controller. |
+| `src/navigationScroll.ts` | Route-to-scroll-container capture/restore. |
+| `src/toolbar.ts` | Search, sort, shortcuts. |
+| `renderer/navigation/navRegistry.ts` | Declarative sidebar sections/items/icons/shortcut generation. |
+| `renderer/navigation/navModel.ts` | Pure sidebar model: active item, badges, collapsed state. |
+| `renderer/navigation/sidebar.ts` | Sidebar DOM + roving focus. |
+| `renderer/navigation/navigationHistory.ts` | Pure browser-like history stack. |
+| `renderer/navigation/detailKinds.ts` | Open detail-kind registry. |
+| `renderer/navigation/scrollRestore.ts` | Pure scroll clamp helper. |
+| `renderer/navigation/mouseNavigation.ts` | Mouse side-button mapping. |
 | `src/libraryController.ts` | Snapshot, scan state, startup ordering. |
 | `src/transport.ts` | Queue, engine, seek, volume. |
 | `src/nowPlaying.ts` | Now Playing lifecycle + lyric subscription. |

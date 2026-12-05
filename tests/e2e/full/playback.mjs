@@ -47,7 +47,7 @@ export async function run(ctx) {
   runner.equal('previous enabled on last track', ui.previousDisabled, false)
 
   runner.step('full: highlight survives navigation')
-  await clickSelector(cdp, '#back')
+  await clickSelector(cdp, '#nav-back')
   await cdp.waitFor(
     'grid restored during playback',
     `document.querySelector('#detail-view').hidden === true`
@@ -139,7 +139,7 @@ export async function run(ctx) {
   await cdp.waitFor('playback paused before error test', `document.querySelector('#audio').paused`)
 
   runner.step('full: failed track is skipped')
-  await clickSelector(cdp, '#back')
+  await clickSelector(cdp, '#nav-back')
   await cdp.waitFor(
     'grid restored before error test',
     `document.querySelector('#detail-view').hidden === true`
@@ -176,7 +176,7 @@ export async function run(ctx) {
   )
   ui = await readState(cdp)
   runner.equal('failed album leaves next disabled', ui.nextDisabled, true)
-  await clickSelector(cdp, '#back')
+  await clickSelector(cdp, '#nav-back')
   await cdp.waitFor(
     'grid restored after error test',
     `document.querySelector('#detail-view').hidden === true`

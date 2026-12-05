@@ -110,7 +110,7 @@ export async function runStartup(ctx) {
   runner.equal('play button shows play', ui.playLabel, 'Play')
 
   runner.step('full: back navigation')
-  await clickSelector(cdp, '#back')
+  await clickSelector(cdp, '#nav-back')
   await cdp.waitFor('grid restored', `document.querySelector('#detail-view').hidden === true`)
   ui = await readState(cdp)
   runner.equal('grid visible after back', ui.gridHidden, false)

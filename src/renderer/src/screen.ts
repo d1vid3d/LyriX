@@ -3,7 +3,8 @@ import { queryLibrary } from '../library/query'
 import type { ArtistItem, LibraryIndex, LibraryView, TrackItem } from '../library/query'
 import type { MenuPosition } from '../ui/contextMenu'
 import type { AppElements } from './dom'
-import type { DetailRoute } from './routeStack'
+import { getDetailKind } from '../navigation/detailKinds'
+import type { DetailRef } from '../navigation/navigationHistory'
 import { renderAlbumDetail } from './views/albumDetail'
 import { renderAlbumGrid } from './views/albumGrid'
 import { renderArtistDetail } from './views/artistDetail'
@@ -18,11 +19,10 @@ import type { HistoryEmptyModel, HistoryStatusModel } from '../history/historySt
 
 export interface NavigationReader {
   getActiveView(): LibraryView
-  getDetail(): DetailRoute | null
+  getDetail(): DetailRef | null
   showSection(section: HTMLElement): void
   currentSection(): HTMLElement
   popRoute(): void
-  backLabel(): string
 }
 
 export interface ScreenDeps {
@@ -58,6 +58,7 @@ export interface ScreenDeps {
   onOpenTrackRowMenu(item: TrackItem, index: number, play: () => void, position: MenuPosition): void
   onOpenAlbumTrackMenu(album: Album, track: Track, play: () => void, position: MenuPosition): void
   syncViewControls(): void
+  syncSidebar?(): void
 }
 
 /** Chooses the visible section and renders library views and detail views. */
@@ -70,6 +71,7 @@ export class ScreenController {
 
   refresh(): void {
     this.deps.syncViewControls()
+    this.deps.syncSidebar?.()
 
     // Keep the library DOM untouched while Now Playing is open so closing restores scroll.
     if (this.deps.isNowPlayingOpen()) {
@@ -82,12 +84,21 @@ export class ScreenController {
       // Keep the hidden list ready so Back restores it with search and sort applied.
       this.renderLibraryView(this.deps.navigation.getActiveView())
 
-      if (detail.kind === 'album') {
-        this.deps.navigation.showSection(this.deps.elements.detailView)
-        this.renderAlbumDetail(detail.albumId)
-      } else {
-        this.deps.navigation.showSection(this.deps.elements.artistDetailView)
-        this.renderArtistDetail(detail.artistName)
+      const definition = getDetailKind(detail.kind)
+      if (!definition) {
+        this.deps.navigation.popRoute()
+        this.refresh()
+        return
+      }
+
+      this.deps.navigation.showSection(this.deps.elements[definition.detailSection])
+      const found = definition.render(detail.id, {
+        album: (id) => this.renderAlbumDetail(id),
+        artist: (name) => this.renderArtistDetail(name)
+      })
+      if (!found) {
+        this.deps.navigation.popRoute()
+        this.refresh()
       }
       return
     }
@@ -103,12 +114,14 @@ export class ScreenController {
   /** Re-renders only the Favorites view after a favorites/status change, keeping scroll. */
   refreshFavoritesView(): void {
     if (this.deps.navigation.getActiveView() !== 'favorites') return
+    this.deps.syncSidebar?.()
     this.renderView('favorites', true)
   }
 
   /** Re-renders only the Recently played view after a history change, keeping scroll. */
   refreshRecentView(): void {
     if (this.deps.navigation.getActiveView() !== 'recent') return
+    this.deps.syncSidebar?.()
     this.renderView('recent', true)
   }
 
@@ -202,17 +215,12 @@ export class ScreenController {
     this.deps.recentList.refreshHighlight()
   }
 
-  private renderAlbumDetail(albumId: string): void {
+  private renderAlbumDetail(albumId: string): boolean {
     const album = this.deps.getAlbums().find((item) => item.id === albumId)
-    if (!album) {
-      this.deps.navigation.popRoute()
-      this.refresh()
-      return
-    }
+    if (!album) return false
 
     renderAlbumDetail(
       {
-        backButton: this.deps.elements.backButton,
         coverImage: this.deps.elements.detailCoverImage,
         title: this.deps.elements.detailTitle,
         artist: this.deps.elements.detailArtist,
@@ -220,7 +228,6 @@ export class ScreenController {
         playButton: this.deps.elements.albumPlayButton,
         shuffleButton: this.deps.elements.albumShuffleButton,
         trackList: this.deps.elements.trackList,
-        backLabel: () => this.deps.navigation.backLabel(),
         getCurrentTrackId: () => this.deps.getCurrentTrackId(),
         onPlayTrack: (albumItem, track) => this.deps.onPlayAlbumTrack(albumItem, track),
         onOpenTrackMenu: (albumItem, track, play, position) =>
@@ -230,21 +237,17 @@ export class ScreenController {
       },
       album
     )
+    return true
   }
 
-  private renderArtistDetail(artistName: string): void {
+  private renderArtistDetail(artistName: string): boolean {
     const artist = this.deps
       .getLibraryIndex()
       .items.artists.find((item) => item.name === artistName)
-    if (!artist) {
-      this.deps.navigation.popRoute()
-      this.refresh()
-      return
-    }
+    if (!artist) return false
 
     renderArtistDetail(
       {
-        backButton: this.deps.elements.artistBackButton,
         name: this.deps.elements.artistNameLabel,
         meta: this.deps.elements.artistMetaLabel,
         playButton: this.deps.elements.artistPlayButton,
@@ -257,5 +260,6 @@ export class ScreenController {
       },
       artist
     )
+    return true
   }
 }

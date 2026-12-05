@@ -21,6 +21,10 @@ import { LyricsController } from '../lyrics/lyricsController'
 import type { RecentItem } from '../library/query'
 import { ContextActions } from '../menus/contextActions'
 import type { ContextMenuItem } from '../menus/contextMenuModels'
+import { buildNavModel } from '../navigation/navModel'
+import { buildNavShortcuts, getAllNavItems } from '../navigation/navRegistry'
+import { mouseButtonToCommand } from '../navigation/mouseNavigation'
+import { Sidebar } from '../navigation/sidebar'
 import { HtmlAudioEngine } from '../player/engine'
 import { PlaybackQueue } from '../player/queue'
 import { DEFAULT_SHORTCUTS } from '../shortcuts/defaultShortcuts'
@@ -39,6 +43,7 @@ import { getAppElements } from './dom'
 import { attachCoverFallbacks } from './format'
 import { LibraryController } from './libraryController'
 import { NavigationController } from './navigation'
+import { createNavigationScroll } from './navigationScroll'
 import { NowPlayingController } from './nowPlaying'
 import { PlayerBar } from './playerBar'
 import { QueuePanelController } from './queuePanelController'
@@ -67,11 +72,15 @@ let contextActions: ContextActions
 let queuePanelController: QueuePanelController
 let shellFeatures: ShellFeatures | null = null
 let openers: ContextMenuOpeners
+let sidebar: Sidebar
+let sidebarCollapsed = false
 
 const isMac = /mac/i.test(navigator.platform)
+const navItems = getAllNavItems()
+const shortcutDefinitions = [...DEFAULT_SHORTCUTS, ...buildNavShortcuts(navItems)]
 
 const toast = new Toast({ container: elements.toastRegion })
-const shortcutOverlay = new ShortcutOverlay(DEFAULT_SHORTCUTS, isMac)
+const shortcutOverlay = new ShortcutOverlay(shortcutDefinitions, isMac)
 const contextMenu = new ContextMenu<ContextMenuItem>({
   onSelect: (item) => contextActions.run(item),
   onOpen: () => nowPlaying.closeSourceMenu()
@@ -108,6 +117,7 @@ const favoritesController: FavoritesController = new FavoritesController({
     playerBar.updateNowPlaying()
     nowPlaying.updateContent()
     queuePanel.refresh()
+    syncSidebar()
   }
 })
 
@@ -293,7 +303,8 @@ const playerBar = new PlayerBar({
   isQueuePanelOpen: () => queuePanelController.isOpen(),
   toggleQueuePanel: () => queuePanelController.toggle(),
   isFavorite: (trackId) => favoritesController.isFavorite(trackId),
-  onToggleFavorite: (trackId) => void favoritesController.toggle(trackId)
+  onToggleFavorite: (trackId) => void favoritesController.toggle(trackId),
+  onOpenArtist: (artistName) => contextActions.goToArtistName(artistName)
 })
 
 attachMenuTrigger(elements.nowPlayingTarget, (position) => openers.openCurrentTrackMenu(position))
@@ -335,6 +346,7 @@ transport = new TransportController({
 
 navigation = new NavigationController({
   elements,
+  scroll: createNavigationScroll(elements),
   refresh: () => screen.refresh(),
   leaveNowPlaying: () => nowPlaying.leaveForNavigation(),
   closeNowPlaying: () => nowPlaying.closeNowPlaying(),
@@ -362,14 +374,15 @@ nowPlaying = new NowPlayingController({
   renderNowPlaying,
   closeContextMenu: () => contextMenu.close(false),
   isFavorite: (trackId) => favoritesController.isFavorite(trackId),
-  onToggleFavorite: (trackId) => void favoritesController.toggle(trackId)
+  onToggleFavorite: (trackId) => void favoritesController.toggle(trackId),
+  onOpenArtist: (artistName) => contextActions.goToArtistName(artistName),
+  onOpenAlbum: (albumId) => contextActions.goToAlbumId(albumId)
 })
 
 toolbar = new ToolbarController({
   elements,
   getActiveView: () => navigation.getActiveView(),
   setActiveView: (view) => navigation.setActiveView(view),
-  switchView: (view) => navigation.switchView(view),
   isNowPlayingOpen: () => nowPlaying.isOpen(),
   leaveNowPlaying: () => nowPlaying.leaveForNavigation(),
   showCurrentSection: () => navigation.showSection(navigation.currentSection()),
@@ -414,7 +427,24 @@ screen = new ScreenController({
   onOpenTrackRowMenu: (item, _index, play, position) => openers.openTrackMenu(item, play, position),
   onOpenAlbumTrackMenu: (album, track, play, position) =>
     openers.openAlbumTrackMenu(album, track, play, position),
-  syncViewControls: () => toolbar.syncViewControls()
+  syncViewControls: () => toolbar.syncViewControls(),
+  syncSidebar: () => syncSidebar()
+})
+
+sidebar = new Sidebar({
+  root: elements.sidebarRoot,
+  nav: elements.sidebarNav,
+  toggleButton: elements.sidebarToggleButton,
+  callbacks: {
+    onActivate: (view) => navigation.switchView(view),
+    onToggleCollapsed: (collapsed) => {
+      sidebarCollapsed = collapsed
+      syncSidebar()
+      void window.library
+        .saveSidebarCollapsed(collapsed)
+        .catch((error) => console.error('[renderer] Could not save sidebar state', error))
+    }
+  }
 })
 
 library = new LibraryController({
@@ -433,7 +463,9 @@ library = new LibraryController({
     elements.volumeSlider.value = String(settings.volume)
     queue.setShuffle(settings.shuffle)
     queue.setRepeat(settings.repeat)
+    sidebarCollapsed = settings.sidebarCollapsed
     toolbar.applyUiSettings(settings)
+    syncSidebar()
     lyricsController.setPreference(settings.lyricPreference, { persist: false })
     lyricsController.applyTranslationSettings(
       {
@@ -483,6 +515,27 @@ function saveUiState(): void {
     .catch((error) => console.error('[renderer] Could not save view settings', error))
 }
 
+function syncSidebar(): void {
+  if (!sidebar || !library) return
+
+  const index = library.getLibraryIndex()
+  const trackCount = library.getAlbums().reduce((count, album) => count + album.tracks.length, 0)
+
+  sidebar.update(
+    buildNavModel({
+      route: { view: navigation.getActiveView(), detail: navigation.getDetail() },
+      badges: {
+        albums: index.items.albums.length,
+        artists: index.items.artists.length,
+        tracks: trackCount,
+        favorites: favoritesController.getState().ids.size
+      },
+      collapsed: sidebarCollapsed,
+      isMac
+    })
+  )
+}
+
 openers = createContextMenuOpeners({
   menu: contextMenu,
   getCurrentTrack: () => transport.getCurrentTrack(),
@@ -498,8 +551,15 @@ shellFeatures = createShellFeatures({
   nowPlaying,
   contextMenu,
   toolbar,
+  navigation: {
+    back: () => navigation.goBack(),
+    forward: () => navigation.goForward(),
+    switchView: (view) => navigation.switchView(view)
+  },
+  navigationItems: navItems,
   queuePanel: queuePanelController,
   overlay: shortcutOverlay,
+  shortcutDefinitions,
   disclaimer,
   confirmDialog,
   toggleCurrentFavorite: () => {
@@ -528,6 +588,15 @@ const disposers = [
 ]
 
 toolbar.syncViewControls()
+syncSidebar()
+
+window.addEventListener('mouseup', (event) => {
+  const command = mouseButtonToCommand(event.button)
+  if (!command) return
+  event.preventDefault()
+  if (command === 'back') navigation.goBack()
+  else navigation.goForward()
+})
 
 async function initializeApp(): Promise<void> {
   await library.initialize()
@@ -554,6 +623,7 @@ window.addEventListener('beforeunload', () => {
   shellFeatures?.mediaSession.dispose()
   for (const dispose of disposers) dispose()
   toolbar.dispose()
+  sidebar.destroy()
   nowPlaying.destroy()
   lyricView.destroy()
   tracksList.destroy()

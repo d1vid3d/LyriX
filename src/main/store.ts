@@ -17,6 +17,7 @@ export function createAppStore(): AppStore {
       volume: 1,
       lastView: 'albums',
       sortByView: {},
+      sidebarCollapsed: false,
       lyricPreference: 'sidecar',
       translationEnabled: false,
       translationLanguage: null,

@@ -156,6 +156,7 @@ export interface PlaybackSettingsInput {
 export interface Settings extends UiState {
   lastFolder: string | null
   volume: number
+  sidebarCollapsed: boolean
   lyricPreference: LyricPreference
   translationEnabled: boolean
   translationLanguage: string | null
@@ -187,6 +188,7 @@ export interface LibraryApi {
   revealTrack(trackId: string): Promise<boolean>
   getSettings(): Promise<Settings>
   saveVolume(volume: number): Promise<void>
+  saveSidebarCollapsed(collapsed: boolean): Promise<void>
   saveUiState(state: UiState): Promise<void>
   savePlaybackSettings(settings: PlaybackSettingsInput): Promise<void>
   getSession(): Promise<RestoredSession | null>

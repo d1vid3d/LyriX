@@ -1,16 +1,13 @@
 import type { LibraryView } from '../library/query'
+import { getDetailKind } from '../navigation/detailKinds'
+import { NavigationHistory } from '../navigation/navigationHistory'
+import type { DetailRef } from '../navigation/navigationHistory'
+import type { NavigationScroll } from './navigationScroll'
 import type { AppElements } from './dom'
-import {
-  backLabel as routeBackLabel,
-  popRoute,
-  pruneRoutes,
-  pushRoute,
-  topRoute
-} from './routeStack'
-import type { DetailRoute } from './routeStack'
 
 export interface NavigationDeps {
   elements: AppElements
+  scroll: NavigationScroll
   refresh(): void
   leaveNowPlaying(): void
   closeNowPlaying(): void
@@ -18,30 +15,46 @@ export interface NavigationDeps {
   getSearchValue(): string
   setAppliedSearch(value: string): void
   saveUiState(): void
+  onChange?(): void
 }
 
-/** Owns the active library view and the detail route stack. */
+const VIEW_SECTION_KEYS: Record<
+  LibraryView,
+  'gridView' | 'artistsView' | 'tracksView' | 'favoritesView' | 'recentView'
+> = {
+  albums: 'gridView',
+  artists: 'artistsView',
+  tracks: 'tracksView',
+  favorites: 'favoritesView',
+  recent: 'recentView'
+}
+
+/** Owns the library view and browser-like history navigation. */
 export class NavigationController {
   private readonly deps: NavigationDeps
-  private activeView: LibraryView = 'albums'
-  private detailStack: DetailRoute[] = []
+  private readonly history: NavigationHistory
 
   constructor(deps: NavigationDeps) {
     this.deps = deps
+    this.history = new NavigationHistory({ view: 'albums', detail: null, scrollTop: 0 })
+
     deps.elements.backButton.addEventListener('click', () => this.goBack())
-    deps.elements.artistBackButton.addEventListener('click', () => this.goBack())
+    deps.elements.forwardButton.addEventListener('click', () => this.goForward())
+    this.syncHeaderButtons()
   }
 
   getActiveView(): LibraryView {
-    return this.activeView
+    return this.history.current().view
   }
 
+  /** Startup settings restore: the history begins with a single entry for the restored view. */
   setActiveView(view: LibraryView): void {
-    this.activeView = view
+    this.history.reset({ view, detail: null, scrollTop: 0 })
+    this.afterHistoryMutation()
   }
 
-  getDetail(): DetailRoute | null {
-    return topRoute(this.detailStack)
+  getDetail(): DetailRef | null {
+    return this.history.current().detail
   }
 
   showSection(section: HTMLElement): void {
@@ -61,66 +74,129 @@ export class NavigationController {
 
   currentSection(): HTMLElement {
     const detail = this.getDetail()
-    if (detail) {
-      return detail.kind === 'album'
-        ? this.deps.elements.detailView
-        : this.deps.elements.artistDetailView
-    }
-
-    if (this.activeView === 'albums') return this.deps.elements.gridView
-    if (this.activeView === 'artists') return this.deps.elements.artistsView
-    if (this.activeView === 'favorites') return this.deps.elements.favoritesView
-    if (this.activeView === 'recent') return this.deps.elements.recentView
-    return this.deps.elements.tracksView
+    const kind = detail ? getDetailKind(detail.kind) : null
+    if (kind) return this.deps.elements[kind.detailSection]
+    return this.deps.elements[VIEW_SECTION_KEYS[this.getActiveView()]]
   }
 
   openAlbum(albumId: string): void {
-    this.deps.leaveNowPlaying()
-    this.detailStack = pushRoute(this.detailStack, { kind: 'album', albumId })
-    this.deps.refresh()
+    this.openDetail({ kind: 'album', id: albumId })
   }
 
   openArtist(artistName: string): void {
+    this.openDetail({ kind: 'artist', id: artistName })
+  }
+
+  openDetail(detail: DetailRef): void {
     this.deps.leaveNowPlaying()
-    this.detailStack = pushRoute(this.detailStack, { kind: 'artist', artistName })
+    this.storeCurrentScroll()
+    this.history.push({ view: this.getActiveView(), detail, scrollTop: 0 })
+    this.afterHistoryMutation()
     this.deps.refresh()
+    this.restoreCurrentScroll()
   }
 
   goBack(): void {
     this.deps.leaveNowPlaying()
-    this.detailStack = popRoute(this.detailStack)
+    if (!this.history.canGoBack()) {
+      this.showSection(this.currentSection())
+      return
+    }
+
+    this.storeCurrentScroll()
+    this.history.back()
+    this.afterHistoryMutation()
     this.deps.refresh()
+    this.restoreCurrentScroll()
+  }
+
+  goForward(): void {
+    this.deps.leaveNowPlaying()
+    if (!this.history.canGoForward()) {
+      this.showSection(this.currentSection())
+      return
+    }
+
+    this.storeCurrentScroll()
+    this.history.forward()
+    this.afterHistoryMutation()
+    this.deps.refresh()
+    this.restoreCurrentScroll()
+  }
+
+  canGoBack(): boolean {
+    return this.history.canGoBack()
+  }
+
+  canGoForward(): boolean {
+    return this.history.canGoForward()
   }
 
   switchView(view: LibraryView): void {
-    if (this.activeView === view && this.detailStack.length === 0) {
+    const current = this.history.current()
+
+    if (current.view === view && current.detail === null) {
       this.deps.closeNowPlaying()
+      this.history.replaceCurrent({ scrollTop: 0 })
+      this.deps.scroll.scrollToTop(current)
+      this.afterHistoryMutation()
       return
     }
 
     this.deps.leaveNowPlaying()
     this.deps.clearPendingSearch()
-
-    this.activeView = view
-    this.detailStack = []
+    this.storeCurrentScroll()
     this.deps.setAppliedSearch(this.deps.getSearchValue())
+    this.history.push({ view, detail: null, scrollTop: 0 })
+    this.afterHistoryMutation()
     this.deps.refresh()
+    this.restoreCurrentScroll()
     this.deps.saveUiState()
   }
 
+  /** Invalid-detail fallback used by the screen when content vanished without a snapshot prune. */
   popRoute(): void {
-    this.detailStack = popRoute(this.detailStack)
+    const current = this.history.current()
+    if (!current.detail) return
+
+    if (this.history.canGoBack()) {
+      this.history.back()
+    } else {
+      this.history.replaceCurrent({ detail: null, scrollTop: 0 })
+    }
+    this.afterHistoryMutation()
   }
 
   resetStack(): void {
-    this.detailStack = []
+    const current = this.history.current()
+    const next = { view: current.view, detail: null, scrollTop: 0 }
+    this.history.reset(next)
+    this.deps.scroll.scrollToTop(next)
+    this.afterHistoryMutation()
   }
 
-  pruneInvalidRoutes(isValid: (route: DetailRoute) => boolean): void {
-    this.detailStack = pruneRoutes(this.detailStack, isValid)
+  pruneInvalidRoutes(isValid: (detail: DetailRef) => boolean): void {
+    this.history.pruneDetails(isValid)
+    this.afterHistoryMutation()
   }
 
-  backLabel(): string {
-    return routeBackLabel(this.activeView, this.detailStack)
+  private storeCurrentScroll(): void {
+    const current = this.history.current()
+    this.history.replaceCurrent({ scrollTop: this.deps.scroll.capture(current) })
+  }
+
+  private restoreCurrentScroll(): void {
+    const current = this.history.current()
+    this.deps.scroll.restore({ view: current.view, detail: current.detail }, current.scrollTop)
+  }
+
+  private afterHistoryMutation(): void {
+    this.syncHeaderButtons()
+    this.deps.onChange?.()
+  }
+
+  private syncHeaderButtons(): void {
+    this.deps.elements.backButton.disabled = !this.history.canGoBack()
+    this.deps.elements.forwardButton.disabled = !this.history.canGoForward()
   }
 }

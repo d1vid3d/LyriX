@@ -5,7 +5,6 @@ import { attachMenuTrigger } from '../../ui/menuTrigger'
 import { formatTime, setCoverImage } from '../format'
 
 export interface AlbumDetailOptions {
-  backButton: HTMLElement
   coverImage: HTMLImageElement
   title: HTMLElement
   artist: HTMLElement
@@ -13,7 +12,6 @@ export interface AlbumDetailOptions {
   playButton: HTMLButtonElement
   shuffleButton: HTMLButtonElement
   trackList: HTMLElement
-  backLabel(): string
   getCurrentTrackId(): string | null
   isFavorite?(trackId: string): boolean
   onToggleFavorite?(trackId: string): void
@@ -24,7 +22,6 @@ export interface AlbumDetailOptions {
 }
 
 export function renderAlbumDetail(options: AlbumDetailOptions, album: Album): void {
-  options.backButton.textContent = options.backLabel()
   options.title.textContent = album.title
   options.artist.textContent = album.artist
   options.playButton.onclick = () => options.onPlayAlbum(album)

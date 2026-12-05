@@ -72,6 +72,7 @@ Defaults:
 
 - `lastFolder: null`
 - `volume: 1`
+- `sidebarCollapsed: false`
 - `lastView: 'albums'`
 - `sortByView: {}`
 - `lyricPreference: 'sidecar'`
@@ -83,18 +84,22 @@ Defaults:
 Normalization rules:
 
 - `clampVolume` keeps `[0, 1]` and replaces non-finite values with `1`.
+- `normalizeSidebarCollapsed` returns true only for the boolean `true`.
 - `normalizeUiState` keeps only string view names and non-empty string sort values.
 - `normalizeTranslationLanguage` accepts only `/^[A-Za-z0-9_-]{1,32}$/`; anything else becomes `null`.
 - `translationEnabled` is true only for the boolean `true`.
 - `normalizeShuffle` returns true only for the boolean `true`.
 - `normalizeRepeat` accepts only `"all"` or `"one"`; anything else becomes `"off"`.
-- `normalize` validates the folder string, clamps volume, merges normalized UI state, validates the
-  lyric preference, normalizes both translation fields, and normalizes shuffle/repeat.
+- `normalize` validates the folder string, clamps volume, merges normalized UI state, normalizes the
+  sidebar collapsed flag, validates the lyric preference, normalizes both translation fields, and
+  normalizes shuffle/repeat.
 - Reads use `readJsonFile`; writes use `writeJsonAtomic` with normalization.
 
 Unknown view and sort keys currently pass through main-side normalization and are validated by the
 renderer ([renderer/library-query-and-lists.md](renderer/library-query-and-lists.md)); the test that
-pins this behavior is listed in [testing-and-verification.md](testing-and-verification.md).
+pins this behavior is listed in [testing-and-verification.md](testing-and-verification.md). The
+sidebar collapsed flag is written through `settings:set-sidebar-collapsed` and read back with the
+rest of `Settings`.
 
 ## Lyric choice store (`src/main/lyrics/choices.ts`)
 

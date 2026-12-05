@@ -41,6 +41,8 @@ export interface NowPlayingDeps {
   closeContextMenu(): void
   isFavorite(trackId: string): boolean
   onToggleFavorite(trackId: string): void
+  onOpenArtist(artistName: string): void
+  onOpenAlbum(albumId: string): void
 }
 
 /** Owns the Now Playing section lifecycle, its lyric subscription, and the source menu. */
@@ -67,13 +69,9 @@ export class NowPlayingController {
     })
 
     deps.elements.nowPlayingTarget.addEventListener('click', () => this.openNowPlaying())
-    deps.elements.nowPlayingTarget.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault()
-        this.openNowPlaying()
-      }
-    })
     deps.elements.nowPlayingCloseButton.addEventListener('click', () => this.closeNowPlaying())
+    deps.elements.nowPlayingArtist.addEventListener('click', () => this.openCurrentArtist())
+    deps.elements.nowPlayingAlbum.addEventListener('click', () => this.openCurrentAlbum())
   }
 
   isOpen(): boolean {
@@ -115,6 +113,21 @@ export class NowPlayingController {
     if (this.open) this.dirty = true
   }
 
+  private openCurrentArtist(): void {
+    const track = this.deps.getCurrentTrack()
+    if (!track) return
+    this.closeNowPlaying()
+    this.deps.onOpenArtist(track.artist)
+  }
+
+  private openCurrentAlbum(): void {
+    const track = this.deps.getCurrentTrack()
+    if (!track) return
+    const album = this.deps.getAlbumForTrack(track)
+    this.closeNowPlaying()
+    this.deps.onOpenAlbum(album?.id ?? '')
+  }
+
   updateContent(): void {
     const { elements } = this.deps
     const track = this.deps.getCurrentTrack()
@@ -123,6 +136,8 @@ export class NowPlayingController {
       elements.nowPlayingTitle.textContent = 'Nothing playing'
       elements.nowPlayingArtist.textContent = ''
       elements.nowPlayingAlbum.textContent = ''
+      elements.nowPlayingArtist.disabled = true
+      elements.nowPlayingAlbum.disabled = true
       elements.favoriteNowPlayingHost.replaceChildren()
       setCoverImage(elements.nowPlayingCoverImage, null, '')
       return
@@ -132,6 +147,8 @@ export class NowPlayingController {
     elements.nowPlayingTitle.textContent = track.title
     elements.nowPlayingArtist.textContent = track.artist
     elements.nowPlayingAlbum.textContent = track.album
+    elements.nowPlayingArtist.disabled = false
+    elements.nowPlayingAlbum.disabled = false
     this.renderFavorite(track)
     setCoverImage(
       elements.nowPlayingCoverImage,

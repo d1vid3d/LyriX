@@ -13,7 +13,6 @@ export interface ToolbarDeps {
   elements: AppElements
   getActiveView(): LibraryView
   setActiveView(view: LibraryView): void
-  switchView(view: LibraryView): void
   isNowPlayingOpen(): boolean
   leaveNowPlaying(): void
   showCurrentSection(): void
@@ -21,7 +20,7 @@ export interface ToolbarDeps {
   saveUiState(): void
 }
 
-/** Search box, sort dropdown, view switcher, and keyboard shortcuts. */
+/** Header search box, sort dropdown, and keyboard shortcuts. */
 export class ToolbarController {
   private readonly deps: ToolbarDeps
   private readonly sortByView: Record<LibraryView, string> = {
@@ -36,13 +35,6 @@ export class ToolbarController {
 
   constructor(deps: ToolbarDeps) {
     this.deps = deps
-
-    for (const button of deps.elements.viewButtons) {
-      button.addEventListener('click', () => {
-        const view = button.dataset.view
-        if (isLibraryView(view)) deps.switchView(view)
-      })
-    }
 
     deps.elements.sortSelect.addEventListener('change', () => {
       const sort = deps.elements.sortSelect.value
@@ -103,10 +95,6 @@ export class ToolbarController {
   syncViewControls(): void {
     const { elements } = this.deps
     const activeView = this.deps.getActiveView()
-
-    for (const button of elements.viewButtons) {
-      button.setAttribute('aria-pressed', String(button.dataset.view === activeView))
-    }
 
     const fragment = document.createDocumentFragment()
     for (const option of getSortOptions(activeView)) {

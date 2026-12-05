@@ -1,20 +1,44 @@
 # Renderer Shell, Navigation, and View Rendering
 
-**Purpose:** the renderer composition root, DOM lookup, routing, toolbar state, library snapshot
-handling, section choice, and the stateless view renderers.
+**Purpose:** the renderer composition root, DOM lookup, shell layout, sidebar registry, browser-like
+navigation history, toolbar state, library snapshot handling, section choice, and the stateless view
+renderers.
 
 **Owning source paths:** `src/renderer/src/main.ts`, `src/renderer/src/dom.ts`,
-`src/renderer/src/routeStack.ts`, `src/renderer/src/navigation.ts`,
+`src/renderer/src/navigation.ts`, `src/renderer/src/navigationScroll.ts`,
 `src/renderer/src/toolbar.ts`, `src/renderer/src/libraryController.ts`,
 `src/renderer/src/screen.ts`, `src/renderer/src/views/`, `src/renderer/src/format.ts`,
+`src/renderer/navigation/` (`navRegistry.ts`, `navModel.ts`, `navIcons.ts`, `sidebar.ts`,
+`navigationHistory.ts`, `detailKinds.ts`, `scrollRestore.ts`, `mouseNavigation.ts`),
 `src/renderer/library/artistTracks.ts`.
 
-**Last verified:** 2026-11-10 against LyriX 0.1.0.
+**Last verified:** 2026-12-05 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md) (invariants 8 and 10),
 [renderer/library-query-and-lists.md](library-query-and-lists.md),
-[renderer/playback.md](playback.md), [renderer/ui-map.md](ui-map.md),
-[flows.md](../flows.md).
+[renderer/playback.md](playback.md), [renderer/shortcuts.md](shortcuts.md),
+[renderer/ui-map.md](ui-map.md), [persistence.md](../persistence.md), [flows.md](../flows.md).
+
+## Shell layout (`src/renderer/index.html`, `src/renderer/src/style.css`)
+
+The app is one CSS-grid shell (`.app-shell`) with four named areas:
+
+| Area | Element | Contents |
+| --- | --- | --- |
+| `header` | `<header class="toolbar app-header">` | Back/Forward, Open Folder, Rescan, status/progress, sort, search, help. |
+| `sidebar` | `<aside id="sidebar">` containing `<nav aria-label="Library navigation">` | Collapse toggle and registry-rendered sections/footer. |
+| `main` | `<main class="content">` | Existing views, detail views, Now Playing, and the queue panel. |
+| `player` | `<footer class="player">` | Player bar, transport, seek/volume. |
+
+Shell sizes are variables only: `--sidebar-width` (224px), `--sidebar-width-collapsed` (64px),
+`--header-height` (56px), and `--player-height` (64px). The grid uses
+`header / sidebar / main / player` rows and `sidebar / main` columns. The sidebar root gets
+`.sidebar--collapsed`; the shell switches to `--sidebar-width-collapsed` using `:has()`. Below
+`900px` the grid and label/badge visibility collapse automatically in CSS, independent of the
+persisted toggle. The sidebar's `<nav>` is its own vertical scroller.
+
+The segmented view switcher is not part of the header anymore; the sidebar owns view selection.
+Header Back/Forward are the only navigation buttons. Detail views render no separate Back button.
 
 ## Composition root (`src/renderer/src/main.ts`)
 
@@ -22,20 +46,24 @@ handling, section choice, and the stateless view renderers.
 
 - Looks up all DOM elements once through `getAppElements()`.
 - Creates the `HtmlAudioEngine`, `PlaybackQueue`, `LyricsController`, `LyricView`, `PlayerBar`,
-  `TracksList`, `QueuePanel`/`QueuePanelController`, `ContextMenu`, `ContextActions`, `Toast`, and
-  `ShortcutOverlay`.
+  `TracksList`, `QueuePanel`/`QueuePanelController`, `ContextMenu`, `ContextActions`, `Toast`,
+  `Sidebar`, and `ShortcutOverlay`.
 - Constructs every controller with explicit dependency interfaces and wires cross-controller calls
   through callbacks.
-- Uses `contextMenus.ts` for every menu trigger (album cards, artist rows, detail tracks, virtual
-  track rows, queue rows, current track) and `shellFeatures.ts` for shortcut commands, the Escape
-  layer stack, session tracking, and Media Session wiring.
+- Uses `contextMenus.ts` for every menu trigger and `shellFeatures.ts` for shortcut commands, the
+  Escape layer stack, session tracking, and Media Session wiring.
+- Builds the sidebar model from the navigation registry, the current route, library counts, the
+  favorites count, and the persisted collapsed flag; refreshes it from screen refreshes and
+  favorites changes.
+- Appends generated navigation shortcuts to the default shortcut table before constructing the
+  help overlay and shortcut controller.
 - Subscribes to engine, library, lyric, queue, and queue-panel events, starts the restore/session/
   media flow after `library.initialize()`, and cleans up on `beforeunload`.
-- `applySettings` restores volume, shuffle/repeat, view/sort, lyric preference, and translation
-  settings without writing them back to disk.
+- `applySettings` restores volume, shuffle/repeat, view/sort, sidebar collapsed state, lyric
+  preference, and translation settings without writing them back to disk.
 - Wires the DOM-free favorites/status controllers, the Favorites view/list, the disclaimer modal,
   and every heart surface; favorites state changes sync rendered hearts and refresh the library
-  index/Favorites view without touching the library snapshot.
+  index/Favorites view/sidebar badge without touching the library snapshot.
 - Wires the DOM-free history controller, the Recently played view/list, the play tracker into the
   transport, the Record/Clear actions, and the clear-history confirmation; history changes refresh
   the library index/Recent view without touching the snapshot.
@@ -48,47 +76,176 @@ wiring by [renderer/shortcuts.md](shortcuts.md) and
 [main/window-and-session.md](../main/window-and-session.md); favorites by
 [renderer/favorites.md](favorites.md); history by [renderer/history.md](history.md).
 
-UNVERIFIED/POSSIBLY STALE: the current `src/renderer/src/main.ts` is 529 lines. It remains
-composition/wiring only, but the original “under 180 lines” claim no longer holds; shell feature
-wiring lives in `shellFeatures.ts`, menu building in `contextMenus.ts`, and favorites/status models
-in `renderer/favorites/`.
-
 ## Element lookup (`src/renderer/src/dom.ts`)
 
 `getAppElements()` returns a typed `AppElements` object. It looks up every required element by id
-once and throws `Missing element #<id>` immediately when the markup is incomplete.
+once and throws `Missing element #<id>` immediately when the markup is incomplete. `AppElements`
+includes the header Back/Forward buttons, sidebar root/nav/toggle, and the link-style player-bar and
+Now Playing artist/album buttons.
 
-## Pure route operations (`src/renderer/src/routeStack.ts`)
+## Navigation registry (`src/renderer/navigation/navRegistry.ts`)
 
-- `topRoute`, `pushRoute`, `popRoute`, and `pruneRoutes` are pure: they return new arrays and never
-  mutate the input stack.
-- `backLabel(activeView, stack)` chooses the Back button label from the parent route and view.
-- Covered by `tests/routeStack.test.ts`.
+The sidebar is declarative. Section and item types:
 
-## View and detail routing (`src/renderer/src/navigation.ts`)
+```ts
+interface NavItemDefinition {
+  id: string
+  label: string
+  icon: NavIconKey
+  viewId: LibraryView
+  section: string
+  badge?: 'albums' | 'artists' | 'tracks' | 'favorites'
+  shortcut?: KeyChord | null
+}
 
-Owns `activeView` and `detailStack`.
+interface NavSectionDefinition {
+  id: string
+  label: string
+  items: readonly NavItemDefinition[]
+}
+```
 
-- `showSection(section)` hides every view except the given one.
-- `currentSection()` returns the top detail view or the active library view.
-- `openAlbum` / `openArtist` push routes; `goBack` pops; `switchView` resets the stack.
-- `popRoute`, `resetStack`, and `pruneInvalidRoutes` let the screen and library controllers adjust
-  routes without importing the navigation controller.
-- `backLabel()` delegates to the pure `routeStack` helper.
+Initial sections are **Library** (Albums, Artists, Tracks) and **Collections** (Favorites, Recently
+played). `NAV_FOOTER_ITEMS` is empty until a real footer destination exists. Icons are path data in
+`navIcons.ts`; no icon library and no dynamic markup. `getAllNavItems()` flattens sections then
+footer items.
+
+`buildNavShortcuts()` generates `Ctrl/Cmd+1...N` in registry order (maximum nine), with ids
+`nav.<itemId>` and labels such as "Go to Albums". `buildNavShortcutCommands()` maps those ids to a
+view activation callback. The app combines these definitions with `DEFAULT_SHORTCUTS` for both
+matching and the generated help overlay.
+
+To add a section without touching the shell:
+
+1. Add a `NavSectionDefinition` to `NAV_SECTIONS` (or build it dynamically and pass it to
+   `buildNavModel`).
+2. Add items with a `viewId` that already exists in the view registry and an icon key.
+3. Register the view itself per [renderer/library-query-and-lists.md](library-query-and-lists.md);
+   the sidebar renders the new section, badges, and shortcuts automatically.
+
+A future dynamic section (for example playlists) can supply its own sections/footer items to the
+same model builder. A footer item uses the same item shape and is rendered below the sections.
+
+## Sidebar model and DOM (`navModel.ts`, `sidebar.ts`)
+
+`buildNavModel` takes `{ route, badges, collapsed, isMac, sections?, footerItems? }` and returns
+section/footer item models. Rules:
+
+- An item is active when its `viewId` is the current view. A detail uses its registered parent view
+  (album detail keeps **Albums** active, artist detail keeps **Artists** active).
+- The active item gets `active: true` and `ariaCurrent: 'page'`; all others get `null`.
+- Badges come from the badge source and are omitted when the count is zero, negative, missing, or
+  not finite.
+- `collapsed` is passed through; shortcut labels are formatted from the generated definitions.
+
+`Sidebar` renders the model into the existing `<nav>` and footer. Items are real buttons with a
+visible label, badge, icon, `title` tooltip (`label (shortcut)`), and `aria-current="page"` when
+active. Up/Down/Home/End move roving focus within the sidebar; Enter/Space use native button
+activation. Clicking the toggle reports the next collapsed state; the composition root owns
+persistence. The component knows nothing about controllers.
+
+## Detail kind registry (`src/renderer/navigation/detailKinds.ts`)
+
+A detail is `{ kind: string, id: string }`. The open registry defines, per kind:
+
+- `parentView` (the sidebar item kept active),
+- `label`,
+- `detailSection` (the `AppElements` key that hosts the detail),
+- `findId(context, id)` (validates against albums/artists),
+- `render(id, handlers)` (dispatches to the detail renderer).
+
+Only `album` and `artist` are registered. Adding `playlist` later means adding one definition, a
+detail section element/key, a render handler, and the view like any other. Navigation, pruning, and
+the sidebar do not check for two hardcoded kinds.
+
+## Navigation history (`src/renderer/navigation/navigationHistory.ts`)
+
+`NavigationHistory` is pure (no DOM, timers, or storage). An entry is:
+
+```ts
+interface HistoryEntry {
+  view: LibraryView
+  detail: DetailRef | null // { kind, id }
+  scrollTop: number
+}
+```
+
+API: `current()`, `push(entry)`, `replaceCurrent(patch)`, `back()`, `forward()`, `canGoBack()`,
+`canGoForward()`, plus `reset(entry)`, `pruneDetails(isValid)`, and `size()` for the controller and
+tests.
+
+- A push after going back drops every forward entry.
+- A push identical to the current route is ignored (the scroll offset is not part of identity).
+- `replaceCurrent` updates the current entry without moving the cursor.
+- The stack is capped at 100 entries; the oldest entry is dropped.
+- `back`/`forward` return the new current entry, or `null` at the edge.
+- The stack is not persisted. At startup it holds one entry for the restored `lastView`.
+
+## Navigation controller (`src/renderer/src/navigation.ts`)
+
+Owns the current history and exposes `getActiveView`, `setActiveView`, `getDetail`,
+`showSection`, `currentSection`, `openAlbum`, `openArtist`, `openDetail`, `goBack`, `goForward`,
+`canGoBack`, `canGoForward`, `switchView`, `popRoute`, `resetStack`, and
+`pruneInvalidRoutes`.
+
+- `openAlbum`/`openArtist` close Now Playing, store the current scroll offset, push a detail entry
+  at scroll 0, refresh, and restore (top).
+- `goBack`/`goForward` close Now Playing, store the current scroll offset, move the history cursor,
+  refresh, and restore that entry's scroll.
+- `switchView` on a different view (or from a detail) closes Now Playing, clears the pending search,
+  applies the current search text, pushes a list entry at scroll 0, refreshes, restores, and persists
+  UI state.
+- `switchView` on the already-active list does not push; it closes Now Playing and scrolls the main
+  list to the top.
+- `setActiveView` resets history to one entry and is used only for startup settings restore.
+- `resetStack` resets to one entry for the current view (Open Folder). `pruneInvalidRoutes` turns
+  invalid detail entries back into their parent lists after a library snapshot.
+- Now Playing is an overlay and never creates a history entry.
+- Header Back/Forward disabled states come from `canGoBack()`/`canGoForward()`.
+- `Alt+ArrowLeft`/`Alt+ArrowRight` and mouse side buttons 3/4 call Back/Forward. The mouse mapping
+  is pure in `mouseNavigation.ts`; the window `mouseup` glue calls `preventDefault`.
+
+Search text stays applied across Back/Forward because only `switchView` re-applies the input value.
+The old `routeStack.ts` module and its per-detail Back labels are removed.
+
+## Scroll restore (`navigationScroll.ts`, `scrollRestore.ts`)
+
+`scrollRestore.ts` is pure: `clampScrollTop(target, scrollHeight, clientHeight)` returns the
+clamped target (0 for invalid metrics, negative targets, or non-scrolling content).
+
+`navigationScroll.ts` maps routes to scroll containers:
+
+| Route | Container |
+| --- | --- |
+| Albums list | `#album-grid` |
+| Artists list | `#artist-list` |
+| Tracks list | `#track-scroll` |
+| Favorites list | `#favorites-scroll` |
+| Recently played list | `#recent-scroll` |
+| Album detail | `#detail-view` (via `detailKinds.album.detailSection`) |
+| Artist detail | `#artist-detail-view` (via `detailKinds.artist.detailSection`) |
+
+Before leaving an entry, the controller stores its container `scrollTop` with `replaceCurrent`.
+After navigation it restores on the next animation frame. For virtualized lists it waits until the
+`.virtual-list-spacer` has a non-zero height; for the album grid it waits until album cards exist;
+otherwise it waits for a laid-out scroller. The stored target is clamped to the real range before
+assignment. A fresh push stores 0, so new navigations start at the top.
 
 ## Toolbar (`src/renderer/src/toolbar.ts`)
 
-Owns `sortByView`, `appliedSearch`, and the 150 ms search debounce.
+Owns `sortByView`, `appliedSearch`, and the 150 ms search debounce. The header no longer contains a
+view switcher.
 
-- `applyUiSettings` validates persisted view/sort keys and selects defaults.
-- `syncViewControls` updates `aria-pressed`, the sort options, and the selected value.
+- `applyUiSettings` validates persisted view/sort keys, sets the restored view through navigation,
+  and selects defaults.
+- `syncViewControls` rebuilds the sort options for the active view and selects its saved sort.
 - `applySearch` closes Now Playing if necessary, re-renders the active library view, then restores
   the appropriate section.
 - `focusSearch()` and `clearSearch()` are called by the shortcut command map and the search-clear
-  Escape layer; the shortcut table now owns Ctrl/Cmd+F, `/`, Q, and the Escape chain
+  Escape layer; the shortcut table owns Ctrl/Cmd+F, `/`, Q, and the Escape chain
   ([renderer/shortcuts.md](shortcuts.md)).
-- Sort and view changes persist through the `saveUiState` callback.
-- `dispose()` only clears the pending search timer; the old global keydown handler was removed.
+- Sort changes persist through the `saveUiState` callback.
+- `dispose()` only clears the pending search timer; there is no global keydown handler here.
 
 The search/sort definitions and validators live in
 [renderer/library-query-and-lists.md](library-query-and-lists.md). The keyboard map is in
@@ -99,9 +256,10 @@ The search/sort definitions and validators live in
 Owns `albums`, `libraryIndex`, `folderName`, and `libraryEventReceived`.
 
 - `applySnapshot` replaces the snapshot/index, reconciles the queue through the transport interface,
-  prunes invalid detail routes, marks Now Playing dirty, refreshes the screen, and updates
-  status/controls.
-- `openFolder` / `rescanLibrary` drive the scan buttons and progress label.
+  prunes invalid detail entries through the registry, marks Now Playing dirty, refreshes the screen,
+  and updates status/controls.
+- `openFolder` / `rescanLibrary` drive the scan buttons and progress label. Opening a folder also
+  resets navigation history to a single list entry.
 - `initialize` loads settings first, then `getState`; a `library:updated` event that arrives first
   wins. Loaded settings are applied through the composition root's `applySettings`.
 - `start()` subscribes to scan progress and library updates and returns one disposer.
@@ -113,17 +271,18 @@ Startup ordering is summarized in [flows.md](../flows.md); scan-side behavior is
 
 ## Section choice and rendering (`src/renderer/src/screen.ts`)
 
-`ScreenController.refresh()` syncs the toolbar controls, then:
+`ScreenController.refresh()` syncs the sort controls and sidebar, then:
 
 - While Now Playing is open it shows the Now Playing section and leaves the hidden library DOM
   untouched, so closing restores scroll position.
-- With a detail route it re-renders the hidden library view first (so Back restores search and sort),
-  then shows and renders the album or artist detail.
+- With a detail entry it re-renders the hidden library view first (so Back restores search and
+  sort), resolves the detail kind registry, shows that detail section, and dispatches to its
+  renderer. A missing kind or missing target pops the route and refreshes.
 - Otherwise it shows the active library section and renders it.
 
 `renderLibraryView(view)` runs `queryLibrary` with the applied search and per-view sort and hands the
-results to the matching view renderer. `updateTrackHighlight()` toggles the album-detail row highlight
-and refreshes the virtualized tracks list.
+results to the matching view renderer. `updateTrackHighlight()` toggles the album-detail row
+highlight and refreshes the virtualized tracks list.
 
 ## View renderers (`src/renderer/src/views/*`)
 
@@ -139,17 +298,14 @@ menus without giving the views menu state.
 | `views/tracksList.ts` | Virtualized tracks list; owns the visible track list used for queueing and takes an optional row menu callback. |
 | `views/favoritesView.ts` | Favorites header/status/missing-section renderer; the row list is a second `TracksList`. |
 | `views/recentView.ts` | Recently played header/status/empty-state renderer; the row list is a third `TracksList` with a meta slot. |
-| `views/albumDetail.ts` | Album header with Play/Shuffle, cover/year, ordered track list, and optional track menu callback. |
-| `views/artistDetail.ts` | Artist header with Play/Shuffle, counts, album grid, and optional card menu callback. |
+| `views/albumDetail.ts` | Album header with Play/Shuffle, cover/year, and ordered track list; no inline Back button. |
+| `views/artistDetail.ts` | Artist header with Play/Shuffle, counts, and album grid; no inline Back button. |
 
 `src/renderer/library/artistTracks.ts` holds the pure `getArtistTracks(artist)` helper used for
 artist Play/Shuffle ordering (album year → title, then disc → track → title).
 
 `src/renderer/src/format.ts` holds the shared `formatTime`, `smallCoverUrl`, `createCover`, and
-`setCoverImage` DOM helpers.
-
-UNVERIFIED/POSSIBLY STALE: `format.ts` also exports `attachCoverFallbacks`, used by `main.ts` to
-install cover error fallbacks; the original §9.10 helper list did not mention it.
+`setCoverImage` DOM helpers, plus `attachCoverFallbacks`, used by `main.ts`.
 
 The virtual scroller itself is owned by
 [renderer/library-query-and-lists.md](library-query-and-lists.md). Playback and Now Playing are owned

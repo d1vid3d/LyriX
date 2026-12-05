@@ -62,6 +62,8 @@ shortcuts keep working while typing.
 | Play / pause | Space | Playback |
 | Next track | N, Ctrl/Cmd+→ | Navigation |
 | Previous track (restarts after 3 s) | P, Ctrl/Cmd+← | Navigation |
+| Back / Forward | Alt+← / Alt+→ | Navigation |
+| Go to sidebar destination | Ctrl/Cmd+1…N | Navigation |
 | Seek back 10 s | J | Navigation |
 | Seek forward 10 s | L | Navigation |
 | Volume up/down 5% | Ctrl/Cmd+↑ / Ctrl/Cmd+↓ | Playback |
@@ -75,6 +77,9 @@ shortcuts keep working while typing.
 | Show keyboard shortcuts | ? | Help |
 
 The table is declared once and can later be layered with user overrides; no customization UI exists.
+The navigation registry appends generated `Ctrl/Cmd+1…N` definitions (`nav.<itemId>`, labels such
+as "Go to Albums") before the table is used for matching and for the help overlay, so a new sidebar
+item also gets a shortcut and a help row without editing the shortcut table.
 
 ## Controller (`shortcutController.ts`)
 
@@ -89,7 +94,7 @@ One `window` keydown listener:
 `shortcutCommands.ts` maps command ids to explicitly injected transport/queue/navigation/UI
 handlers. Component-local keys (menu arrow navigation, queue-row Alt+Arrow/Delete/Enter, drag
 cancellation, in-input editing) stay in their components. The old toolbar keydown handler was
-removed; Ctrl+F, `/`, Q, and the Escape chain now live here.
+removed; Ctrl+F, `/`, Q, the generated navigation shortcuts, and the Escape chain now live here.
 
 ## Escape layer stack (`layerStack.ts`)
 

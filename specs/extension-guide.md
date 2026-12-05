@@ -55,7 +55,20 @@ size cap, NFC/case-insensitive matching, and UTF-8/UTF-16 BOM decoding.
    default sort, sort map, and item builder.
 2. Add a section to `index.html`, include it in `NavigationController.showSection`/`currentSection`,
    and render it in `src/renderer/src/screen.ts` (plus a `src/renderer/src/views/` renderer).
-3. Add a view button with `data-view` and a `LibraryView` value.
+3. Add a `NavItemDefinition` to the matching section in
+   `src/renderer/navigation/navRegistry.ts` with the new `viewId`, icon key, and optional badge.
+   The sidebar item and generated Ctrl/Cmd shortcut appear without shell changes.
+
+## Add a sidebar section or item
+
+1. Add a `NavSectionDefinition` to `NAV_SECTIONS` in `src/renderer/navigation/navRegistry.ts`, or a
+   `NavItemDefinition` to an existing section. A dynamic collection (for example playlists) can
+   build its own section array and pass it to `buildNavModel` instead.
+2. Give each item an existing `viewId`, an icon key from `navIcons.ts`, and an optional badge source
+   (`albums`, `artists`, `tracks`, `favorites`).
+3. Footer destinations use `NAV_FOOTER_ITEMS` (same item shape) and render below the sections.
+4. Shortcuts (`Ctrl/Cmd+1…N`), tooltips, `aria-current`, and the help-overlay rows are generated
+   from registry order; no shell or shortcut-table edit is needed.
 
 ## Add a sort option
 

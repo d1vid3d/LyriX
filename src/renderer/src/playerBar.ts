@@ -18,6 +18,7 @@ export interface PlayerBarDeps {
   toggleQueuePanel(): void
   isFavorite(trackId: string): boolean
   onToggleFavorite(trackId: string): void
+  onOpenArtist(artistName: string): void
 }
 
 function repeatLabel(repeat: RepeatMode): string {
@@ -33,6 +34,11 @@ export class PlayerBar {
     deps.elements.shuffleButton.addEventListener('click', () => this.deps.toggleShuffle())
     deps.elements.repeatButton.addEventListener('click', () => this.deps.cycleRepeat())
     deps.elements.queueToggleButton.addEventListener('click', () => this.deps.toggleQueuePanel())
+    deps.elements.nowArtist.addEventListener('click', (event) => {
+      event.stopPropagation()
+      const track = this.deps.getCurrentTrack()
+      if (track) this.deps.onOpenArtist(track.artist)
+    })
   }
 
   updateControls(): void {
@@ -100,6 +106,7 @@ export class PlayerBar {
     if (!track) {
       elements.nowTitle.textContent = 'Nothing playing'
       elements.nowArtist.textContent = ''
+      elements.nowArtist.disabled = true
       elements.favoriteCurrentHost.replaceChildren()
       setCoverImage(elements.nowCoverImage, null, '')
       return
@@ -108,6 +115,7 @@ export class PlayerBar {
     const album = this.deps.getAlbumForTrack(track)
     elements.nowTitle.textContent = track.title
     elements.nowArtist.textContent = track.artist
+    elements.nowArtist.disabled = false
     this.renderFavorite(track)
     setCoverImage(
       elements.nowCoverImage,

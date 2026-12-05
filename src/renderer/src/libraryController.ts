@@ -3,11 +3,12 @@ import type { LibraryApi } from '../../shared/types'
 import { buildLibraryIndex } from '../library/query'
 import type { FavoritesQueryInput, HistoryQueryInput, LibraryIndex } from '../library/query'
 import type { AppElements } from './dom'
-import type { DetailRoute } from './routeStack'
+import { detailKindExists } from '../navigation/detailKinds'
+import type { DetailRef } from '../navigation/navigationHistory'
 
 export interface LibraryNavigation {
   resetStack(): void
-  pruneInvalidRoutes(isValid: (route: DetailRoute) => boolean): void
+  pruneInvalidRoutes(isValid: (detail: DetailRef) => boolean): void
 }
 
 export interface LibraryTransport {
@@ -230,10 +231,10 @@ export class LibraryController {
     elements.statusLabel.textContent = `${this.folderName} · ${albumLabel} · ${trackLabel}`
   }
 
-  private detailExists(route: DetailRoute): boolean {
-    if (route.kind === 'album') {
-      return this.albums.some((album) => album.id === route.albumId)
-    }
-    return this.libraryIndex.items.artists.some((artist) => artist.name === route.artistName)
+  private detailExists(detail: DetailRef): boolean {
+    return detailKindExists(detail.kind, detail.id, {
+      albums: this.albums,
+      artists: this.libraryIndex.items.artists
+    })
   }
 }

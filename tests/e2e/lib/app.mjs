@@ -32,6 +32,7 @@ export async function seedSettings(userDataDir, settings = {}) {
     volume: 1,
     lastView: 'albums',
     sortByView: {},
+    sidebarCollapsed: false,
     lyricPreference: 'sidecar',
     translationEnabled: false,
     translationLanguage: null,
@@ -175,7 +176,7 @@ export async function launchApp({ userDataDir, settings, env = {}, seed = true }
       '--remote-debugging-port=0',
       '--mute-audio',
       '--autoplay-policy=no-user-gesture-required',
-      ...(process.platform === 'linux' ? ['--no-sandbox'] : [])
+      ...(process.platform === 'linux' || process.platform === 'win32' ? ['--no-sandbox'] : [])
     ],
     {
       cwd: repoRoot,

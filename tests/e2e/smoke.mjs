@@ -43,10 +43,40 @@ async function main(runner, ctx) {
   )
   runner.equal('rescan enabled', ui.rescanDisabled, false)
 
+  const sidebarState = await cdp.evaluate(`(() => ({
+    items: document.querySelectorAll('#sidebar-nav button[data-view]').length,
+    activeView: document.querySelector('#sidebar-nav [aria-current="page"]')?.dataset.view ?? '',
+    sections: [...document.querySelectorAll('.sidebar__heading')].map((node) => node.textContent)
+  }))()`)
+  runner.equal('sidebar exposes every library destination', sidebarState.items, 5)
+  runner.equal('sidebar marks the active view', sidebarState.activeView, 'albums')
+  runner.equal(
+    'sidebar groups sections',
+    JSON.stringify(sidebarState.sections),
+    JSON.stringify(['Library', 'Collections'])
+  )
+
+  await clickSelector(cdp, '#sidebar-toggle')
+  await cdp.waitFor(
+    'sidebar collapses',
+    `document.querySelector('#sidebar').classList.contains('sidebar--collapsed') &&
+      document.querySelector('#sidebar-toggle').getAttribute('aria-expanded') === 'false'`
+  )
+  await clickSelector(cdp, '#sidebar-toggle')
+  await cdp.waitFor(
+    'sidebar expands',
+    `!document.querySelector('#sidebar').classList.contains('sidebar--collapsed') &&
+      document.querySelector('#sidebar-toggle').getAttribute('aria-expanded') === 'true'`
+  )
+
   runner.step('open album and start playback')
   const opened = await clickAlbum(cdp, 'Lyric Album', 'Lyric Artist')
   runner.check('album opened', opened)
   await cdp.waitFor('detail view', `document.querySelector('#detail-view').hidden === false`)
+  runner.check(
+    'header back is enabled after opening a detail',
+    await cdp.evaluate(`!document.querySelector('#nav-back').disabled`)
+  )
   const albumActions = await cdp.evaluate(`(() => {
     const play = document.querySelector('#album-play')
     const shuffle = document.querySelector('#album-shuffle')
@@ -360,7 +390,7 @@ async function main(runner, ctx) {
   )
 
   runner.step('album card menu navigation')
-  await clickSelector(cdp, '#back')
+  await clickSelector(cdp, '#nav-back')
   await cdp.waitFor(
     'back to the album grid',
     `document.querySelector('#grid-view').hidden === false &&
@@ -392,7 +422,7 @@ async function main(runner, ctx) {
       document.querySelector('#artist-name').textContent === 'Lyric Artist'`
   )
 
-  await clickSelector(cdp, '#artist-back')
+  await clickSelector(cdp, '#nav-back')
   await cdp.waitFor(
     'artist back returns to the album grid',
     `document.querySelector('#grid-view').hidden === false`

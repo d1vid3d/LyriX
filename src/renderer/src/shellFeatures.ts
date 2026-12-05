@@ -1,10 +1,13 @@
 import type { Album, MediaKeyAction, Track } from '../../shared/types'
+import type { LibraryView } from '../library/query'
 import type { PlaybackEngine } from '../player/engine'
 import type { PlaybackQueue } from '../player/queue'
 import { MediaSessionController } from '../media/mediaSession'
+import { buildNavShortcutCommands } from '../navigation/navRegistry'
+import type { NavItemDefinition } from '../navigation/navRegistry'
 import { SessionController } from '../session/sessionController'
 import { createShortcutCommands } from '../shortcuts/shortcutCommands'
-import { DEFAULT_SHORTCUTS } from '../shortcuts/defaultShortcuts'
+import type { ShortcutDefinition } from '../shortcuts/shortcutRegistry'
 import { EscapeLayerStack, ESCAPE_LAYER_PRIORITIES } from '../shortcuts/layerStack'
 import { ShortcutController } from '../shortcuts/shortcutController'
 import type { ShortcutContext } from '../shortcuts/shortcutRegistry'
@@ -50,6 +53,12 @@ export interface ShellToolbar {
   clearSearch(): void
 }
 
+export interface ShellNavigation {
+  back(): void
+  forward(): void
+  switchView(view: LibraryView): void
+}
+
 export interface ShellFeatureDeps {
   elements: AppElements
   queue: PlaybackQueue
@@ -58,8 +67,11 @@ export interface ShellFeatureDeps {
   nowPlaying: ShellNowPlaying
   contextMenu: ShellContextMenu
   toolbar: ShellToolbar
+  navigation: ShellNavigation
+  navigationItems: readonly NavItemDefinition[]
   queuePanel: ShellQueuePanel
   overlay: ShortcutOverlay
+  shortcutDefinitions: readonly ShortcutDefinition[]
   disclaimer: { isOpen(): boolean; close(): void }
   confirmDialog: { isOpen(): boolean; close(): void }
   toggleCurrentFavorite(): void
@@ -90,25 +102,32 @@ export function createShellFeatures(deps: ShellFeatureDeps): ShellFeatures {
     shortcutsOverlayOpen: deps.overlay.isOpen()
   })
 
-  const commands = createShortcutCommands({
-    playPause: () => deps.transport.playPause(),
-    nextTrack: () => deps.transport.nextTrack(),
-    previousTrack: () => deps.transport.previousTrack(),
-    seekBy: (delta) => deps.transport.seekBy(delta),
-    adjustVolume: (delta) => deps.transport.adjustVolume(delta),
-    toggleShuffle: () => deps.transport.toggleShuffle(),
-    cycleRepeat: () => deps.transport.cycleRepeat(),
-    toggleQueuePanel: () => deps.queuePanel.toggle(),
-    focusSearch: () => deps.toolbar.focusSearch(),
-    toggleNowPlaying: () => deps.nowPlaying.toggle(),
-    translationAvailable: () => deps.nowPlaying.isTranslationAvailable(),
-    toggleTranslation: () => deps.nowPlaying.toggleTranslation(),
-    toggleCurrentFavorite: () => deps.toggleCurrentFavorite(),
-    openShortcuts: () => deps.overlay.open()
-  })
+  const commands = {
+    ...createShortcutCommands({
+      playPause: () => deps.transport.playPause(),
+      nextTrack: () => deps.transport.nextTrack(),
+      previousTrack: () => deps.transport.previousTrack(),
+      navigateBack: () => deps.navigation.back(),
+      navigateForward: () => deps.navigation.forward(),
+      seekBy: (delta) => deps.transport.seekBy(delta),
+      adjustVolume: (delta) => deps.transport.adjustVolume(delta),
+      toggleShuffle: () => deps.transport.toggleShuffle(),
+      cycleRepeat: () => deps.transport.cycleRepeat(),
+      toggleQueuePanel: () => deps.queuePanel.toggle(),
+      focusSearch: () => deps.toolbar.focusSearch(),
+      toggleNowPlaying: () => deps.nowPlaying.toggle(),
+      translationAvailable: () => deps.nowPlaying.isTranslationAvailable(),
+      toggleTranslation: () => deps.nowPlaying.toggleTranslation(),
+      toggleCurrentFavorite: () => deps.toggleCurrentFavorite(),
+      openShortcuts: () => deps.overlay.open()
+    }),
+    ...buildNavShortcutCommands(deps.navigationItems, (item) =>
+      deps.navigation.switchView(item.viewId)
+    )
+  }
 
   const shortcutController = new ShortcutController({
-    definitions: DEFAULT_SHORTCUTS,
+    definitions: deps.shortcutDefinitions,
     commands,
     layers,
     context,

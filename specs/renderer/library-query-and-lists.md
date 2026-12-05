@@ -15,7 +15,7 @@ the tracks view.
 
 - `normalizeText` strips diacritics, lowercases, trims, and collapses whitespace.
 - `filterBySearch` requires **every** query word to appear in the item's precomputed `searchText`.
-- `VIEWS` is the registry for albums, artists, tracks, and favorites:
+- `VIEWS` is the registry for albums, artists, tracks, favorites, and recent:
   - Each view has a label, default sort, sort map, and item builder.
   - Albums: title, artist, year.
   - Artists: name, track count.
@@ -34,8 +34,10 @@ the tracks view.
 
 The persisted view/sort values that these helpers validate are written by the toolbar
 ([renderer/shell-and-navigation.md](shell-and-navigation.md)) and normalized by
-[persistence.md](../persistence.md). The test coverage for every view, sort key, and exact-artist
-grouping is listed in [testing-and-verification.md](../testing-and-verification.md).
+[persistence.md](../persistence.md). View selection is rendered by the registry-driven sidebar,
+which maps each item to a `viewId` from `getViewIds()`. The test coverage for every view, sort key,
+and exact-artist grouping is listed in
+[testing-and-verification.md](../testing-and-verification.md).
 
 ## Fixed-row virtual scroller (`src/renderer/ui/virtualList.ts`)
 

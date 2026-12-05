@@ -5,10 +5,15 @@ export interface AppElements {
   rescanButton: HTMLButtonElement
   statusLabel: HTMLSpanElement
   progressLabel: HTMLSpanElement
-  viewButtons: HTMLButtonElement[]
+  backButton: HTMLButtonElement
+  forwardButton: HTMLButtonElement
   sortSelect: HTMLSelectElement
   searchInput: HTMLInputElement
   shortcutsHelpButton: HTMLButtonElement
+
+  sidebarRoot: HTMLElement
+  sidebarNav: HTMLElement
+  sidebarToggleButton: HTMLButtonElement
 
   gridView: HTMLElement
   detailView: HTMLElement
@@ -47,7 +52,6 @@ export interface AppElements {
   recentClearButton: HTMLButtonElement
   recentStartButton: HTMLButtonElement
 
-  backButton: HTMLButtonElement
   detailCoverImage: HTMLImageElement
   detailTitle: HTMLHeadingElement
   detailArtist: HTMLParagraphElement
@@ -56,7 +60,6 @@ export interface AppElements {
   albumShuffleButton: HTMLButtonElement
   trackList: HTMLOListElement
 
-  artistBackButton: HTMLButtonElement
   artistNameLabel: HTMLHeadingElement
   artistMetaLabel: HTMLParagraphElement
   artistPlayButton: HTMLButtonElement
@@ -74,8 +77,8 @@ export interface AppElements {
   durationLabel: HTMLSpanElement
   volumeSlider: HTMLInputElement
   nowCoverImage: HTMLImageElement
-  nowTitle: HTMLSpanElement
-  nowArtist: HTMLSpanElement
+  nowTitle: HTMLButtonElement
+  nowArtist: HTMLButtonElement
   favoriteCurrentHost: HTMLSpanElement
 
   nowPlayingSection: HTMLElement
@@ -83,8 +86,8 @@ export interface AppElements {
   nowPlayingCloseButton: HTMLButtonElement
   nowPlayingCoverImage: HTMLImageElement
   nowPlayingTitle: HTMLHeadingElement
-  nowPlayingArtist: HTMLParagraphElement
-  nowPlayingAlbum: HTMLParagraphElement
+  nowPlayingArtist: HTMLButtonElement
+  nowPlayingAlbum: HTMLButtonElement
   favoriteNowPlayingHost: HTMLSpanElement
   lyricSourceMenu: HTMLDivElement
   translationToggle: HTMLDivElement
@@ -116,12 +119,15 @@ export function getAppElements(): AppElements {
     rescanButton: getElement<HTMLButtonElement>('rescan'),
     statusLabel: getElement<HTMLSpanElement>('status'),
     progressLabel: getElement<HTMLSpanElement>('scan-progress'),
-    viewButtons: [
-      ...document.querySelectorAll<HTMLButtonElement>('#view-switcher button[data-view]')
-    ],
+    backButton: getElement<HTMLButtonElement>('nav-back'),
+    forwardButton: getElement<HTMLButtonElement>('nav-forward'),
     sortSelect: getElement<HTMLSelectElement>('sort-select'),
     searchInput: getElement<HTMLInputElement>('search'),
     shortcutsHelpButton: getElement<HTMLButtonElement>('shortcuts-help'),
+
+    sidebarRoot: getElement<HTMLElement>('sidebar'),
+    sidebarNav: getElement<HTMLElement>('sidebar-nav'),
+    sidebarToggleButton: getElement<HTMLButtonElement>('sidebar-toggle'),
 
     gridView: getElement<HTMLElement>('grid-view'),
     detailView: getElement<HTMLElement>('detail-view'),
@@ -160,7 +166,6 @@ export function getAppElements(): AppElements {
     recentClearButton: getElement<HTMLButtonElement>('recent-clear'),
     recentStartButton: getElement<HTMLButtonElement>('recent-start'),
 
-    backButton: getElement<HTMLButtonElement>('back'),
     detailCoverImage: getElement<HTMLImageElement>('detail-cover'),
     detailTitle: getElement<HTMLHeadingElement>('detail-title'),
     detailArtist: getElement<HTMLParagraphElement>('detail-artist'),
@@ -169,7 +174,6 @@ export function getAppElements(): AppElements {
     albumShuffleButton: getElement<HTMLButtonElement>('album-shuffle'),
     trackList: getElement<HTMLOListElement>('track-list'),
 
-    artistBackButton: getElement<HTMLButtonElement>('artist-back'),
     artistNameLabel: getElement<HTMLHeadingElement>('artist-name'),
     artistMetaLabel: getElement<HTMLParagraphElement>('artist-meta'),
     artistPlayButton: getElement<HTMLButtonElement>('artist-play'),
@@ -187,8 +191,8 @@ export function getAppElements(): AppElements {
     durationLabel: getElement<HTMLSpanElement>('duration'),
     volumeSlider: getElement<HTMLInputElement>('volume'),
     nowCoverImage: getElement<HTMLImageElement>('now-cover'),
-    nowTitle: getElement<HTMLSpanElement>('now-title'),
-    nowArtist: getElement<HTMLSpanElement>('now-artist'),
+    nowTitle: getElement<HTMLButtonElement>('now-title'),
+    nowArtist: getElement<HTMLButtonElement>('now-artist'),
     favoriteCurrentHost: getElement<HTMLSpanElement>('favorite-current-host'),
 
     nowPlayingSection: getElement<HTMLElement>('now-playing-view'),
@@ -196,8 +200,8 @@ export function getAppElements(): AppElements {
     nowPlayingCloseButton: getElement<HTMLButtonElement>('now-playing-close'),
     nowPlayingCoverImage: getElement<HTMLImageElement>('now-playing-cover'),
     nowPlayingTitle: getElement<HTMLHeadingElement>('now-playing-title'),
-    nowPlayingArtist: getElement<HTMLParagraphElement>('now-playing-artist'),
-    nowPlayingAlbum: getElement<HTMLParagraphElement>('now-playing-album'),
+    nowPlayingArtist: getElement<HTMLButtonElement>('now-playing-artist'),
+    nowPlayingAlbum: getElement<HTMLButtonElement>('now-playing-album'),
     favoriteNowPlayingHost: getElement<HTMLSpanElement>('favorite-now-playing-host'),
     lyricSourceMenu: getElement<HTMLDivElement>('lyric-source-menu'),
     translationToggle: getElement<HTMLDivElement>('translation-toggle'),

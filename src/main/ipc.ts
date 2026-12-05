@@ -20,6 +20,7 @@ import {
   clampVolume,
   normalizeRepeat,
   normalizeShuffle,
+  normalizeSidebarCollapsed,
   normalizeTranslationLanguage,
   normalizeUiState,
   saveSettings
@@ -212,6 +213,18 @@ export function registerIpc(
       await saveSettings(store.settingsFile, store.settings)
     } catch (error) {
       console.error('[settings] Could not save volume', error)
+    }
+  })
+
+  ipcMain.handle('settings:set-sidebar-collapsed', async (_event, collapsed: unknown) => {
+    store.settings = {
+      ...store.settings,
+      sidebarCollapsed: normalizeSidebarCollapsed(collapsed)
+    }
+    try {
+      await saveSettings(store.settingsFile, store.settings)
+    } catch (error) {
+      console.error('[settings] Could not save sidebar state', error)
     }
   })
 

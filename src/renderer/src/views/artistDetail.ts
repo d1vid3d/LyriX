@@ -4,7 +4,6 @@ import type { MenuPosition } from '../../ui/contextMenu'
 import { renderAlbumCards } from './albumCards'
 
 export interface ArtistDetailOptions {
-  backButton: HTMLElement
   name: HTMLElement
   meta: HTMLElement
   playButton: HTMLButtonElement
@@ -17,7 +16,6 @@ export interface ArtistDetailOptions {
 }
 
 export function renderArtistDetail(options: ArtistDetailOptions, artist: ArtistItem): void {
-  options.backButton.textContent = '← Artists'
   options.name.textContent = artist.name
   options.playButton.onclick = () => options.onPlayArtist(artist)
   options.shuffleButton.onclick = () => options.onShuffleArtist(artist)
