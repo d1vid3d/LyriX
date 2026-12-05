@@ -239,6 +239,9 @@ export class ScreenController {
     this.deps.tracksList.refreshHighlight()
     this.deps.favoritesList.refreshHighlight()
     this.deps.recentList.refreshHighlight()
+    if (this.deps.navigation.getDetail()?.kind === 'playlist') {
+      this.deps.playlistList.refresh()
+    }
   }
 
   /** Re-renders only the playlist detail after an optimistic reorder/remove, keeping scroll. */

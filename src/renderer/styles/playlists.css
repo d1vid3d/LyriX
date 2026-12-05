@@ -9,6 +9,12 @@
   --playlist-modal-radius: 12px;
   --playlist-insert-color: var(--accent);
   --playlist-insert-height: 2px;
+  --playlist-row-shift: 0px;
+  --playlist-drag-x: 0px;
+  --playlist-drag-y: 0px;
+  --playlist-drag-width: 100%;
+  --playlist-drag-transition: 140ms;
+  --playlist-drag-z-index: 40;
 }
 
 /* Sidebar playlist section */
@@ -248,16 +254,34 @@
   white-space: nowrap;
 }
 
-.playlist-row--dragging {
-  opacity: 0.4;
+.playlist-list--dragging .track-row-wrap {
+  transition: transform var(--playlist-drag-transition) ease;
+  will-change: transform;
 }
 
-.playlist-row--shift-up {
-  transform: translateY(calc(var(--playlist-row-height) * -1));
+.playlist-row--shifted {
+  transform: translateY(var(--playlist-row-shift));
 }
 
-.playlist-row--shift-down {
-  transform: translateY(var(--playlist-row-height));
+.playlist-row--source {
+  opacity: 0;
+}
+
+.playlist-drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--playlist-drag-z-index);
+  width: var(--playlist-drag-width);
+  height: var(--playlist-row-height);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+  transform: translate3d(var(--playlist-drag-x), var(--playlist-drag-y), 0);
+  pointer-events: none;
+  opacity: 0.97;
 }
 
 .playlist-insertion-indicator {

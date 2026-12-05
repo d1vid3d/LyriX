@@ -19,7 +19,7 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run typecheck` | Passes (main/preload and renderer projects). |
 | `npm test` | 710 tests pass across 69 files. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
-| `npm run test:e2e` | Passes; 135 checks (Tier 1 smoke). |
+| `npm run test:e2e` | Passes; 136 checks (Tier 1 smoke). |
 | `npm run test:e2e:full` | Passes; 158 checks (Tier 2 regression). |
 | `npm run test:e2e:visual` | Passes; 29 checks (Tier 3 visual). |
 | `npm run dev` | Starts electron-vite and Electron. |

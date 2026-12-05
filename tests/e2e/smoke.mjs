@@ -1050,12 +1050,49 @@ async function main(runner, ctx) {
     'playlist rename commits',
     `document.querySelector('#playlist-name').textContent === 'Smoke Mix Renamed'`
   )
+  await cdp.waitFor(
+    'sidebar playlist label updates after rename',
+    `[...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')].some((item) => item.textContent.includes('Smoke Mix Renamed'))`
+  )
+
+  const playlistTrackData = await cdp.evaluate(`(async () => {
+    const item = [...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')]
+      .find((candidate) => candidate.textContent.includes('Smoke Mix Renamed'))
+    const state = await window.library.getState()
+    const other = state.albums.flatMap((album) => album.tracks)
+      .find((track) => track.title !== ${JSON.stringify(historyTrackTitle)})
+    const result = await window.library.addPlaylistTracks({
+      id: item.dataset.detailId,
+      trackIds: [other.id]
+    })
+    return { result, otherTitle: other.title }
+  })()`)
+  runner.equal('playlist receives a second distinct track', playlistTrackData.result.ok, true)
+
+  await clickView(cdp, 'albums')
+  await cdp.evaluate(`(() => {
+    const item = [...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')]
+      .find((candidate) => candidate.textContent.includes('Smoke Mix Renamed'))
+    item?.click()
+  })()`)
+  await cdp.waitFor(
+    'playlist reopens with two rows',
+    `document.querySelector('#playlist-summary')?.textContent.startsWith('2 tracks · ')`
+  )
 
   await clickSelector(cdp, '#playlist-play')
   await cdp.waitFor(
-    'playlist play starts the track',
+    'playlist play starts the first track',
     `document.querySelector('#now-title').textContent === ${JSON.stringify(historyTrackTitle)} &&
-      document.querySelector('#audio').paused === false`
+      document.querySelector('#audio').paused === false &&
+      document.querySelector('#playlist-scroll .track-row.playing .track-row-title')?.textContent === ${JSON.stringify(historyTrackTitle)}`
+  )
+
+  await clickSelector(cdp, '#next')
+  await cdp.waitFor(
+    'playlist highlight follows the next track',
+    `document.querySelector('#now-title').textContent === ${JSON.stringify(playlistTrackData.otherTitle)} &&
+      document.querySelector('#playlist-scroll .track-row.playing .track-row-title')?.textContent === ${JSON.stringify(playlistTrackData.otherTitle)}`
   )
 
   await clickSelector(cdp, '#playlist-more')

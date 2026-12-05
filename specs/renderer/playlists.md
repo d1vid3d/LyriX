@@ -66,9 +66,12 @@ persisted as `lastView`.
   title/artist/album fingerprint and is not playable or draggable.
 - Search filters title/artist/album. Reordering is disabled while a search is active (drag handle
   tooltip explains why). Play/click queues the visible non-missing rows with
-  `{ kind: 'playlist', label: name }`; double-click/Enter starts the clicked row.
+  `{ kind: 'playlist', label: name }`; double-click/Enter starts the clicked row. The playing row
+  highlight follows queue/track changes while the playlist stays open.
 - Drag and keyboard reorder reuse `dragReorder.ts` helpers (`rowGapAtPointer`, `dropHoleSlot`,
-  `dragRowShift`, `reorderTarget`). Delete/Backspace removes the focused row.
+  `dragRowShift`, `reorderTarget`). Dragging uses the same queue-panel pattern: a fixed clone follows
+  the pointer, the source row is hidden, other rows shift with the `140ms` transform transition, and
+  an insertion indicator marks the drop gap. Delete/Backspace removes the focused row.
 - Empty text is “This playlist is empty. Use Add to playlist to add tracks.” with “No results.”
   while filtering.
 - Deleting a playlist uses the existing confirmation dialog; it affects only playlist data.

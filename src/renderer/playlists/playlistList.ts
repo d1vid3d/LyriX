@@ -34,6 +34,9 @@ interface DragState {
   pointerY: number
   gap: number
   source: HTMLElement
+  ghost: HTMLElement
+  grabOffsetY: number
+  left: number
 }
 
 /** Virtualized playlist rows. Drag/keyboard reorder uses the same pure helpers as the queue panel. */
@@ -143,19 +146,37 @@ export class PlaylistList {
 
     event.preventDefault()
     event.stopPropagation()
+
+    const rect = source.getBoundingClientRect()
+    const ghost = source.cloneNode(true) as HTMLElement
+    ghost.classList.add('playlist-drag-ghost')
+    ghost.classList.remove('playlist-row--source')
+    ghost.removeAttribute('data-playlist-index')
+    ghost.setAttribute('aria-hidden', 'true')
+    for (const button of ghost.querySelectorAll<HTMLButtonElement>('button')) {
+      button.tabIndex = -1
+    }
+    ghost.style.setProperty('--playlist-drag-width', `${rect.width}px`)
+    document.body.append(ghost)
+
     this.drag = {
       itemId: item.itemId,
       sourceIndex: index,
       pointerY: event.clientY,
       gap: index,
-      source
+      source,
+      ghost,
+      grabOffsetY: event.clientY - rect.top,
+      left: rect.left
     }
-    source.classList.add('playlist-row--dragging')
+    source.classList.add('playlist-row--source')
     this.options.scroll.classList.add('playlist-list--dragging')
+    document.body.classList.add('is-reordering')
     window.addEventListener('pointermove', this.handleDragMove, { passive: false })
     window.addEventListener('pointerup', this.handleDragEnd)
     window.addEventListener('pointercancel', this.handleDragCancel)
     window.addEventListener('keydown', this.handleDragKeydown, true)
+    this.positionGhost()
     this.updateDrag()
   }
 
@@ -163,7 +184,15 @@ export class PlaylistList {
     if (!this.drag) return
     event.preventDefault()
     this.drag.pointerY = event.clientY
+    this.positionGhost()
     this.updateDrag()
+  }
+
+  private positionGhost(): void {
+    const drag = this.drag
+    if (!drag) return
+    drag.ghost.style.setProperty('--playlist-drag-x', `${drag.left}px`)
+    drag.ghost.style.setProperty('--playlist-drag-y', `${drag.pointerY - drag.grabOffsetY}px`)
   }
 
   private updateDrag(): void {
@@ -190,11 +219,17 @@ export class PlaylistList {
     const drag = this.drag
     if (!drag) return
     for (const row of this.options.scroll.querySelectorAll<HTMLElement>('[data-playlist-index]')) {
+      if (row === drag.source) continue
       const index = Number.parseInt(row.dataset.playlistIndex ?? '', 10)
       if (!Number.isFinite(index)) continue
       const shift = dragRowShift(index, drag.sourceIndex, drag.gap)
-      row.classList.toggle('playlist-row--shift-up', shift === -1)
-      row.classList.toggle('playlist-row--shift-down', shift === 1)
+      if (shift === 0) {
+        row.classList.remove('playlist-row--shifted')
+        row.style.removeProperty('--playlist-row-shift')
+      } else {
+        row.style.setProperty('--playlist-row-shift', `${shift * this.rowHeight}px`)
+        row.classList.add('playlist-row--shifted')
+      }
     }
   }
 
@@ -218,12 +253,18 @@ export class PlaylistList {
   }
 
   private stopDrag(): void {
-    this.drag?.source.classList.remove('playlist-row--dragging')
+    const drag = this.drag
+    if (drag) {
+      drag.source.classList.remove('playlist-row--source')
+      drag.ghost.remove()
+    }
     this.options.scroll.classList.remove('playlist-list--dragging')
+    document.body.classList.remove('is-reordering')
     this.indicator.hidden = true
     this.indicator.style.removeProperty('--playlist-insert-top')
     for (const row of this.options.scroll.querySelectorAll<HTMLElement>('[data-playlist-index]')) {
-      row.classList.remove('playlist-row--shift-up', 'playlist-row--shift-down')
+      row.classList.remove('playlist-row--source', 'playlist-row--shifted')
+      row.style.removeProperty('--playlist-row-shift')
     }
     this.drag = null
     window.removeEventListener('pointermove', this.handleDragMove)
