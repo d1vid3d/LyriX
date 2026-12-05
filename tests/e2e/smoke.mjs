@@ -645,6 +645,19 @@ async function main(runner, ctx) {
   )
 
   runner.step('close and reopen Now Playing')
+  const toggledClosed = await clickSelector(cdp, '#now-playing')
+  runner.check('bottom bar toggles Now Playing closed', toggledClosed)
+  await cdp.waitFor(
+    'Now Playing closes from the bottom bar',
+    `document.querySelector('#now-playing-view').hidden === true`
+  )
+
+  await clickSelector(cdp, '#now-playing')
+  await cdp.waitFor(
+    'bottom bar reopens Now Playing',
+    `document.querySelector('#now-playing-view').hidden === false`
+  )
+
   const closed = await clickSelector(cdp, '#now-playing-close')
   runner.check('close button clicked', closed)
   await cdp.waitFor(

@@ -69,7 +69,7 @@ export class NowPlayingController {
       onToggle: (enabled) => deps.setTranslationEnabled(enabled)
     })
 
-    deps.elements.nowPlayingTarget.addEventListener('click', () => this.openNowPlaying())
+    deps.elements.nowPlayingTarget.addEventListener('click', () => this.toggle())
     deps.elements.nowPlayingCloseButton.addEventListener('click', () => this.closeNowPlaying())
     deps.elements.nowPlayingAlbum.addEventListener('click', () => this.openCurrentAlbum())
   }

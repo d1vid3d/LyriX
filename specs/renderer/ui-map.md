@@ -92,7 +92,7 @@ listener; component-local keys are listed separately. The full table and matchin
 | `Escape` | Close the highest-priority open layer: context menu, data disclaimer, clear-history confirmation, shortcuts overlay, lyric source menu, queue panel, Now Playing, then clear search if focused/non-empty. |
 | `Tab` in the shortcuts overlay | Cycle focus inside the dialog; Escape or the backdrop closes it. |
 | `Shift+F10` / Menu key | Open the context menu for the focused track row, album card, artist row, queue row, or current-track target. |
-| `Enter`/`Space` | Activate the bottom-bar target or a focused lyric line. |
+| `Enter`/`Space` | Toggle Now Playing from the bottom-bar track target, or activate a focused lyric line. |
 | `ArrowUp`/`ArrowDown`/`Home`/`End` in the sidebar | Move roving focus through sidebar items. |
 | `Enter`/`Space` on a sidebar item | Activate that destination. |
 | `Enter`/`Space` on a bottom-bar artist link | Navigate to that credited artist's detail. |
