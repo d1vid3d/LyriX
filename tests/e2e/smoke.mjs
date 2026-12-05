@@ -211,6 +211,52 @@ async function main(runner, ctx) {
   runner.equal('play button shows pause', ui.playing, 'true')
   runner.equal('one highlighted track', ui.tracks.filter((track) => track.playing).length, 1)
 
+  const playerLayout = await cdp.evaluate(`(() => {
+    const player = document.querySelector('.player')
+    const center = document.querySelector('.player-center')
+    const controls = document.querySelector('.controls')
+    const progress = document.querySelector('.progress')
+    const queue = document.querySelector('#queue-toggle')
+    const playerRect = player.getBoundingClientRect()
+    const centerRect = center.getBoundingClientRect()
+    const controlsRect = controls.getBoundingClientRect()
+    const progressRect = progress.getBoundingClientRect()
+    return {
+      controlIds: [...controls.querySelectorAll('button')].map((button) => button.id),
+      progressIds: [...progress.children].map((item) => item.id),
+      queueInRight: Boolean(queue.closest('.player-right')) && !controls.contains(queue),
+      heartInTitleRow: Boolean(document.querySelector('#favorite-current-host').closest('.now-title-row')),
+      centered:
+        Math.abs((centerRect.left + centerRect.right) / 2 - (playerRect.left + playerRect.right) / 2) <= 2,
+      controlsAbove: controlsRect.bottom <= progressRect.top + 1
+    }
+  })()`)
+  runner.check(
+    'queue toggle sits at the right end',
+    playerLayout.queueInRight,
+    JSON.stringify(playerLayout)
+  )
+  runner.equal(
+    'central controls keep five buttons',
+    playerLayout.controlIds.join('|'),
+    'shuffle|previous|play-pause|next|repeat'
+  )
+  runner.equal(
+    'progress row groups time, seek, and duration',
+    playerLayout.progressIds.join('|'),
+    'current-time|seek|duration'
+  )
+  runner.check(
+    'favorite heart sits beside the title',
+    playerLayout.heartInTitleRow,
+    JSON.stringify(playerLayout)
+  )
+  runner.check(
+    'controls sit centered above the progress row',
+    playerLayout.centered && playerLayout.controlsAbove,
+    JSON.stringify(playerLayout)
+  )
+
   runner.step('shuffle and repeat controls')
   runner.equal('shuffle starts off', ui.shufflePressed, 'false')
   runner.equal('shuffle starts with an off label', ui.shuffleLabel, 'Shuffle: off')

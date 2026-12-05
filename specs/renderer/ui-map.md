@@ -46,8 +46,9 @@ and components named below.
   status/scroller.
 - **Queue panel** — slide-over inside the content area with context/summary header, Save as
   playlist…, Clear/close, Now playing/Next up/History sections, and a virtualized entry list.
-- **Player bar** - clickable current-track title (opens Now Playing), per-name artist links,
-  Shuffle/Previous/Play/Pause/Next/Repeat/Queue, time, seek, duration, volume.
+- **Player bar** - three-column footer: cover + title/heart + artist links on the left; five
+  transport buttons centered above current-time/seek/duration; volume and the queue toggle on the
+  right. The blocks stack below 760px.
 - **Toast region** — bottom-center live region above the player bar, outside the shell grid.
 - **Shortcuts overlay** — modal `role="dialog"` generated from the shortcut registry, appended to
   `<body>` with a backdrop, category groups, focus trap, and a close button.

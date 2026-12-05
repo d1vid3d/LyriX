@@ -86,9 +86,14 @@ states, shuffle/repeat state, queue toggle state, duration, seek value, and time
 current track, playing state, queue snapshot, next/previous availability, and queue-panel open state
 through callbacks.
 
-- The current-track title opens Now Playing. The artist credit renders one link-style button per
-  parsed name (`Track.artistNames`, separated by plain commas), each navigating to that artist's
-  detail. A single credit renders one button.
+- The footer is a three-column grid: track block (cover + title/heart + artist) on the left, a
+  centered controls-over-progress block, and volume + queue toggle on the right. The five transport
+  buttons are centered above `current-time / seek / duration`; the queue toggle is no longer part of
+  that control row. `--player-height` is 88px, or 176px when the three blocks stack below 760px.
+- The current-track title opens Now Playing; the favorite heart sits beside the title inside the
+  same meta block. The artist credit renders one link-style button per parsed name
+  (`Track.artistNames`, separated by plain commas), each navigating to that artist's detail. A single
+  credit renders one button.
 - The Now Playing artist line uses the same per-name links; they close Now Playing first and then
   navigate. The album line remains one link. Missing targets use the existing context-action toast.
 - All artist links are keyboard-focusable buttons inside a non-interactive container, never nested

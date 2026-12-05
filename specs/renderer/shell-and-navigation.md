@@ -33,7 +33,8 @@ The app is one CSS-grid shell (`.app-shell`) with five named areas:
 | `player` | `<footer class="player">` | Player bar, transport, seek/volume. |
 
 Shell sizes are variables only: `--sidebar-width` (live, default 224px), `--sidebar-min-width`
-(64px), `--sidebar-max-width` (360px), `--header-height` (56px), and `--player-height` (64px). The
+(64px), `--sidebar-max-width` (360px), `--header-height` (56px), and `--player-height` (88px,
+`176px` when the player bar stacks below 760px). The
 grid uses `header`, `sidebar`, `resizer`, `main`, and `player` areas with
 `sidebar / 6px resizer / main` columns. `SidebarResizer` owns the live width: pointer drag,
 `←/→` steps, `Home`/`End`, and double-click/Enter toggle between the 64px rail and the last open

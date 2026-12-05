@@ -14,7 +14,7 @@
   --sidebar-min-width: 64px;
   --sidebar-max-width: 360px;
   --header-height: 56px;
-  --player-height: 64px;
+  --player-height: 88px;
 }
 
 * {
@@ -882,17 +882,17 @@ body.is-resizing-sidebar {
 
 .player {
   grid-area: player;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 560px) minmax(0, 1fr);
   align-items: center;
   gap: 16px;
-  padding: 10px 16px;
+  padding: 8px 16px;
   border-top: 1px solid var(--border);
   background: var(--panel);
 }
 
 .now-playing {
   display: flex;
-  flex: 0 1 240px;
   align-items: center;
   gap: 10px;
   min-width: 0;
@@ -910,6 +910,17 @@ body.is-resizing-sidebar {
 .now-meta {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+}
+
+.now-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.now-title-row .now-title {
   min-width: 0;
 }
 
@@ -931,11 +942,33 @@ body.is-resizing-sidebar {
   font-size: 12px;
 }
 
+.player-center {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
 .controls {
   display: flex;
-  flex: 1;
   align-items: center;
+  justify-content: center;
   gap: 12px;
+  min-width: 0;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.player-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -1050,16 +1083,21 @@ input[type='range']:disabled {
 
 @media (max-width: 760px) {
   .app-shell {
-    --player-height: 112px;
+    --player-height: 176px;
   }
 
   .player {
-    flex-wrap: wrap;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px 12px;
   }
 
-  .now-playing,
-  .controls {
-    flex-basis: 100%;
+  .player-center {
+    gap: 4px;
+  }
+
+  .player-right {
+    justify-content: flex-end;
   }
 }
 

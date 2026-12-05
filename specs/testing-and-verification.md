@@ -19,7 +19,7 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run typecheck` | Passes (main/preload and renderer projects). |
 | `npm test` | 751 tests pass across 72 files. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
-| `npm run test:e2e` | Passes; 144 smoke checks plus 9 multi-artist checks (Tier 1). |
+| `npm run test:e2e` | Passes; 149 smoke checks plus 9 multi-artist checks (Tier 1). |
 | `npm run test:e2e:full` | Passes; 158 checks (Tier 2 regression). |
 | `npm run test:e2e:visual` | Passes; 29 checks (Tier 3 visual). |
 | `npm run dev` | Starts electron-vite and Electron. |
@@ -160,6 +160,9 @@ Each script runs `npm run build` first. The harness layout is:
   header, media route, and removal fallback. Sidebar chrome checks move Back/Forward into the
   sidebar, drive the separator with Home/End/arrows and a pointer drag across the compact threshold,
   assert the compact rail hides the top row/nav, and confirm the width round-trips through settings.
+  Player-bar checks assert the new three-column layout: queue toggle in the right block, exactly
+  five centered transport buttons, the time/seek/duration progress row, and the heart beside the
+  title.
 - `tests/e2e/artists.mjs` - Tier 1 companion. Seeds `library-cache.json` with patched multi-artist
   credits, then checks split artist rows/counts, collab albums under both artists, the full display
   credit, per-name Now Playing/player-bar links, and first-credit `Go to artist`.

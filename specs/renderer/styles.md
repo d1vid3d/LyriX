@@ -34,6 +34,12 @@ Back/Forward) and drop labels/headings/badges. Rail rows are uniform 48 px squar
 24 px nav icons, or a 48 px playlist cover that fills the rail width with rounded corners and no
 extra padding. Below 900px the CSS forces the same rail and hides the resizer.
 
+Player bar layout: `--player-height` is 88px (176px below 760px). The footer is a three-column grid
+with equal flexible side columns and a centered 320–560px middle column. The left block is the cover
+plus title row (title + favorite heart) and artist links; the middle stacks the five transport
+buttons over `current-time / seek / duration`; the right holds the volume slider and queue toggle.
+Below 760px the grid becomes one column and the blocks stack in that order.
+
 ## Lyric and Now Playing presentation (`src/renderer/styles/lyrics.css`)
 
 All lyric and Now Playing presentation. Variables:
