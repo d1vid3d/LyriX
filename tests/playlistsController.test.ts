@@ -11,13 +11,15 @@ const summary: PlaylistSummary = {
   durationSec: 20,
   updatedAt: 1,
   readOnly: false,
-  coverTrackId: null
+  coverTrackId: null,
+  coverUrl: null
 }
 
 const detail: PlaylistDetailView = {
   id: 'p1',
   name: 'Mix',
   readOnly: false,
+  coverUrl: null,
   items: [
     {
       itemId: 'i1',
@@ -53,6 +55,8 @@ function setup(apiOverrides: Partial<PlaylistsApi> = {}) {
     removePlaylistItems: vi.fn(async () => ({ ok: true as const })),
     movePlaylistItem: vi.fn(async () => ({ ok: true as const })),
     removePlaylistMissing: vi.fn(async () => ({ ok: true as const })),
+    setPlaylistCover: vi.fn(async () => ({ ok: true as const, canceled: true as const })),
+    removePlaylistCover: vi.fn(async () => ({ ok: true as const })),
     exportPlaylist: vi.fn(async () => ({
       ok: true as const,
       exported: 1,
@@ -64,13 +68,14 @@ function setup(apiOverrides: Partial<PlaylistsApi> = {}) {
     ...apiOverrides
   }
   const blocked: Array<{ reason: string; retry: () => void }> = []
+  const toast = vi.fn()
   const controller = new PlaylistsController({
     api,
-    toast: vi.fn(),
+    toast,
     onWriteBlocked: (reason, retry) => blocked.push({ reason, retry }),
     onStateChange: vi.fn()
   })
-  return { api, controller, blocked }
+  return { api, controller, blocked, toast }
 }
 
 describe('PlaylistsController', () => {
@@ -122,5 +127,45 @@ describe('PlaylistsController', () => {
     expect(api.createPlaylist).toHaveBeenCalledWith({ name: '', trackIds: [] })
     expect(api.getPlaylists).toHaveBeenCalled()
     expect(api.getPlaylist).toHaveBeenCalledWith('p1')
+  })
+
+  it('stores a cover, reloads summaries and detail, and toasts', async () => {
+    const { api, controller, toast } = setup({
+      setPlaylistCover: vi.fn(async () => ({ ok: true as const, canceled: false as const }))
+    })
+    await controller.reload()
+
+    expect(await controller.setCover('p1')).toBe(true)
+    expect(api.setPlaylistCover).toHaveBeenCalledWith('p1')
+    expect(api.getPlaylists).toHaveBeenCalledTimes(2)
+    expect(api.getPlaylist).toHaveBeenCalledWith('p1')
+    expect(toast).toHaveBeenCalledWith('Cover updated')
+  })
+
+  it('treats a canceled picker as a silent no-op', async () => {
+    const { api, controller, toast } = setup()
+    await controller.reload()
+
+    expect(await controller.setCover('p1')).toBe(false)
+    expect(api.getPlaylists).toHaveBeenCalledTimes(1)
+    expect(toast).not.toHaveBeenCalled()
+  })
+
+  it('reports an unusable image without offering a retry', async () => {
+    const { controller, blocked, toast } = setup({
+      setPlaylistCover: vi.fn(async () => ({ ok: false as const, reason: 'invalid' as const }))
+    })
+
+    expect(await controller.setCover('p1')).toBe(false)
+    expect(toast).toHaveBeenCalledWith("That image couldn't be used")
+    expect(blocked).toEqual([])
+  })
+
+  it('removes a cover and toasts on success', async () => {
+    const { controller, toast } = setup()
+    await controller.reload()
+
+    await controller.removeCover('p1')
+    expect(toast).toHaveBeenCalledWith('Cover removed')
   })
 })

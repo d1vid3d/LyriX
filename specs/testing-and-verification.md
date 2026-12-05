@@ -17,9 +17,9 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run format:check` | Passes (Prettier, code and configuration only). |
 | `npm run lint` | Passes (ESLint flat config, including type-aware TypeScript rules). |
 | `npm run typecheck` | Passes (main/preload and renderer projects). |
-| `npm test` | 710 tests pass across 69 files. |
+| `npm test` | 727 tests pass across 70 files. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
-| `npm run test:e2e` | Passes; 136 checks (Tier 1 smoke). |
+| `npm run test:e2e` | Passes; 140 checks (Tier 1 smoke). |
 | `npm run test:e2e:full` | Passes; 158 checks (Tier 2 regression). |
 | `npm run test:e2e:visual` | Passes; 29 checks (Tier 3 visual). |
 | `npm run dev` | Starts electron-vite and Electron. |
@@ -96,16 +96,17 @@ workflow scope is owned by [build-and-config.md](build-and-config.md).
 | `tests/range.test.ts` | `start-end`, open-ended, and suffix ranges; end beyond file size; suffix larger than the file; start beyond file size; malformed and multiple ranges; zero-size files; non-safe integers. |
 | `tests/navigationHistory.test.ts` | Initial entry; push/back/forward; forward-entry truncation on push; identical-push ignored; replace current; 100-entry cap; reset; pruning invalid detail entries; empty/edge states. |
 | `tests/navRegistry.test.ts` | Unique item ids; every `viewId` exists in the view registry; generated Ctrl/Cmd+1…N ids, keys, and labels; no conflicts with the default shortcut table on either platform. |
-| `tests/navModel.test.ts` | Active sidebar item for every view and detail parent; `aria-current` only on the active item; badge passthrough and omission for zero/unknown; collapsed passthrough; generated shortcut labels. |
+| `tests/navModel.test.ts` | Active sidebar item for every view and detail parent; `aria-current` only on the active item; badge passthrough and omission for zero/unknown; collapsed passthrough; generated shortcut labels; playlist thumbnail precedence (custom cover, resolver fallback, icon). |
 | `tests/scrollRestore.test.ts` | Clamped scroll target for normal, negative, oversized, non-scrolling, and invalid metrics. |
 | `tests/mouseNavigation.test.ts` | Mouse side buttons 3/4 map to back/forward; other buttons are ignored. |
-| `tests/playlistsStore.test.ts` | Playlist path validation; lazy directory creation; main+.bak delete; create/default names/rename/delete; duplicate adds and insertion index; remove by itemId; move edges; missing fingerprint rows; re-resolution and library switch; external RMW/unknown fields; relink healing on the next write; newer-version read-only; unreadable-file skip count; missing removal requires an index. |
+| `tests/playlistsStore.test.ts` | Playlist path validation; lazy directory creation; main+.bak delete; create/default names/rename/delete; duplicate adds and insertion index; remove by itemId; move edges; missing fingerprint rows; re-resolution and library switch; external RMW/unknown fields; relink healing on the next write; newer-version read-only; unreadable-file skip count; missing removal requires an index; portable cover write/version/URL, replace, remove, delete-with-playlist, malformed-stamp ignore, and invalid-version/empty-bytes rejection. |
 | `tests/m3u8.test.ts` | Writer BOM/EXT tags, relative/absolute path fallback, forward slashes, skipped missing count; parser BOM/CRLF/comments/backslashes/file URLs/commas/playlist/limits. |
 | `tests/m3u8Resolve.test.ts` | Directory and root resolution, unique/ambiguous suffix, fingerprint duration fallback, cross-root import, unmatched reporting. |
-| `tests/playlistsController.test.ts` | Optimistic reorder/remove rollback and retry, disclaimer routing, library-change reload/clear. |
+| `tests/playlistsController.test.ts` | Optimistic reorder/remove rollback and retry, disclaimer routing, library-change reload/clear, cover picker success/cancel/invalid handling, and cover-removal toast. |
+| `tests/playlistCover.test.ts` | JPEG/PNG source-name guards, center-crop math for landscape/portrait/square, invalid dimensions, and the 512 px target. |
 | `tests/playlistName.test.ts` | Name trim/length/control rules, default Untitled naming, playlist/item id patterns. |
 | `tests/playlistPickerModel.test.ts` | New row order, natural filter, missing meta. |
-| `tests/playlistModels.test.ts` | Playlist row status/missing/search/summary/cover, status-line read-only, queue/album/artist id conversions. |
+| `tests/playlistModels.test.ts` | Playlist row status/missing/search/summary/cover precedence and fallback, cover menu enablement, status-line read-only, queue/album/artist id conversions. |
 | `tests/detailKinds.test.ts` | Playlist detail-kind registration and id validation. |
 | `tests/segmentGroups.test.ts` | Syllable grouping; `spaceAfter` boundaries; trailing final group; empty input. |
 | `tests/settings.test.ts` | Volume clamping; missing/malformed files; invalid fields; empty sort values dropped; folder, view, sidebar-collapsed, lyric-preference, translation, shuffle, and repeat fallbacks; save normalization. Documents that unknown view and sort keys currently pass through main-side normalization and are validated by the renderer. |
@@ -152,7 +153,9 @@ Each script runs `npm run build` first. The harness layout is:
   developer's real profile are untouched.
 - `tests/e2e/lib/` — CDP client, app launch/stop, DOM actions and state snapshots, and the shared
   PASS/FAIL runner with failure artifacts.
-- `tests/e2e/smoke.mjs` — Tier 1.
+- `tests/e2e/smoke.mjs` - Tier 1. Native file/folder dialogs are not driveable over CDP, so the
+  playlist-cover checks seed the portable JSON stamp and JPEG, then rescan to exercise the sidebar,
+  header, media route, and removal fallback.
 - `tests/e2e/full/index.mjs` — Tier 2 orchestrator; `library.mjs`, `playback.mjs`, and `views.mjs`
   hold the domain checks.
 - `tests/e2e/full/visual.mjs` — Tier 3.

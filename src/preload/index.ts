@@ -3,6 +3,7 @@ import type { IpcRendererEvent } from 'electron'
 import type { LyricPreference, LyricSources } from '../shared/lyrics/sources'
 import type {
   PlaylistAddTracksInput,
+  PlaylistCoverResult,
   PlaylistCreateInput,
   PlaylistDetailView,
   PlaylistExportResult,
@@ -75,6 +76,10 @@ const library: LibraryApi = {
     ipcRenderer.invoke('playlists:move-item', input),
   removePlaylistMissing: (id: string): Promise<PlaylistsMutationResult> =>
     ipcRenderer.invoke('playlists:remove-missing', id),
+  setPlaylistCover: (id: string): Promise<PlaylistCoverResult> =>
+    ipcRenderer.invoke('playlists:set-cover', id),
+  removePlaylistCover: (id: string): Promise<PlaylistsMutationResult> =>
+    ipcRenderer.invoke('playlists:remove-cover', id),
   exportPlaylist: (id: string): Promise<PlaylistExportResult> =>
     ipcRenderer.invoke('playlists:export', id),
   importPlaylist: (): Promise<PlaylistImportResult> => ipcRenderer.invoke('playlists:import'),

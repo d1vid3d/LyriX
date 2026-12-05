@@ -23,7 +23,7 @@ add-to-playlist picker, queue-to-playlist flow, and playlist dialogs.
 
 DOM-free, subscribe-style state `{ summaries, loaded }` plus a detail cache by id. API-backed methods:
 `reload`, `loadDetail`, `create`, `rename`, `delete`, `addTracks`, `removeItems`, `moveItem`,
-`removeMissing`, `exportPlaylist`, `importPlaylist`.
+`removeMissing`, `setCover`, `removeCover`, `exportPlaylist`, `importPlaylist`.
 
 - Explicit write failures route to the data disclaimer for `read-only`, `unavailable`, and
   `newer-version`, with the same retry-once closure pattern as favorites.
@@ -32,12 +32,23 @@ DOM-free, subscribe-style state `{ summaries, loaded }` plus a detail cache by i
   the disclaimer path.
 - `start()` subscribes to `playlists:changed`; a library change clears cached details and reloads.
 
+## Playlist covers
+
+The custom image is canonical and portable: `<playlistId>.jpg` beside the playlist JSON, stamped
+with an 8-hex `cover.version`. The renderer only receives `media://playlist-cover/<id>?v=<version>`;
+the version changes on every replacement so the long-lived media cache cannot show stale art.
+Picks are JPEG/PNG up to 25 MB, center-cropped to a square, downscaled to 512 px (no upscaling), and
+stored as JPEG quality 85. Transparent PNG areas flatten to black, and center-cropping can cut the
+edges of non-square images. M3U8 import/export does not carry covers.
+
 ## Dynamic sidebar section (`playlistNav.ts`)
 
 `buildPlaylistsNavSection(summaries)` produces the **Playlists** section appended to `NAV_SECTIONS`:
 
-- One item per playlist, sorted by the main-process summaries, using a playlist icon, name, track
-  count badge (`trackCount + missingCount`), and a `playlist` detail target.
+- One item per playlist, sorted by the main-process summaries, using a square thumbnail (24 px,
+  rounded), the playlist name, a track count badge (`trackCount + missingCount`), and a `playlist`
+  detail target. The thumbnail is the custom cover, else the first resolved track's small album
+  cover; a missing/failed image falls back to the playlist icon.
 - Section actions: `+ New` (default-named playlist, opened with the name in inline edit) and
   `Import` (M3U8 import).
 - Header actions are hidden in the collapsed sidebar; the section scrolls with the sidebar.
@@ -56,11 +67,20 @@ persisted as `lastView`.
 
 ## Playlist detail
 
-- Header: first resolved track's album cover (placeholder otherwise), inline-editable name validated
-  by the shared name rules (Enter commits, Escape cancels), `<n> tracks · duration`, status line,
-  Play, Shuffle, and a More menu (Rename, Export as M3U8…, Remove missing, Delete playlist).
-- Read-only playlists show an explanatory line and disable rename, delete, remove, drag, and remove
-  missing. Play, Shuffle, and Export remain available.
+- Header: the cover is a button with a hover/focus “Change cover” overlay. It shows the custom cover
+  (`detail.coverUrl`), else the first resolved track's album cover, else the `♪` placeholder; a
+  custom cover that fails to load falls back to the track cover. Read-only playlists hide the cover
+  button.
+- Inline-editable name validated by the shared name rules (Enter commits, Escape cancels),
+  `<n> tracks · duration`, status line, Play, Shuffle, and a More menu (Rename, Change cover…,
+  Remove cover, Export as M3U8…, Remove missing, Delete playlist). The sidebar context menu mirrors
+  the cover actions.
+- `Change cover…` calls `setPlaylistCover(id)`; main owns the native picker and writes the JPEG.
+  `Remove cover` is enabled only when a custom cover exists. Success toasts `Cover updated` /
+  `Cover removed`; an unusable image toasts “That image couldn't be used”. The controller serializes
+  picker requests so a double-click cannot open two dialogs.
+- Read-only playlists show an explanatory line and disable rename, delete, remove, drag, cover
+  actions, and remove missing. Play, Shuffle, and Export remain available.
 - Body: virtualized rows built from the shared track-row component with row number, drag handle,
   favorite, remove, relinked marker, and a greyed Missing variant that shows the stored
   title/artist/album fingerprint and is not playable or draggable.

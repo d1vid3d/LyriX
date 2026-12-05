@@ -7,7 +7,7 @@ atomic-write helpers shared by all stores.
 `src/main/json-file.ts`, `src/main/windowState.ts`, `src/main/sessionStore.ts`,
 `src/main/lyrixdata/`.
 
-**Last verified:** 2026-11-08 against LyriX 0.1.0.
+**Last verified:** 2026-12-05 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](TechnicalSpecs.md) (invariants 6 and 8),
 [data-model.md](data-model.md), [main/library-scanning.md](main/library-scanning.md),
@@ -30,6 +30,8 @@ All paths are under Electron `userData`.
 | `<library>/LyrixData/library.json` | Version 1, stable `libraryId`, `createdAt`, `writtenBy`. | Atomic, `.bak`, unknown fields kept. |
 | `<library>/LyrixData/favorites.json` | Version 1, `items: [{ ref, addedAt }]`, `writtenBy`. | Atomic, `.bak`, unknown fields kept. |
 | `<library>/LyrixData/history.jsonl` | One `{ v, ref, at, m }` JSON object per line, append-only; `library.json` carries `historyRecording`. | Append-only; atomically replaced only by Clear history. |
+| `<library>/LyrixData/playlists/<id>.json` | Version 1 playlist; see [main/playlists.md](main/playlists.md). | Atomic, `.bak`, unknown fields kept. |
+| `<library>/LyrixData/playlists/<id>.jpg` | Optional 512 px custom playlist cover. | Atomic replace; deleted with the playlist. |
 | `covers/<albumId>.jpg` | Full cover JPEG. Dimensions and quality are owned by [main/covers-and-media.md](main/covers-and-media.md). | Atomic. |
 | `covers/<albumId>-small.jpg` | Small cover JPEG, generated from the full cover. Dimensions are owned by [main/covers-and-media.md](main/covers-and-media.md). | Atomic. |
 
@@ -45,7 +47,7 @@ path-preserving tag updates. A missing `translations` map is equivalent to an em
 
 | Machine-local (`userData`) | Library-resident (`<library>/LyrixData`) |
 | --- | --- |
-| settings, window state, resume session, lyric/translation choices, tag cache, covers, `machine-id.json` | `README.txt`, `library.json`, `favorites.json`, `history.jsonl`, `playlists/<id>.json` |
+| settings, window state, resume session, lyric/translation choices, tag cache, covers, `machine-id.json` | `README.txt`, `library.json`, `favorites.json`, `history.jsonl`, `playlists/<id>.json`, `playlists/<id>.jpg` |
 
 Only LyrixData follows the library across disks and mounts, and LyriX writes there only during an
 explicit write (favorites, history after opt-in, or a playlist/import). Opening, scanning, and

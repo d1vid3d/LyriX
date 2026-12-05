@@ -5,9 +5,11 @@ IPC contract, and the M3U8 import/export pipeline.
 
 **Owning source paths:** `src/main/lyrixdata/playlistsFormat.ts`,
 `src/main/lyrixdata/playlistsStore.ts`, `src/main/lyrixdata/playlistsIpc.ts`,
-`src/main/lyrixdata/playlistsTransfer.ts`, `src/main/lyrixdata/m3u8.ts`,
-`src/main/lyrixdata/m3u8Resolve.ts`, `src/main/lyrixdata/lyrixDataStore.ts`,
-`src/main/lyrixdata/versionedStore.ts`, `src/main/ipc.ts`, `src/main/index.ts`.
+`src/main/lyrixdata/playlistsTransfer.ts`, `src/main/lyrixdata/playlistsCoverFlow.ts`,
+`src/main/lyrixdata/playlistCover.ts`, `src/main/lyrixdata/playlistCoverModel.ts`,
+`src/main/lyrixdata/m3u8.ts`, `src/main/lyrixdata/m3u8Resolve.ts`,
+`src/main/lyrixdata/lyrixDataStore.ts`, `src/main/lyrixdata/versionedStore.ts`, `src/main/ipc.ts`,
+`src/main/index.ts`.
 
 **Last verified:** 2026-12-05 against LyriX 0.1.0.
 
@@ -18,6 +20,8 @@ IPC contract, and the M3U8 import/export pipeline.
 ## On-disk format
 
 - One file per playlist: `<library>/LyrixData/playlists/<playlistId>.json`.
+- An optional custom cover sits beside it: `<library>/LyrixData/playlists/<playlistId>.jpg`. It is a
+  portable 512 px center-cropped JPEG and travels with the library.
 - `playlistId` is a random 32-character lowercase hex string, independent of the name. Renaming never
   moves a file.
 - File shape:
@@ -30,10 +34,19 @@ IPC contract, and the M3U8 import/export pipeline.
   "createdAt": 0,
   "updatedAt": 0,
   "items": [{ "itemId": "16 lowercase hex", "ref": { "path": "...", "fp": {} }, "addedAt": 0 }],
+  "cover": { "version": "8 lowercase hex" },
   "writtenBy": { "app": "LyriX", "appVersion": "...", "machineId": "...", "at": 0 }
 }
 ```
 
+- `cover` is optional. Its 8-hex `version` is regenerated on every cover change and becomes the
+  cache key in `media://playlist-cover/<id>?v=<version>`. A missing, malformed, or unreadable JPEG
+  makes the renderer fall back to the first resolved track's album cover.
+- JPEG/PNG picks are accepted up to 25 MB, then center-cropped to a square, downscaled to 512 px
+  (never upscaled), and written as JPEG quality 85. Transparent PNG areas flatten to black. M3U8
+  export/import never carries covers.
+- The schema stays at version 1: older builds preserve `cover` as an unknown field and still write
+  the file.
 - `itemId` is a short random id, stable for the item's life. Duplicate tracks are allowed and receive
   different item ids.
 - There is no index file. The list is the directory listing.
@@ -51,14 +64,16 @@ IPC contract, and the M3U8 import/export pipeline.
 
 ## Safe paths and store operations (`lyrixDataStore.ts`)
 
-Playlist access is limited to `playlists/<32 lowercase hex>.json`. Ids are pattern-checked before any
-`join`, so separators and traversal never reach the filesystem. The `playlists` directory itself is
-checked with `lstat`; a symlink or non-directory is treated as read-only/unsafe instead of being
-followed.
+Playlist access is limited to `playlists/<32 lowercase hex>.json` and
+`playlists/<32 lowercase hex>.jpg`. Ids are pattern-checked before any `join`, so separators and
+traversal never reach the filesystem. The `playlists` directory itself is checked with `lstat`; a
+symlink or non-directory is treated as read-only/unsafe instead of being followed.
 
-Operations: list ids, read one file, write one file, and delete the file plus `.bak`. They use the
-same serialized write queue, generation guard, status classification, and fs adapter as favorites.
-`ensureCreated()` runs before the first playlist write.
+Operations: list ids, read one file, write one file, write/delete one cover JPEG, and delete the file
+plus `.bak` and cover. They use the same serialized write queue, generation guard, status
+classification, and fs adapter as favorites. Cover bytes are written through a temp file plus rename.
+`ensureCreated()` runs before the first playlist or cover write, and the cover write creates the
+`playlists` directory on demand.
 
 ## Store (`playlistsStore.ts`)
 
@@ -68,16 +83,22 @@ clobbered. Unknown item ids are ignored. Relinked refs are reported immediately 
 during a real successful mutation.
 
 Summaries: `{ id, name, trackCount, missingCount, durationSec, updatedAt, readOnly,
-coverTrackId }`, sorted by name with case-insensitive natural ordering. `trackCount` and duration
-cover resolved items; `missingCount` covers unresolved stored refs.
+coverTrackId, coverUrl }`, sorted by name with case-insensitive natural ordering. `trackCount` and
+duration cover resolved items; `missingCount` covers unresolved stored refs. `coverTrackId` is the
+first resolved track (the renderer's fallback cover); `coverUrl` is the custom cover URL or null.
 
 Detail items: `{ itemId, status: found | relinked | missing, trackId | null, addedAt, title,
-artist, album, durationSec }`. Missing items use the stored fingerprint text.
+artist, album, durationSec }`. Missing items use the stored fingerprint text. `PlaylistDetailView`
+also carries `coverUrl`.
 
 Operations: `create(name?, trackIds?)`, `rename`, `delete`, `addTracks(trackIds, index?)`
 (duplicates and insertion index supported), `removeItems(itemIds)`, `moveItem(itemId, toIndex)`,
-and `removeMissing`. Removing missing items requires a live library index. A mutation with no real
-change does not write.
+`removeMissing`, `setCover(jpeg, version)`, and `removeCover`. Removing missing items requires a live
+library index. A mutation with no real change does not write. `setCover` writes the JPEG first and
+then the JSON stamp; `removeCover` clears the stamp first and then deletes the JPEG (best effort).
+The native picker lives in `playlistsCoverFlow.ts`: it validates the id and write status in main,
+opens the dialog, compresses the image, and passes bytes to `setCover`. The renderer never supplies a
+path.
 
 ## IPC
 
@@ -92,6 +113,8 @@ change does not write.
 | `playlists:remove-items` | `{ id, itemIds }` | mutation result |
 | `playlists:move-item` | `{ id, itemId, toIndex }` | mutation result |
 | `playlists:remove-missing` | playlist id | mutation result |
+| `playlists:set-cover` | playlist id | `{ ok: true } \| { ok: true, canceled: true } \| failure` |
+| `playlists:remove-cover` | playlist id | mutation result |
 | `playlists:export` | playlist id | export result |
 | `playlists:import` | — | import result |
 

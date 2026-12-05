@@ -5,7 +5,7 @@ albums.
 
 **Owning source paths:** `src/shared/types.ts`, `src/main/ids.ts`.
 
-**Last verified:** 2026-11-10 against LyriX 0.1.0.
+**Last verified:** 2026-12-05 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](TechnicalSpecs.md), [persistence.md](persistence.md),
 [shared-lyric-core.md](shared-lyric-core.md), [main/lifecycle-and-ipc.md](main/lifecycle-and-ipc.md).
@@ -31,8 +31,8 @@ albums.
 | `LyrixDataStatus` | `state`, `writable`, `libraryId`, `message`; the renderer-facing LyrixData state. |
 | `FavoritesState` | `items: [{ trackId, addedAt }]` and `missing: [{ path, title, artist, album, addedAt }]`. |
 | `FavoritesSetResult` | `{ ok: true, state }` or `{ ok: false, reason }` with `read-only`, `unavailable`, `newer-version`, or `invalid`. |
-| `PlaylistSummary` / `PlaylistDetailView` | Renderer-safe playlist list/detail shapes (ids, names, statuses, counts, no paths). |
-| `PlaylistsMutationResult` / `PlaylistCreateResult` | `{ ok: true, ... }` or `{ ok: false, reason }` with `read-only`, `unavailable`, `newer-version`, `not-found`, or `invalid`. |
+| `PlaylistSummary` / `PlaylistDetailView` | Renderer-safe playlist list/detail shapes (ids, names, statuses, counts, `coverTrackId` fallback, custom `coverUrl`, no paths). |
+| `PlaylistsMutationResult` / `PlaylistCreateResult` / `PlaylistCoverResult` | `{ ok: true, ... }` or `{ ok: false, reason }` with `read-only`, `unavailable`, `newer-version`, `not-found`, or `invalid`; the cover result may also carry `canceled`. |
 | `HistoryItem` | `trackId`, `lastPlayedAt`, `playCount` after aggregation. |
 | `HistoryRecordingState` | `enabled`, `status` (`off`/`recording`/`not-created`/`blocked`), and blocked `reason`. |
 | `HistoryState` | `recent: HistoryItem[]` plus the recording state. |

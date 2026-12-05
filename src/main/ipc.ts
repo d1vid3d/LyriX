@@ -18,6 +18,7 @@ import {
   parsePlaylistRename
 } from './lyrixdata/playlistsIpc'
 import type { PlaylistsStore } from './lyrixdata/playlistsStore'
+import { choosePlaylistCover } from './lyrixdata/playlistsCoverFlow'
 import { exportPlaylistToM3u8, importPlaylistFromM3u8 } from './lyrixdata/playlistsTransfer'
 import { isValidLyricSourceId, isValidTrackId } from './lyrics/choices'
 import type { LyricChoiceStore } from './lyrics/choices'
@@ -210,6 +211,28 @@ export function registerIpc(
       return await playlists.removeMissing(id)
     } catch (error) {
       console.error('[playlists] Could not remove missing playlist items', error)
+      return { ok: false, reason: 'unavailable' }
+    }
+  })
+
+  ipcMain.handle('playlists:set-cover', async (_event, value: unknown) => {
+    const id = parsePlaylistId(value)
+    if (!id) return { ok: false, reason: 'invalid' }
+    try {
+      return await choosePlaylistCover(playlists, id)
+    } catch (error) {
+      console.error('[playlists] Could not change the playlist cover', error)
+      return { ok: false, reason: 'unavailable' }
+    }
+  })
+
+  ipcMain.handle('playlists:remove-cover', async (_event, value: unknown) => {
+    const id = parsePlaylistId(value)
+    if (!id) return { ok: false, reason: 'invalid' }
+    try {
+      return await playlists.removeCover(id)
+    } catch (error) {
+      console.error('[playlists] Could not remove the playlist cover', error)
       return { ok: false, reason: 'unavailable' }
     }
   })

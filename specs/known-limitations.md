@@ -5,7 +5,7 @@ that is intentionally out of scope.
 
 **Owning source paths:** cross-cutting; see linked specs for the implemented behavior.
 
-**Last verified:** 2026-11-10 against LyriX 0.1.0.
+**Last verified:** 2026-12-05 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](TechnicalSpecs.md), [shared-lyric-core.md](shared-lyric-core.md),
 [main/lyric-sources.md](main/lyric-sources.md), [renderer/lyrics-controller.md](renderer/lyrics-controller.md),
@@ -18,7 +18,7 @@ that is intentionally out of scope.
 Gapless playback, crossfade, queue undo, queue multi-select, context-menu submenus, dragging tracks
 from the library into the queue, user-configurable shortcut overrides, a settings view, mute,
 tray/mini-player, system-wide shortcuts other than media keys, per-track position memory, autoplay on
-launch, smart/auto playlists, playlist folders, playlist sharing, custom playlist covers, multi-select
+launch, smart/auto playlists, playlist folders, playlist sharing, multi-select
 inside a playlist, playlist undo, dragging library tracks directly into a playlist, duplicate
 detection in playlists, a playlists overview page, album-level favorites, per-entry history removal,
 statistics pages, scrobbling, history compaction/rotation, merging history across devices,
@@ -46,13 +46,21 @@ keyboard shortcuts, TTML, tag editing, packaging.
 - No online lookup, lyric editing, sidecar writing, or tag writing.
 - History is append-only and read from its last 10 MB; there is no compaction, rotation, per-entry
   deletion, or cross-device merge. Recording is off by default and only enabled per library.
-- LyriX writes only inside `<library>/LyrixData`; no tag, lyric, or sidecar editing exists. Favorites
-  are track-level only; missing refs are shown read-only until removed, and relinking requires a
-  unique fingerprint match.
+- LyriX writes only inside `<library>/LyrixData`, except the explicit user-initiated M3U8 export
+  target chosen in the native save dialog. No tag, lyric, or sidecar editing exists. Favorites are
+  track-level only; missing refs are shown read-only until removed, and relinking requires a unique
+  fingerprint match.
+- **Playlist covers** accept JPEG/PNG only, are center-cropped to a square and downscaled to 512 px,
+  and flatten transparent PNG areas to black. M3U8 import/export does not carry covers.
 - No gapless playback, crossfade, media-key customization, or per-track position memory. Shuffle and
   repeat modes are persisted; the resume session restores one paused position for the current entry.
-  The queue panel supports remove, clear, move, and jump, but not undo, multi-select, or saving the
-  queue as a playlist, and context menus have no submenus. Shortcut overrides are not customizable.
+  The queue panel supports remove, clear, move, jump, and save-as-playlist, but not undo,
+  multi-select, or context-menu submenus. Shortcut overrides are not customizable.
+- **Show in file manager** can silently fail on some Windows hosts. LyriX validates the track and
+  asks the OS to reveal it; the window loses focus (so the call is made) but no Explorer window
+  appears and no error toast is shown. Observed for both local and UNC libraries, so it is treated
+  as a host/OS shell issue rather than a LyriX validation failure. Deferred until the host shell
+  behavior is understood; the path validation and IPC contract are unchanged.
 - No packaging/distribution configuration.
 
   UNVERIFIED/POSSIBLY STALE: `package.json` defines `npm run package` and `npm run make`, and

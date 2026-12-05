@@ -491,6 +491,70 @@ export class LyrixDataStore {
       try {
         await this.options.fs.rm(store.filePath, { force: true })
         await this.options.fs.rm(store.backupPath, { force: true })
+        const coverPath = this.playlistCoverPath(id)
+        if (coverPath) await this.options.fs.rm(coverPath, { force: true }).catch(() => undefined)
+        return { ok: true }
+      } catch (error) {
+        if (generation !== this.generation) return { ok: false, reason: 'unavailable' }
+        const reason = classifyFsError(error)
+        this.failWrite(reason, error instanceof Error ? error.message : String(error))
+        return { ok: false, reason }
+      }
+    })
+  }
+
+  /** Writes the playlist cover JPEG atomically; the playlists directory is created on demand. */
+  async writePlaylistCoverFile(id: string, data: Uint8Array): Promise<PlaylistFileWriteResult> {
+    if (!isValidPlaylistId(id)) return { ok: false, reason: 'unavailable' }
+
+    const created = await this.ensureCreated()
+    if (!created) return this.failureFromStatus()
+
+    const generation = this.generation
+    return this.enqueue(async () => {
+      if (generation !== this.generation) return { ok: false, reason: 'unavailable' }
+
+      const dirPath = this.dirPath
+      const coverPath = this.playlistCoverPath(id)
+      if (!dirPath || !coverPath) return { ok: false, reason: 'unavailable' }
+      if ((await this.playlistsDirState()) === 'unsafe') {
+        return { ok: false, reason: 'read-only' }
+      }
+
+      const tempPath = `${coverPath}.${process.pid}.${Date.now()}.tmp`
+      try {
+        await this.options.fs.mkdir(join(dirPath, PLAYLISTS_DIR_NAME))
+        await this.options.fs.writeFileBytes(tempPath, data)
+        await this.options.fs.rename(tempPath, coverPath)
+        return { ok: true }
+      } catch (error) {
+        await this.options.fs.rm(tempPath, { force: true }).catch(() => undefined)
+        if (generation !== this.generation) return { ok: false, reason: 'unavailable' }
+        const reason = classifyFsError(error)
+        this.failWrite(reason, error instanceof Error ? error.message : String(error))
+        return { ok: false, reason }
+      }
+    })
+  }
+
+  /** Removes a playlist cover JPEG; missing files are treated as success. */
+  async deletePlaylistCoverFile(id: string): Promise<PlaylistFileWriteResult> {
+    if (!isValidPlaylistId(id)) return { ok: false, reason: 'unavailable' }
+    if (this.status.state === 'read-only') return { ok: false, reason: 'read-only' }
+    if (this.status.state === 'newer-version') return { ok: false, reason: 'newer-version' }
+    if (this.status.state === 'unavailable') return { ok: false, reason: 'unavailable' }
+
+    const coverPath = this.playlistCoverPath(id)
+    if (!coverPath) return { ok: false, reason: 'unavailable' }
+    if ((await this.playlistsDirState()) === 'unsafe') {
+      return { ok: false, reason: 'read-only' }
+    }
+
+    const generation = this.generation
+    return this.enqueue(async () => {
+      if (generation !== this.generation) return { ok: false, reason: 'unavailable' }
+      try {
+        await this.options.fs.rm(coverPath, { force: true })
         return { ok: true }
       } catch (error) {
         if (generation !== this.generation) return { ok: false, reason: 'unavailable' }
@@ -619,6 +683,17 @@ export class LyrixDataStore {
       fs: this.options.fs,
       validate: validatePlaylistFile
     })
+  }
+
+  /** Public path lookup for the media protocol; validated ids only. */
+  getPlaylistCoverPath(id: string): string | null {
+    return this.playlistCoverPath(id)
+  }
+
+  private playlistCoverPath(id: string): string | null {
+    const dirPath = this.dirPath
+    if (!dirPath || !isValidPlaylistId(id)) return null
+    return join(dirPath, PLAYLISTS_DIR_NAME, `${id}.jpg`)
   }
 
   private async playlistsDirState(): Promise<'ok' | 'missing' | 'unsafe'> {

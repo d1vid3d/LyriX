@@ -3,13 +3,16 @@ import { Readable } from 'node:stream'
 import { protocol } from 'electron'
 import type { CoverService } from './covers'
 import { getLibraryRoot, resolveTrackFile } from './library'
+import type { LyrixDataStore } from './lyrixdata/lyrixDataStore'
 import { isPathInside } from './pathContainment'
 import { parseByteRange } from './range'
 
 export const MEDIA_SCHEME = 'media'
 const TRACK_HOST = 'track'
 const COVER_HOST = 'cover'
+const PLAYLIST_COVER_HOST = 'playlist-cover'
 const ID_PATTERN = /^[a-f0-9]{40}$/
+const PLAYLIST_ID_PATTERN = /^[a-f0-9]{32}$/
 
 const FLAC_HEADERS = {
   'Content-Type': 'audio/flac',
@@ -32,13 +35,14 @@ export function registerMediaScheme(): void {
   ])
 }
 
-export function handleMediaProtocol(covers: CoverService): void {
+export function handleMediaProtocol(covers: CoverService, lyrixData: LyrixDataStore): void {
   protocol.handle(MEDIA_SCHEME, async (request) => {
     const url = new URL(request.url)
     const id = url.pathname.slice(1)
 
     if (url.host === TRACK_HOST) return serveTrack(id, request)
     if (url.host === COVER_HOST) return serveCover(id, url.searchParams.get('size'), covers)
+    if (url.host === PLAYLIST_COVER_HOST) return servePlaylistCover(id, lyrixData)
     return new Response(null, { status: 404 })
   })
 }
@@ -122,6 +126,35 @@ async function serveCover(
     return new Response(data, {
       status: 200,
       headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store' }
+    })
+  } catch {
+    return new Response(null, { status: 404 })
+  }
+}
+
+async function servePlaylistCover(id: string, lyrixData: LyrixDataStore): Promise<Response> {
+  if (!PLAYLIST_ID_PATTERN.test(id)) return new Response(null, { status: 404 })
+
+  const indexedPath = lyrixData.getPlaylistCoverPath(id)
+  const root = getLibraryRoot()
+  if (!indexedPath || !root) return new Response(null, { status: 404 })
+
+  try {
+    const [filePath, realRoot] = await Promise.all([fs.realpath(indexedPath), fs.realpath(root)])
+    if (!isPathInside(realRoot, filePath) || !filePath.toLowerCase().endsWith('.jpg')) {
+      return new Response(null, { status: 404 })
+    }
+    const stats = await fs.stat(filePath)
+    if (!stats.isFile()) return new Response(null, { status: 404 })
+
+    const data = await fs.readFile(filePath)
+    return new Response(data, {
+      status: 200,
+      headers: {
+        'Content-Type': 'image/jpeg',
+        // The URL carries the cover version, so the response can be cached for the session.
+        'Cache-Control': 'private, max-age=31536000, immutable'
+      }
     })
   } catch {
     return new Response(null, { status: 404 })

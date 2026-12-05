@@ -36,7 +36,7 @@ them.
 2. **Main process validates every id and every path.** Track paths are looked up from the scanned
    library, never accepted from the renderer.
 3. **`media://` enforces path containment** using `realpath` + relative-path checks, and only serves
-   regular `.flac` files or cached cover JPEGs.
+   regular `.flac` files, cached album-cover JPEGs, or playlist-cover JPEGs inside `LyrixData`.
 4. **Lyrics are on-demand only.** They are not read during scan and not stored in the library cache.
 5. **Lyric source IPC never throws across the boundary.** Invalid ids, missing files, and parse
    failures resolve to `null`; choice writes validate their input and no-op on failure.

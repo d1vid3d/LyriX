@@ -27,6 +27,7 @@ export interface PlaylistViewModel {
   trackCount: number
   durationSec: number
   coverUrl: string | null
+  fallbackCoverUrl: string | null
   filtered: boolean
 }
 
@@ -63,7 +64,8 @@ export function buildPlaylistViewModel(
         })
   const playableRows = rows.filter((row) => !row.missing)
   const durationSec = playableRows.reduce((sum, row) => sum + row.durationSec, 0)
-  const coverUrl = all.find((row) => !row.missing && row.album)?.album?.coverUrl ?? null
+  const fallbackCoverUrl = all.find((row) => !row.missing && row.album)?.album?.coverUrl ?? null
+  const coverUrl = detail.coverUrl ?? fallbackCoverUrl
 
   return {
     rows,
@@ -71,6 +73,7 @@ export function buildPlaylistViewModel(
     trackCount: all.filter((row) => !row.missing).length,
     durationSec,
     coverUrl,
+    fallbackCoverUrl,
     filtered: words.length > 0
   }
 }

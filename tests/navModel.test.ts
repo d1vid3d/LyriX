@@ -89,7 +89,8 @@ describe('buildNavModel', () => {
       durationSec: 100,
       updatedAt: 1,
       readOnly: false,
-      coverTrackId: null
+      coverTrackId: null,
+      coverUrl: null
     }
     const model = buildNavModel({
       route: { view: 'albums', detail: { kind: 'playlist', id: 'p1' } },
@@ -124,5 +125,29 @@ describe('buildNavModel', () => {
     const section = empty.sections.find((value) => value.id === 'playlists')
     expect(section?.items).toEqual([])
     expect(section?.emptyText).toBe('No playlists yet')
+  })
+
+  it('prefers a custom cover thumbnail and falls back to the resolver', () => {
+    const playlist: PlaylistSummary = {
+      id: 'p1',
+      name: 'Road trip',
+      trackCount: 2,
+      missingCount: 0,
+      durationSec: 20,
+      updatedAt: 1,
+      readOnly: false,
+      coverTrackId: 't1',
+      coverUrl: null
+    }
+    const custom = { ...playlist, coverUrl: 'media://playlist-cover/p1?v=a1b2c3d4' }
+    const resolved = buildPlaylistsNavSection(
+      [custom],
+      () => 'media://cover/album?size=small'
+    ).items
+    expect(resolved[0].thumbnailUrl).toBe('media://playlist-cover/p1?v=a1b2c3d4')
+
+    const fallback = buildPlaylistsNavSection([playlist], () => 'media://cover/a?size=small').items
+    expect(fallback[0].thumbnailUrl).toBe('media://cover/a?size=small')
+    expect(buildPlaylistsNavSection([playlist]).items[0].thumbnailUrl).toBeNull()
   })
 })

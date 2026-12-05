@@ -1095,6 +1095,77 @@ async function main(runner, ctx) {
       document.querySelector('#playlist-scroll .track-row.playing .track-row-title')?.textContent === ${JSON.stringify(playlistTrackData.otherTitle)}`
   )
 
+  // The native image picker is not driveable over CDP, so seed the portable cover files and let a
+  // rescan exercise the summary reload, media protocol, header, and sidebar thumbnail.
+  const playlistId = await cdp.evaluate(`(() => {
+    const item = [...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')]
+      .find((candidate) => candidate.textContent.includes('Smoke Mix Renamed'))
+    return item?.dataset.detailId ?? null
+  })()`)
+  runner.check(
+    'playlist id is available for cover seeding',
+    typeof playlistId === 'string',
+    playlistId
+  )
+  const playlistJsonPath = join(musicRoot, 'LyrixData', 'playlists', `${playlistId}.json`)
+  const playlistCoverPath = join(musicRoot, 'LyrixData', 'playlists', `${playlistId}.jpg`)
+  await fs.copyFile(join(musicRoot, 'cover.jpg'), playlistCoverPath)
+  const rawPlaylist = JSON.parse(await fs.readFile(playlistJsonPath, 'utf8'))
+  rawPlaylist.cover = { version: 'a1b2c3d4' }
+  await fs.writeFile(playlistJsonPath, JSON.stringify(rawPlaylist), 'utf8')
+
+  await clickSelector(cdp, '#rescan')
+  await cdp.waitFor(
+    'playlist cover appears in the sidebar',
+    `[...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')]
+      .find((item) => item.textContent.includes('Smoke Mix Renamed'))
+      ?.querySelector('.sidebar__thumb')?.getAttribute('src') ===
+        'media://playlist-cover/${playlistId}?v=a1b2c3d4'`,
+    { timeoutMs: 30000 }
+  )
+  await cdp.waitFor(
+    'playlist header shows the custom cover',
+    `document.querySelector('#playlist-cover')?.getAttribute('src') === 'media://playlist-cover/${playlistId}?v=a1b2c3d4'`
+  )
+  const coverImage = await cdp.evaluate(`(() => {
+    const image = document.querySelector('#playlist-cover')
+    return { width: image?.naturalWidth ?? 0, complete: image?.complete ?? false }
+  })()`)
+  runner.check(
+    'playlist cover image decodes',
+    coverImage.complete === true && coverImage.width > 0,
+    JSON.stringify(coverImage)
+  )
+
+  await clickSelector(cdp, '#playlist-more')
+  await cdp.waitFor(
+    'playlist More menu opens after cover seeding',
+    `document.querySelector('.context-menu')?.hidden === false`
+  )
+  const coverMenuLabels = await cdp.evaluate(
+    `[...document.querySelectorAll('.context-menu button')].map((item) => item.textContent)`
+  )
+  runner.check(
+    'playlist More offers cover actions',
+    coverMenuLabels.includes('Change cover…') && coverMenuLabels.includes('Remove cover'),
+    coverMenuLabels.join('|')
+  )
+  await clickMenuItem(cdp, 'Remove cover')
+  await cdp.waitFor(
+    'removing the cover falls back to the track cover',
+    `document.querySelector('#playlist-cover')?.getAttribute('src')?.startsWith('media://cover/') === true`
+  )
+  const sidebarFallback = await cdp.evaluate(`(() => {
+    const item = [...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')]
+      .find((candidate) => candidate.textContent.includes('Smoke Mix Renamed'))
+    return item?.querySelector('.sidebar__thumb')?.getAttribute('src') ?? ''
+  })()`)
+  runner.check(
+    'sidebar thumbnail falls back to the first track cover',
+    sidebarFallback.startsWith('media://cover/') && sidebarFallback.endsWith('?size=small'),
+    sidebarFallback
+  )
+
   await clickSelector(cdp, '#playlist-more')
   await cdp.waitFor(
     'playlist More menu opens',

@@ -8,7 +8,7 @@ status states, favorites storage, and the main-process IPC that keeps renderer p
 `machineId.ts`), `src/main/library.ts`, `src/main/scanCoordinator.ts`, `src/main/index.ts`,
 `src/main/ipc.ts`.
 
-**Last verified:** 2026-11-10 against LyriX 0.1.0.
+**Last verified:** 2026-12-05 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md) (invariants 1, 2, 6, 8, and 13),
 [persistence.md](../persistence.md), [data-model.md](../data-model.md),
@@ -27,6 +27,7 @@ Everything lives in `<library>/LyrixData/` (case-insensitive directory name):
 | `favorites.json` | `{ version, items: [{ ref, addedAt }], writtenBy }`. |
 | `history.jsonl` | Append-only play log; see [main/history.md](history.md). |
 | `playlists/<playlistId>.json` | One file per playlist; see [main/playlists.md](playlists.md). |
+| `playlists/<playlistId>.jpg` | Optional 512 px custom playlist cover; same spec. |
 
 Every file has a numeric schema version and a `writtenBy` stamp
 `{ app: 'LyriX', appVersion, machineId, at }`. `machineId` is a random UUID created once in
@@ -73,9 +74,10 @@ creating anything. `LyrixDataStatus` is
 writable, libraryId, message }`. A symlinked `LyrixData` folder is refused as `read-only`.
 
 - `ensureCreated()` creates the folder, `README.txt`, and `library.json` on the first write only.
-- Playlist sub-path list/read/write/delete operations validate `playlists/<32 lowercase hex>.json`,
-  refuse a symlinked/non-directory playlists folder, share the write queue/generation guard, and
-  create the directory lazily. Details: [main/playlists.md](playlists.md).
+- Playlist sub-path list/read/write/delete operations validate `playlists/<32 lowercase hex>.json`
+  (and the matching `.jpg` cover), refuse a symlinked/non-directory playlists folder, share the write
+  queue/generation guard, and create the directory lazily. Details:
+  [main/playlists.md](playlists.md).
 - `appendLine(file, line)` appends one complete line without creating the folder; `readTail` reads a
   bounded suffix; `clearLineFile` atomically replaces a line file with empty content. The library
   flag helpers read/write `historyRecording` while preserving unknown fields.

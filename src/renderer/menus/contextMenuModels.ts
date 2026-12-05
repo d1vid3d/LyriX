@@ -42,6 +42,8 @@ export type ContextActionId =
   | 'playlistMenu.play'
   | 'playlistMenu.shuffle'
   | 'playlistMenu.rename'
+  | 'playlistMenu.changeCover'
+  | 'playlistMenu.removeCover'
   | 'playlistMenu.export'
   | 'playlistMenu.delete'
   | 'playlistMenu.removeMissing'

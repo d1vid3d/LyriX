@@ -126,7 +126,8 @@ To add a section without touching the shell:
 A future dynamic section (for example playlists) can supply its own sections/footer items to the
 same model builder. The current **Playlists** section is built by
 `renderer/playlists/playlistNav.ts`, uses detail targets instead of `viewId`, has `+ New` and
-`Import` section actions, and shows “No playlists yet” when empty. A footer item uses the same item
+`Import` section actions, shows “No playlists yet” when empty, and resolves each row thumbnail from
+the custom cover or the first resolved track's small album cover. A footer item uses the same item
 shape and is rendered below the sections.
 
 ## Sidebar model and DOM (`navModel.ts`, `sidebar.ts`)
@@ -143,9 +144,10 @@ section/footer item models. Rules:
 
 `Sidebar` renders the model into the existing `<nav>` and footer. Items are real buttons with a
 visible label, badge, icon, `title` tooltip (`label (shortcut)`), and `aria-current="page"` when
-active. Up/Down/Home/End move roving focus within the sidebar; Enter/Space use native button
-activation. Clicking the toggle reports the next collapsed state; the composition root owns
-persistence. The component knows nothing about controllers.
+active. An item with `thumbnailUrl` (playlists) renders a 24 px rounded `<img>` instead of the SVG
+icon and swaps back to the icon when the image fails. Up/Down/Home/End move roving focus within the
+sidebar; Enter/Space use native button activation. Clicking the toggle reports the next collapsed
+state; the composition root owns persistence. The component knows nothing about controllers.
 
 ## Detail kind registry (`src/renderer/navigation/detailKinds.ts`)
 

@@ -26,6 +26,13 @@ class MemoryFs implements FsAdapter {
     this.files.set(path, data)
   }
 
+  async writeFileBytes(path: string, data: Uint8Array): Promise<void> {
+    if (this.failWriteCode) {
+      throw Object.assign(new Error('write failed'), { code: this.failWriteCode })
+    }
+    this.files.set(path, Buffer.from(data).toString('latin1'))
+  }
+
   async rename(from: string, to: string): Promise<void> {
     const value = this.files.get(from)
     if (value === undefined) throw Object.assign(new Error('missing'), { code: 'ENOENT' })

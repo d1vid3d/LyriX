@@ -15,6 +15,8 @@ export interface FsDirEntry {
 export interface FsAdapter {
   readFile(path: string): Promise<string>
   writeFile(path: string, data: string): Promise<void>
+  /** Binary write for portable assets such as playlist covers. */
+  writeFileBytes(path: string, data: Uint8Array): Promise<void>
   appendFile(path: string, data: string): Promise<void>
   /** Reads at most the last `maxBytes` of a file as UTF-8. */
   readTail(path: string, maxBytes: number): Promise<string>
@@ -30,6 +32,7 @@ export interface FsAdapter {
 export const nodeFsAdapter: FsAdapter = {
   readFile: (path) => fs.readFile(path, 'utf8'),
   writeFile: (path, data) => fs.writeFile(path, data),
+  writeFileBytes: (path, data) => fs.writeFile(path, data),
   appendFile: (path, data) => fs.appendFile(path, data),
   readTail: async (path, maxBytes) => {
     const stats = await fs.stat(path)

@@ -320,3 +320,94 @@ describe('PlaylistsStore', () => {
     expect(await playlists.list()).toEqual([])
   })
 })
+
+describe('playlist covers', () => {
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9])
+
+  function coverPath(root: string, id: string): string {
+    return join(root, 'LyrixData', 'playlists', `${id}.jpg`)
+  }
+
+  async function coverOf(root: string, id: string): Promise<unknown> {
+    return fs.readFile(playlistPath(root, id), 'utf8').then((raw) => JSON.parse(raw).cover ?? null)
+  }
+
+  it('stores a portable JPEG, stamps a version, and exposes a media URL', async () => {
+    const { root, playlists } = await setup()
+    const created = await playlists.create('Mix', [trackA.id])
+    if (!created.ok) throw new Error('create failed')
+
+    expect(await playlists.setCover(created.playlistId, jpeg, 'a1b2c3d4')).toEqual({ ok: true })
+    expect(await fs.readFile(coverPath(root, created.playlistId))).toEqual(jpeg)
+    expect(await coverOf(root, created.playlistId)).toEqual({ version: 'a1b2c3d4' })
+
+    const url = `media://playlist-cover/${created.playlistId}?v=a1b2c3d4`
+    expect((await playlists.list()).find((item) => item.id === created.playlistId)?.coverUrl).toBe(
+      url
+    )
+    expect((await playlists.get(created.playlistId))?.coverUrl).toBe(url)
+  })
+
+  it('replaces the image and version, then removes both on clear', async () => {
+    const { root, playlists } = await setup()
+    const created = await playlists.create('Mix', [trackA.id])
+    if (!created.ok) throw new Error('create failed')
+
+    await playlists.setCover(created.playlistId, jpeg, 'a1b2c3d4')
+    const next = Buffer.from([0xff, 0xd8, 0x11, 0x22, 0xff, 0xd9])
+    await playlists.setCover(created.playlistId, next, 'b2c3d4e5')
+    expect(await fs.readFile(coverPath(root, created.playlistId))).toEqual(next)
+    expect(await coverOf(root, created.playlistId)).toEqual({ version: 'b2c3d4e5' })
+
+    expect(await playlists.removeCover(created.playlistId)).toEqual({ ok: true })
+    expect(await fs.stat(coverPath(root, created.playlistId)).catch(() => null)).toBeNull()
+    expect(await coverOf(root, created.playlistId)).toBeNull()
+    expect((await playlists.get(created.playlistId))?.coverUrl).toBeNull()
+  })
+
+  it('keeps the cover stamp across other mutations and deletes it with the playlist', async () => {
+    const { root, playlists } = await setup()
+    const created = await playlists.create('Mix', [trackA.id])
+    if (!created.ok) throw new Error('create failed')
+
+    await playlists.setCover(created.playlistId, jpeg, 'a1b2c3d4')
+    await playlists.rename(created.playlistId, 'Renamed')
+    expect(await coverOf(root, created.playlistId)).toEqual({ version: 'a1b2c3d4' })
+
+    await playlists.delete(created.playlistId)
+    expect(await fs.stat(coverPath(root, created.playlistId)).catch(() => null)).toBeNull()
+  })
+
+  it('ignores malformed stamps and refuses invalid versions or empty bytes', async () => {
+    const { root, playlists } = await setup()
+    const created = await playlists.create('Mix', [])
+    if (!created.ok) throw new Error('create failed')
+
+    const path = playlistPath(root, created.playlistId)
+    const raw = JSON.parse(await fs.readFile(path, 'utf8'))
+    raw.cover = { version: 'not-hex!' }
+    await fs.writeFile(path, JSON.stringify(raw), 'utf8')
+    expect((await playlists.list()).find((item) => item.id === created.playlistId)?.coverUrl).toBe(
+      null
+    )
+
+    expect(await playlists.setCover(created.playlistId, jpeg, 'nope')).toEqual({
+      ok: false,
+      reason: 'invalid'
+    })
+    expect(await playlists.setCover(created.playlistId, Buffer.alloc(0), 'a1b2c3d4')).toEqual({
+      ok: false,
+      reason: 'invalid'
+    })
+  })
+
+  it('treats clearing a playlist without a cover as a no-op', async () => {
+    const { root, playlists } = await setup()
+    const created = await playlists.create('Mix', [])
+    if (!created.ok) throw new Error('create failed')
+    const before = await fs.readFile(playlistPath(root, created.playlistId), 'utf8')
+
+    expect(await playlists.removeCover(created.playlistId)).toEqual({ ok: true })
+    expect(await fs.readFile(playlistPath(root, created.playlistId), 'utf8')).toBe(before)
+  })
+})

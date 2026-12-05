@@ -5,7 +5,7 @@ element and cover images.
 
 **Owning source paths:** `src/main/covers.ts`, `src/main/media-protocol.ts`, `src/main/range.ts`.
 
-**Last verified:** 2026-11-08 against LyriX 0.1.0.
+**Last verified:** 2026-12-05 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md) (invariants 1–3),
 [main/library-scanning.md](library-scanning.md), [persistence.md](../persistence.md),
@@ -53,6 +53,17 @@ ready.
 1. Validates the album id.
 2. Asks `CoverService` for the full or small JPEG.
 3. Serves `image/jpeg` with `Cache-Control: no-store`, or `404`.
+
+### `media://playlist-cover/<id>?v=<version>`
+
+1. Validates the 32-hex playlist id.
+2. Resolves `LyrixData/playlists/<id>.jpg` through the bound `LyrixDataStore`, then `realpath`s the
+   file and the library root and requires containment.
+3. Requires a regular `.jpg` and serves it as `image/jpeg` with
+   `Cache-Control: private, max-age=31536000, immutable`; the `v` query is the cache key and is
+   regenerated whenever the cover changes. `404` otherwise.
+
+The image is never read from the renderer and never leaves LyrixData.
 
 ## Byte ranges (`src/main/range.ts`)
 

@@ -68,6 +68,7 @@ export interface AppElements {
   artistAlbumGrid: HTMLDivElement
 
   playlistCoverImage: HTMLImageElement
+  playlistCoverButton: HTMLButtonElement
   playlistNameButton: HTMLButtonElement
   playlistNameInput: HTMLInputElement
   playlistSummary: HTMLParagraphElement
@@ -197,6 +198,7 @@ export function getAppElements(): AppElements {
     artistAlbumGrid: getElement<HTMLDivElement>('artist-album-grid'),
 
     playlistCoverImage: getElement<HTMLImageElement>('playlist-cover'),
+    playlistCoverButton: getElement<HTMLButtonElement>('playlist-cover-button'),
     playlistNameButton: getElement<HTMLButtonElement>('playlist-name'),
     playlistNameInput: getElement<HTMLInputElement>('playlist-name-input'),
     playlistSummary: getElement<HTMLParagraphElement>('playlist-summary'),

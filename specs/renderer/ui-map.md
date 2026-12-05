@@ -19,9 +19,10 @@ and components named below.
   `?` keyboard-shortcuts button. The segmented view switcher is gone.
 - **Sidebar** — collapsible `<aside>` with a toggle and a `<nav aria-label="Library navigation">`
   rendered from the navigation registry: Library (Albums, Artists, Tracks), Collections
-  (Favorites, Recently played), and a dynamic Playlists section. Playlist items carry a track-count
-  badge and context menu; the section header exposes New and Import actions and shows “No playlists
-  yet” when empty.
+  (Favorites, Recently played), and a dynamic Playlists section. Playlist items carry a square
+  thumbnail (custom cover, else first-track album art, else the playlist icon), a track-count
+  badge, and context menu; the section header exposes New and Import actions and shows "No
+  playlists yet" when empty.
 - **Albums view** — album grid + empty state.
 - **Artists view** — artist list + empty state.
 - **Tracks view** — virtualized track list + empty state.
@@ -33,8 +34,9 @@ and components named below.
 - **Album detail** — cover, title/artist/year, Play and Shuffle, ordered track list (no inline
   Back button; header Back/Forward handle history).
 - **Artist detail** — artist name/counts, Play and Shuffle, album grid (no inline Back button).
-- **Playlist detail** — cover, inline-editable name, summary/status, Play/Shuffle/More, a virtualized
-  playlist list with drag/remove/missing variants, and read-only state.
+- **Playlist detail** - cover button with a Change cover overlay, inline-editable name,
+  summary/status, Play/Shuffle/More, a virtualized playlist list with drag/remove/missing variants,
+  and read-only state.
 - **Now Playing** — close button, large cover, title, link-style artist and album buttons,
   translation quick toggle, lyric source chip + popover (including the Translation section), lyric
   status/scroller.
@@ -118,8 +120,10 @@ listener; component-local keys are listed separately. The full table and matchin
   parent item current. The collapse toggle uses `aria-expanded` plus a state-driven label/title.
 - Header Back/Forward buttons are disabled at the history edges and expose shortcut tooltips.
 - Playlist sidebar items use `aria-current="page"` when their detail is open; the section actions
-  and row menus are real buttons/menu items. Playlist row drag handles are decorative and the row
-  button carries keyboard reorder/remove behavior.
+  and row menus are real buttons/menu items. Thumbnails are decorative (`alt=""`) because the button
+  already exposes the playlist name. The header cover is a button with an explicit
+  “Change playlist cover” label and is hidden for read-only playlists. Playlist row drag handles are
+  decorative and the row button carries keyboard reorder/remove behavior.
 - Playlist dialogs use `role="dialog"`, `aria-modal="true"`, a labelled title, a Tab focus trap, and
   return focus. The picker list uses `role="listbox"` rows and arrow-key focus.
 - The player-bar artist and Now Playing artist/album links are separate keyboard-focusable

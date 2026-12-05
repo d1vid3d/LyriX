@@ -162,7 +162,11 @@ export class Sidebar {
     label.className = 'sidebar__label'
     label.textContent = item.label
 
-    button.append(createIcon(item.icon), label)
+    if (item.thumbnailUrl) {
+      button.append(this.renderThumbnail(item), label)
+    } else {
+      button.append(createIcon(item.icon), label)
+    }
     if (item.badge !== null) {
       const badge = document.createElement('span')
       badge.className = 'sidebar__badge'
@@ -187,6 +191,18 @@ export class Sidebar {
     })
     listItem.append(button)
     return listItem
+  }
+
+  private renderThumbnail(item: NavItemModel): HTMLImageElement {
+    const image = document.createElement('img')
+    image.className = 'sidebar__thumb'
+    image.src = item.thumbnailUrl ?? ''
+    image.alt = ''
+    image.loading = 'lazy'
+    image.decoding = 'async'
+    image.setAttribute('aria-hidden', 'true')
+    image.addEventListener('error', () => image.replaceWith(createIcon(item.icon)), { once: true })
+    return image
   }
 
   private focusedItemId(): string | null {

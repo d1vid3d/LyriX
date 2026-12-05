@@ -27,7 +27,10 @@ export interface PlaylistSummary {
   durationSec: number
   updatedAt: number
   readOnly: boolean
+  /** First resolved track; the renderer falls back to its album cover. */
   coverTrackId: string | null
+  /** Custom cover URL only; null means the renderer should use `coverTrackId`. */
+  coverUrl: string | null
 }
 
 export interface PlaylistItemView {
@@ -46,6 +49,8 @@ export interface PlaylistDetailView {
   name: string
   readOnly: boolean
   items: PlaylistItemView[]
+  /** Custom cover URL only; null means the renderer should derive one from the rows. */
+  coverUrl: string | null
 }
 
 export interface PlaylistCreateInput {
@@ -106,6 +111,28 @@ export type PlaylistExportResult =
   | { ok: true; canceled: true }
   | { ok: false; reason: PlaylistsFailureReason }
 
+export type PlaylistCoverResult =
+  { ok: true; canceled?: boolean } | { ok: false; reason: PlaylistsFailureReason }
+
+/** Optional custom-cover stamp stored in the playlist file; the JPEG sits next to the JSON. */
+export interface PlaylistCoverRef {
+  version: string
+}
+
+export const PLAYLIST_COVER_VERSION_PATTERN = /^[0-9a-f]{8}$/
+
+export function parsePlaylistCover(value: unknown): PlaylistCoverRef | null {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null
+  const version = (value as Record<string, unknown>).version
+  if (typeof version !== 'string' || !PLAYLIST_COVER_VERSION_PATTERN.test(version)) return null
+  return { version }
+}
+
+/** Renderer-safe URL for a custom cover; `version` busts media caches after a replace. */
+export function playlistCoverUrl(playlistId: string, version: string): string {
+  return `media://playlist-cover/${playlistId}?v=${version}`
+}
+
 /** Stored playlist item; unknown fields are preserved by the versioned file layer. */
 export interface PlaylistFileItem {
   itemId: string
@@ -121,6 +148,7 @@ export interface PlaylistFile {
   createdAt: number
   updatedAt: number
   items: PlaylistFileItem[]
+  cover?: PlaylistCoverRef
   writtenBy: {
     app: string
     appVersion: string

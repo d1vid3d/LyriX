@@ -291,6 +291,7 @@ export class ScreenController {
       status,
       summaryText: playlistSummaryText(viewModel.trackCount, formatTime(viewModel.durationSec)),
       coverUrl: viewModel.coverUrl,
+      fallbackCoverUrl: viewModel.fallbackCoverUrl,
       hasPlayable: viewModel.playableRows.length > 0
     })
     this.deps.playlistList.render(viewModel.rows, preserveScroll)

@@ -238,10 +238,17 @@
 
         <section id="playlist-view" class="view playlist-view" hidden>
           <header class="playlist-header">
-            <div class="playlist-cover cover">
+            <button
+              id="playlist-cover-button"
+              class="playlist-cover cover playlist-cover-button"
+              type="button"
+              aria-label="Change playlist cover"
+              title="Change playlist cover"
+            >
               <img id="playlist-cover" alt="" />
               <span class="cover-fallback" aria-hidden="true">♪</span>
-            </div>
+              <span class="playlist-cover-edit" aria-hidden="true">Change cover</span>
+            </button>
             <div class="playlist-heading">
               <button id="playlist-name" class="playlist-name link-button" type="button"></button>
               <input

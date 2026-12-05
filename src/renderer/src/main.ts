@@ -49,7 +49,7 @@ import { Toast } from '../ui/toast'
 import { createContextMenuOpeners } from './contextMenus'
 import type { ContextMenuOpeners } from './contextMenus'
 import { getAppElements } from './dom'
-import { attachCoverFallbacks } from './format'
+import { attachCoverFallbacks, smallCoverUrl } from './format'
 import { LibraryController } from './libraryController'
 import { NavigationController } from './navigation'
 import { createNavigationScroll } from './navigationScroll'
@@ -386,6 +386,10 @@ const playlistView = new PlaylistView({
   onRename: (name) => {
     const id = currentPlaylistId()
     if (id) void renamePlaylist(id, name)
+  },
+  onChangeCover: () => {
+    const id = currentPlaylistId()
+    if (id) void playlistsController.setCover(id)
   }
 })
 
@@ -644,6 +648,8 @@ contextActions = new ContextActions({
   playPlaylist: (playlistId) => void playPlaylist(playlistId),
   shufflePlaylist: (playlistId) => void shufflePlaylist(playlistId),
   renamePlaylist: (playlistId) => void beginRenamePlaylist(playlistId),
+  changePlaylistCover: (playlistId) => void playlistsController.setCover(playlistId),
+  removePlaylistCover: (playlistId) => void playlistsController.removeCover(playlistId),
   exportPlaylist: (playlistId) => void playlistsController.exportPlaylist(playlistId),
   deletePlaylist: (playlistId) => confirmDeletePlaylist(playlistId),
   removeMissingPlaylist: (playlistId) => void removeMissingPlaylist(playlistId)
@@ -885,7 +891,14 @@ function syncSidebar(): void {
   if (!sidebar || !library) return
 
   const index = library.getLibraryIndex()
-  const trackCount = library.getAlbums().reduce((count, album) => count + album.tracks.length, 0)
+  const coverByTrack = new Map<string, string>()
+  let trackCount = 0
+  for (const album of library.getAlbums()) {
+    for (const track of album.tracks) {
+      trackCount += 1
+      coverByTrack.set(track.id, smallCoverUrl(album.coverUrl))
+    }
+  }
 
   sidebar.update(
     buildNavModel({
@@ -900,7 +913,9 @@ function syncSidebar(): void {
       isMac,
       sections: [
         ...NAV_SECTIONS,
-        buildPlaylistsNavSection(playlistsController.getState().summaries)
+        buildPlaylistsNavSection(playlistsController.getState().summaries, (summary) =>
+          summary.coverTrackId ? (coverByTrack.get(summary.coverTrackId) ?? null) : null
+        )
       ]
     })
   )

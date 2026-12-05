@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { Album, Track } from '../src/shared/types'
-import type { PlaylistDetailView } from '../src/shared/playlists'
+import type { PlaylistDetailView, PlaylistSummary } from '../src/shared/playlists'
 import { buildPlaylistViewModel } from '../src/renderer/playlists/playlistViewModel'
+import {
+  buildPlaylistMoreMenu,
+  buildPlaylistSidebarMenu
+} from '../src/renderer/playlists/playlistMenus'
 import {
   buildPlaylistStatusModel,
   playlistEmptyMessage
@@ -43,6 +47,7 @@ const detail: PlaylistDetailView = {
   id: 'p1',
   name: 'Mix',
   readOnly: false,
+  coverUrl: null,
   items: [
     {
       itemId: 'i1',
@@ -103,6 +108,54 @@ describe('buildPlaylistViewModel', () => {
     expect(model.rows.map((row) => row.itemId)).toEqual(['i2'])
     expect(model.filtered).toBe(true)
     expect(model.playableRows).toEqual([])
+  })
+
+  it('prefers a custom cover and keeps the first-track cover as the fallback', () => {
+    const model = buildPlaylistViewModel(
+      { ...detail, coverUrl: 'media://playlist-cover/p1?v=a1b2c3d4' },
+      find,
+      ''
+    )
+    expect(model.coverUrl).toBe('media://playlist-cover/p1?v=a1b2c3d4')
+    expect(model.fallbackCoverUrl).toBe('media://cover/album')
+  })
+
+  it('uses the first track cover when no custom cover exists', () => {
+    const model = buildPlaylistViewModel(detail, find, '')
+    expect(model.coverUrl).toBe('media://cover/album')
+    expect(model.fallbackCoverUrl).toBe('media://cover/album')
+  })
+})
+
+describe('playlist cover menu items', () => {
+  const base: PlaylistSummary = {
+    id: 'p1',
+    name: 'Mix',
+    trackCount: 2,
+    missingCount: 0,
+    durationSec: 20,
+    updatedAt: 1,
+    readOnly: false,
+    coverTrackId: 'a',
+    coverUrl: null
+  }
+
+  it('offers change cover and disables remove when no custom cover exists', () => {
+    const items = buildPlaylistMoreMenu(base)
+    const change = items.find((item) => item.id.endsWith('-cover'))
+    const remove = items.find((item) => item.id.endsWith('-remove-cover'))
+    expect(change).toMatchObject({ label: 'Change cover…', disabled: false })
+    expect(remove).toMatchObject({ label: 'Remove cover', disabled: true })
+  })
+
+  it('enables remove and disables both on read-only playlists', () => {
+    const custom = { ...base, coverUrl: 'media://playlist-cover/p1?v=a1b2c3d4' }
+    const enabled = buildPlaylistMoreMenu(custom).find((item) => item.id.endsWith('-remove-cover'))
+    expect(enabled?.disabled).toBe(false)
+
+    const readOnly = buildPlaylistSidebarMenu({ ...custom, readOnly: true })
+    expect(readOnly.find((item) => item.id.endsWith('-cover'))?.disabled).toBe(true)
+    expect(readOnly.find((item) => item.id.endsWith('-remove-cover'))?.disabled).toBe(true)
   })
 })
 

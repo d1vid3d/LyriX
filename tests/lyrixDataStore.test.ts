@@ -50,6 +50,13 @@ class FakeFs implements FsAdapter {
     this.files.set(path, data)
   }
 
+  async writeFileBytes(path: string, data: Uint8Array): Promise<void> {
+    const failure = this.failWrites.get(path)
+    if (failure) throw Object.assign(new Error('failed'), { code: failure })
+    this.writeCount += 1
+    this.files.set(path, Buffer.from(data).toString('latin1'))
+  }
+
   async rename(from: string, to: string): Promise<void> {
     const failure = this.failWrites.get(to)
     if (failure) throw Object.assign(new Error('failed'), { code: failure })

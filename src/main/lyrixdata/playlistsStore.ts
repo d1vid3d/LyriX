@@ -5,7 +5,10 @@ import {
   MAX_PLAYLISTS,
   MAX_PLAYLIST_ITEMS,
   nextUntitledPlaylistName,
-  normalizePlaylistName
+  normalizePlaylistName,
+  parsePlaylistCover,
+  playlistCoverUrl,
+  PLAYLIST_COVER_VERSION_PATTERN
 } from '../../shared/playlists'
 import type {
   PlaylistDetailView,
@@ -119,7 +122,8 @@ export class PlaylistsStore {
       id: read.file.id,
       name: read.file.name,
       readOnly: read.readOnly,
-      items: this.storedItems(read.file).map((item) => this.toView(item))
+      items: this.storedItems(read.file).map((item) => this.toView(item)),
+      coverUrl: this.coverUrlFor(read.file)
     }
   }
 
@@ -219,6 +223,70 @@ export class PlaylistsStore {
       const items = file.items.filter((item) => this.resolveItem(item).status !== 'missing')
       return items.length === file.items.length ? null : { ...file, items, updatedAt: now }
     })
+  }
+
+  /** Replaces the portable cover JPEG and stamps its version into the playlist file. */
+  async setCover(id: string, jpeg: Uint8Array, version: string): Promise<PlaylistResult> {
+    if (!PLAYLIST_COVER_VERSION_PATTERN.test(version) || jpeg.length === 0) {
+      return { ok: false, reason: 'invalid' }
+    }
+
+    return this.enqueueMutation(async () => {
+      const read = await this.read(id)
+      if (!read.ok) return { ok: false, reason: read.reason }
+      if (read.readOnly) return { ok: false, reason: 'newer-version' }
+
+      const write = await this.options.store.writePlaylistCoverFile(id, jpeg)
+      if (!write.ok) return { ok: false, reason: toFailure(write.reason) }
+
+      const payload: PlaylistFile = {
+        ...read.file,
+        items: this.storedItems(read.file),
+        cover: { version },
+        version: PLAYLIST_FILE_VERSION,
+        updatedAt: Date.now(),
+        writtenBy: this.options.store.makeWrittenBy()
+      }
+      const json = await this.options.store.writePlaylistFile(id, payload)
+      if (!json.ok) return { ok: false, reason: toFailure(json.reason) }
+
+      await this.reload()
+      return { ok: true }
+    })
+  }
+
+  /** Clears the custom cover and falls back to the first track's album cover. */
+  async removeCover(id: string): Promise<PlaylistResult> {
+    return this.enqueueMutation(async () => {
+      const read = await this.read(id)
+      if (!read.ok) return { ok: false, reason: read.reason }
+      if (read.readOnly) return { ok: false, reason: 'newer-version' }
+      if (!parsePlaylistCover(read.file.cover)) return { ok: true }
+
+      const payload: PlaylistFile = {
+        ...read.file,
+        items: this.storedItems(read.file),
+        version: PLAYLIST_FILE_VERSION,
+        updatedAt: Date.now(),
+        writtenBy: this.options.store.makeWrittenBy()
+      }
+      delete payload.cover
+      const json = await this.options.store.writePlaylistFile(id, payload)
+      if (!json.ok) return { ok: false, reason: toFailure(json.reason) }
+
+      await this.options.store.deletePlaylistCoverFile(id)
+      await this.reload()
+      return { ok: true }
+    })
+  }
+
+  /** Mirrors the LyrixData status so the picker skips the dialog when writes are blocked. */
+  getWriteBlock(): PlaylistsFailureReason | null {
+    const state = this.options.store.getStatus().state
+    if (state === 'read-only') return 'read-only'
+    if (state === 'newer-version') return 'newer-version'
+    if (state === 'unavailable') return 'unavailable'
+    return null
   }
 
   private async read(id: string): Promise<ReadResult> {
@@ -364,8 +432,14 @@ export class PlaylistsStore {
       durationSec,
       updatedAt: file.updatedAt,
       readOnly,
-      coverTrackId
+      coverTrackId,
+      coverUrl: this.coverUrlFor(file)
     }
+  }
+
+  private coverUrlFor(file: PlaylistFile): string | null {
+    const cover = parsePlaylistCover(file.cover)
+    return cover ? playlistCoverUrl(file.id, cover.version) : null
   }
 
   private buildIndex(albums: readonly Album[]): void {

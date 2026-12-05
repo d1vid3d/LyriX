@@ -11,7 +11,8 @@ function summary(id: string, name: string, trackCount = 2, missingCount = 0): Pl
     durationSec: 20,
     updatedAt: 1,
     readOnly: false,
-    coverTrackId: null
+    coverTrackId: null,
+    coverUrl: null
   }
 }
 

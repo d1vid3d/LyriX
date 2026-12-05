@@ -25,6 +25,7 @@ export interface NavItemModel {
   viewId: LibraryView | null
   detail: DetailRef | null
   icon: NavIconKey
+  thumbnailUrl: string | null
   active: boolean
   ariaCurrent: 'page' | null
   badge: number | null
@@ -103,6 +104,7 @@ export function buildNavModel(options: BuildNavModelOptions): NavModel {
       viewId: item.viewId,
       detail: item.detail ?? null,
       icon: item.icon,
+      thumbnailUrl: item.thumbnailUrl ?? null,
       active,
       ariaCurrent: active ? 'page' : null,
       badge:

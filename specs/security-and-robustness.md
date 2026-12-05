@@ -8,7 +8,7 @@ player predictable when inputs are malformed or files disappear.
 `src/main/lyrixdata/`, `src/main/lyrics/`, `src/main/settings.ts`, `src/main/cache.ts`,
 `src/main/json-file.ts`, `src/preload/index.ts`, `src/renderer/index.html`.
 
-**Last verified:** 2026-11-10 against LyriX 0.1.0.
+**Last verified:** 2026-12-05 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](TechnicalSpecs.md) (invariants),
 [main/covers-and-media.md](main/covers-and-media.md), [main/library-scanning.md](main/library-scanning.md),
@@ -33,7 +33,7 @@ player predictable when inputs are malformed or files disappear.
   Limits are clamped, malformed/unknown-version lines are skipped on read, and a partial crash line
   cannot break reads. Reading parses at most the last 10 MB.
 - **Path containment** in `media://` uses `realpath` on both the file and the root, then
-  `isPathInside`.
+  `isPathInside` — for track files, cached album covers, and LyrixData playlist covers alike.
 - **Reveal never trusts a renderer path**: `library:reveal-track` takes only a track id, resolves the
   path from the scanned library, re-runs `realpath` on both the file and the root,
   `isRevealPathAllowed` requires a strict descendant with a `.flac` extension, and the canonical path
@@ -54,7 +54,9 @@ player predictable when inputs are malformed or files disappear.
 - **Cancellable scans** prevent stale results from overwriting newer libraries.
 - **Stale async responses** are ignored in both the scan coordinator and the lyric controller.
 - **Playback failure isolation**: one unreadable track is logged and skipped, not fatal.
-- **Image fallbacks**: failed covers hide the `<img>` and show the `♪` placeholder.
+- **Image fallbacks**: failed album covers hide the `<img>` and show the `♪` placeholder; a failed
+  playlist cover falls back to the first track's album cover, and a failed sidebar thumbnail falls
+  back to the playlist icon.
 
 The exact id shape and hashing rules are owned by [data-model.md](data-model.md). The exact
 normalization/default rules for settings and lyric choices are owned by

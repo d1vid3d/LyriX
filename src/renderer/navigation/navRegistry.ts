@@ -17,6 +17,8 @@ export interface NavItemDefinition {
   badgeCount?: number
   /** Detail target used by dynamic sections; base library items leave this unset. */
   detail?: DetailRef
+  /** Optional square thumbnail (playlists); the sidebar falls back to `icon` on error. */
+  thumbnailUrl?: string | null
   /** Optional override; otherwise Ctrl/Cmd+1...N is generated from registry order. */
   shortcut?: KeyChord | null
 }

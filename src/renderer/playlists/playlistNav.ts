@@ -3,8 +3,10 @@ import type { NavSectionDefinition } from '../navigation/navRegistry'
 
 export const PLAYLISTS_NAV_SECTION_ID = 'playlists'
 
+/** `resolveThumbnail` supplies the first-track album cover when no custom artwork exists. */
 export function buildPlaylistsNavSection(
-  summaries: readonly PlaylistSummary[]
+  summaries: readonly PlaylistSummary[],
+  resolveThumbnail: (summary: PlaylistSummary) => string | null = () => null
 ): NavSectionDefinition {
   return {
     id: PLAYLISTS_NAV_SECTION_ID,
@@ -18,6 +20,7 @@ export function buildPlaylistsNavSection(
       id: `playlist-${summary.id}`,
       label: summary.name,
       icon: 'playlist',
+      thumbnailUrl: summary.coverUrl ?? resolveThumbnail(summary),
       viewId: null,
       section: PLAYLISTS_NAV_SECTION_ID,
       badgeCount: summary.trackCount + summary.missingCount,

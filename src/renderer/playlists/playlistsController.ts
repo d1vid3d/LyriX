@@ -1,5 +1,6 @@
 import type {
   PlaylistAddTracksInput,
+  PlaylistCoverResult,
   PlaylistCreateInput,
   PlaylistCreateResult,
   PlaylistDetailView,
@@ -23,6 +24,8 @@ export interface PlaylistsApi {
   removePlaylistItems(input: PlaylistRemoveItemsInput): Promise<PlaylistsMutationResult>
   movePlaylistItem(input: PlaylistMoveItemInput): Promise<PlaylistsMutationResult>
   removePlaylistMissing(id: string): Promise<PlaylistsMutationResult>
+  setPlaylistCover(id: string): Promise<PlaylistCoverResult>
+  removePlaylistCover(id: string): Promise<PlaylistsMutationResult>
   exportPlaylist(id: string): Promise<PlaylistExportResult>
   importPlaylist(): Promise<PlaylistImportResult>
   onPlaylistsChanged(listener: (summaries: PlaylistSummary[]) => void): () => void
@@ -46,6 +49,7 @@ export class PlaylistsController {
   private readonly deps: PlaylistsControllerDeps
   private state: PlaylistsControllerState = EMPTY
   private readonly details = new Map<string, PlaylistDetailView>()
+  private coverBusy = false
 
   constructor(deps: PlaylistsControllerDeps) {
     this.deps = deps
@@ -197,6 +201,43 @@ export class PlaylistsController {
         await this.loadDetail(id)
       }
     )
+  }
+
+  /** Opens the native picker; returns true only when a new cover was stored. */
+  async setCover(id: string): Promise<boolean> {
+    if (this.coverBusy) return false
+    this.coverBusy = true
+    try {
+      const result = await this.request(() => this.deps.api.setPlaylistCover(id))
+      if (!result.ok) {
+        if (result.reason === 'invalid') {
+          this.deps.toast("That image couldn't be used")
+        } else {
+          this.handleFailure(result.reason, () => void this.setCover(id))
+        }
+        return false
+      }
+      if (result.canceled) return false
+
+      await this.reload()
+      await this.loadDetail(id)
+      this.deps.toast('Cover updated')
+      return true
+    } finally {
+      this.coverBusy = false
+    }
+  }
+
+  async removeCover(id: string): Promise<void> {
+    const result = await this.explicit(
+      () => this.deps.api.removePlaylistCover(id),
+      async (result) => {
+        if (!result.ok) return
+        await this.reload()
+        await this.loadDetail(id)
+      }
+    )
+    if (result.ok) this.deps.toast('Cover removed')
   }
 
   async exportPlaylist(id: string): Promise<PlaylistExportResult | null> {

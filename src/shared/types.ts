@@ -1,6 +1,7 @@
 import type { LyricPreference, LyricSources } from './lyrics/sources'
 import type {
   PlaylistAddTracksInput,
+  PlaylistCoverResult,
   PlaylistCreateInput,
   PlaylistDetailView,
   PlaylistExportResult,
@@ -220,6 +221,8 @@ export interface LibraryApi {
   removePlaylistItems(input: PlaylistRemoveItemsInput): Promise<PlaylistsMutationResult>
   movePlaylistItem(input: PlaylistMoveItemInput): Promise<PlaylistsMutationResult>
   removePlaylistMissing(id: string): Promise<PlaylistsMutationResult>
+  setPlaylistCover(id: string): Promise<PlaylistCoverResult>
+  removePlaylistCover(id: string): Promise<PlaylistsMutationResult>
   exportPlaylist(id: string): Promise<PlaylistExportResult>
   importPlaylist(): Promise<PlaylistImportResult>
   getHistory(options?: { limit?: number }): Promise<HistoryState>

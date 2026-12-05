@@ -120,7 +120,7 @@ if (!primaryInstance) {
       )
       await session.load()
 
-      handleMediaProtocol(new CoverService(join(userData, 'covers')))
+      handleMediaProtocol(new CoverService(join(userData, 'covers')), lyrixData)
 
       const scan = new ScanCoordinator(store, windows, async (snapshot) => {
         const folder = getLibraryRoot()

@@ -9,6 +9,7 @@ export interface PlaylistViewRenderModel {
   status: PlaylistStatusModel
   summaryText: string
   coverUrl: string | null
+  fallbackCoverUrl: string | null
   hasPlayable: boolean
 }
 
@@ -19,6 +20,7 @@ export interface PlaylistViewDeps {
   onShuffle(): void
   onMore(position: MenuPosition): void
   onRename(name: string): void
+  onChangeCover(): void
 }
 
 /** Header and inline name editor for the playlist detail. The list is a separate component. */
@@ -35,6 +37,7 @@ export class PlaylistView {
     deps.elements.playlistMoreButton.addEventListener('click', () =>
       deps.onMore({ anchor: deps.elements.playlistMoreButton })
     )
+    deps.elements.playlistCoverButton.addEventListener('click', () => deps.onChangeCover())
     deps.elements.playlistNameButton.addEventListener('click', () => this.beginNameEdit())
     deps.elements.playlistNameInput.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') {
@@ -71,7 +74,13 @@ export class PlaylistView {
       ? 'Created by a newer version of LyriX. This playlist is read-only.'
       : ''
 
-    setPlaylistCover(elements.playlistCoverImage, model.coverUrl, `${detail.name} cover`)
+    elements.playlistCoverButton.hidden = detail.readOnly
+    setPlaylistCover(
+      elements.playlistCoverImage,
+      model.coverUrl,
+      model.fallbackCoverUrl,
+      `${detail.name} cover`
+    )
   }
 
   beginNameEdit(): void {
@@ -115,14 +124,33 @@ export class PlaylistView {
   }
 }
 
-function setPlaylistCover(image: HTMLImageElement, url: string | null, alt: string): void {
-  if (url) {
-    image.src = url
-    image.alt = alt
-    image.hidden = false
-  } else {
+function setPlaylistCover(
+  image: HTMLImageElement,
+  url: string | null,
+  fallbackUrl: string | null,
+  alt: string
+): void {
+  if (!url) {
+    image.hidden = true
     image.removeAttribute('src')
     image.alt = ''
-    image.hidden = true
+    image.onerror = null
+    return
   }
+
+  image.hidden = false
+  image.alt = alt
+  delete image.dataset.fallback
+  image.onerror = () => {
+    // A custom cover file can disappear after an external edit; fall back to the track art.
+    if (fallbackUrl && image.dataset.fallback !== 'true') {
+      image.dataset.fallback = 'true'
+      image.src = fallbackUrl
+      return
+    }
+    image.hidden = true
+    image.removeAttribute('src')
+    image.alt = ''
+  }
+  image.src = url
 }

@@ -44,6 +44,8 @@ export interface ContextActionDeps {
   playPlaylist(playlistId: string): void
   shufflePlaylist(playlistId: string): void
   renamePlaylist(playlistId: string): void
+  changePlaylistCover(playlistId: string): void
+  removePlaylistCover(playlistId: string): void
   exportPlaylist(playlistId: string): void
   deletePlaylist(playlistId: string): void
   removeMissingPlaylist(playlistId: string): void
@@ -99,6 +101,12 @@ export class ContextActions {
         return
       case 'playlistMenu.rename':
         if (payload.playlistId) this.deps.renamePlaylist(payload.playlistId)
+        return
+      case 'playlistMenu.changeCover':
+        if (payload.playlistId) this.deps.changePlaylistCover(payload.playlistId)
+        return
+      case 'playlistMenu.removeCover':
+        if (payload.playlistId) this.deps.removePlaylistCover(payload.playlistId)
         return
       case 'playlistMenu.export':
         if (payload.playlistId) this.deps.exportPlaylist(payload.playlistId)
