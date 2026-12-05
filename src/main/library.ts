@@ -8,7 +8,9 @@ import type {
   ScanProgress,
   Track
 } from '../shared/types'
+import { parseArtistNames } from '../shared/artistNames'
 import { groupTracks } from './albums'
+import { getArtistSplitPolicy } from './artistSplitPolicy'
 import { hashId } from './ids'
 import { isLyrixDataDirName } from './lyrixdata/paths'
 import { readTrackTags } from './tags'
@@ -64,6 +66,7 @@ export function applyLibrary(
 function applyEntries(entries: Record<string, CachedTrack>): LibrarySnapshot {
   const trackPaths = new Map<string, string>()
   const tracks: Track[] = []
+  const artistPolicy = getArtistSplitPolicy()
 
   for (const [filePath, entry] of Object.entries(entries)) {
     const id = hashId(filePath)
@@ -74,6 +77,7 @@ function applyEntries(entries: Record<string, CachedTrack>): LibrarySnapshot {
       artist: entry.artist,
       album: entry.album,
       albumArtist: entry.albumArtist,
+      artistNames: parseArtistNames(entry.artist, artistPolicy),
       trackNumber: entry.trackNumber,
       discNumber: entry.discNumber,
       year: entry.year,
@@ -82,7 +86,7 @@ function applyEntries(entries: Record<string, CachedTrack>): LibrarySnapshot {
     })
   }
 
-  const albums = groupTracks(tracks)
+  const albums = groupTracks(tracks, artistPolicy)
   const albumTrackPaths = new Map<string, string[]>()
   for (const album of albums) {
     const paths = album.tracks

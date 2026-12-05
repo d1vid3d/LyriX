@@ -233,6 +233,26 @@ describe('ContextActions navigation and reveal', () => {
     expect(deps.toast).toHaveBeenCalledTimes(2)
   })
 
+  it('resolves the first credit unless an exact split name exists', () => {
+    const { actions, findArtist, openArtist } = setup()
+    const collab: Track = {
+      ...values[0],
+      artist: 'Ed Sheeran, Justin Bieber',
+      artistNames: ['Ed Sheeran', 'Justin Bieber']
+    }
+    const items = buildTrackMenu({ track: collab, album: null, play: () => undefined })
+
+    findArtist.mockImplementation((name: string) => (name === 'Ed Sheeran' ? artist() : null))
+    actions.run(find(items, 'track.goToArtist'))
+    expect(openArtist).toHaveBeenCalledWith('Ed Sheeran')
+
+    findArtist.mockImplementation((name: string) =>
+      name === 'Tyler, The Creator' ? artist() : null
+    )
+    actions.goToArtistName('Tyler, The Creator')
+    expect(openArtist).toHaveBeenLastCalledWith('Tyler, The Creator')
+  })
+
   it('dispatches album menu navigation and reveal through the album first track', async () => {
     const { actions, findArtist, openArtist, revealTrack, toast } = setup()
     const items = buildAlbumMenu({ album: album() })

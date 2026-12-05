@@ -5,7 +5,7 @@
 **Owning source paths:** `src/renderer/index.html`, `src/renderer/src/dom.ts`, plus the controllers
 and components named below.
 
-**Last verified:** 2026-11-10 against LyriX 0.1.0.
+**Last verified:** 2026-12-06 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md),
 [renderer/shell-and-navigation.md](shell-and-navigation.md),
@@ -27,7 +27,8 @@ and components named below.
   badge, and context menu; the section header exposes New and Import actions and shows "No
   playlists yet" when empty.
 - **Albums view** — album grid + empty state.
-- **Artists view** — artist list + empty state.
+- **Artists view** - artist list (one row per credited name; collab albums appear under each) +
+  empty state.
 - **Tracks view** — virtualized track list + empty state.
 - **Favorites view** — header with title, status line, optional Why, Play/Shuffle, a virtualized
   favorites list, an exact empty state, and a collapsed missing-favorites section.
@@ -40,12 +41,12 @@ and components named below.
 - **Playlist detail** - cover button with a Change cover overlay, inline-editable name,
   summary/status, Play/Shuffle/More, a virtualized playlist list with drag/remove/missing variants,
   and read-only state.
-- **Now Playing** — close button, large cover, title, link-style artist and album buttons,
+- **Now Playing** - close button, large cover, title, per-name artist links, an album link,
   translation quick toggle, lyric source chip + popover (including the Translation section), lyric
   status/scroller.
 - **Queue panel** — slide-over inside the content area with context/summary header, Save as
   playlist…, Clear/close, Now playing/Next up/History sections, and a virtualized entry list.
-- **Player bar** — clickable current-track title (opens Now Playing), link-style artist button,
+- **Player bar** - clickable current-track title (opens Now Playing), per-name artist links,
   Shuffle/Previous/Play/Pause/Next/Repeat/Queue, time, seek, duration, volume.
 - **Toast region** — bottom-center live region above the player bar, outside the shell grid.
 - **Shortcuts overlay** — modal `role="dialog"` generated from the shortcut registry, appended to
@@ -93,7 +94,7 @@ listener; component-local keys are listed separately. The full table and matchin
 | `Enter`/`Space` | Activate the bottom-bar target or a focused lyric line. |
 | `ArrowUp`/`ArrowDown`/`Home`/`End` in the sidebar | Move roving focus through sidebar items. |
 | `Enter`/`Space` on a sidebar item | Activate that destination. |
-| `Enter`/`Space` on the bottom-bar artist link | Navigate to that artist's detail. |
+| `Enter`/`Space` on a bottom-bar artist link | Navigate to that credited artist's detail. |
 | `Enter`/`Space` on a Now Playing artist/album link | Close Now Playing and navigate to that detail. |
 | `Enter`/`Space`/`ArrowDown` on the source chip | Open the source menu and focus its first enabled item. |
 | `ArrowUp`/`ArrowDown` in the source menu | Move focus through enabled items, skipping disabled ones and wrapping. |
@@ -135,8 +136,9 @@ listener; component-local keys are listed separately. The full table and matchin
   decorative and the row button carries keyboard reorder/remove behavior.
 - Playlist dialogs use `role="dialog"`, `aria-modal="true"`, a labelled title, a Tab focus trap, and
   return focus. The picker list uses `role="listbox"` rows and arrow-key focus.
-- The player-bar artist and Now Playing artist/album links are separate keyboard-focusable
-  `.link-button` buttons; they never nest inside another button.
+- The player-bar artist and Now Playing artist links are one keyboard-focusable `.link-button` per
+  parsed credit inside a non-interactive container; the album link stays one button. They never nest
+  inside another button.
 - Shuffle and Repeat use `aria-pressed` with state-driven `aria-label`/`title`; Repeat also exposes
   `data-repeat` and a decorative "1" badge for repeat-one.
 - The queue toggle uses `aria-pressed` and `aria-expanded`, synchronized with the panel, and exposes

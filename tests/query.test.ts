@@ -181,6 +181,33 @@ describe('queryLibrary', () => {
     expect(artistNames(sort)).toEqual(expected)
   })
 
+  it('groups a collab album under every credited artist', () => {
+    const collab = album({
+      id: 'album-collab',
+      title: 'Collab',
+      artist: 'Alpha, Beta',
+      albumArtistNames: ['Alpha', 'Beta'],
+      tracks: [
+        track({
+          id: 'track-collab',
+          title: 'Together',
+          artist: 'Alpha',
+          album: 'Collab',
+          albumArtist: 'Alpha, Beta',
+          artistNames: ['Alpha', 'Beta']
+        })
+      ]
+    })
+    const collabIndex = buildLibraryIndex([collab])
+    const artists = queryLibrary(collabIndex, { view: 'artists', search: '', sort: 'name' })
+
+    expect(artists.map((item) => item.name)).toEqual(['Alpha', 'Beta'])
+    expect(artists.map((item) => [item.albumCount, item.trackCount])).toEqual([
+      [1, 1],
+      [1, 1]
+    ])
+  })
+
   it.each([
     ['title', ['Five', 'Four', 'One', 'Three', 'Two']],
     ['artist', ['Three', 'One', 'Two', 'Five', 'Four']],

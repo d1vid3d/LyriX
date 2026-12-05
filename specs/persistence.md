@@ -7,7 +7,7 @@ atomic-write helpers shared by all stores.
 `src/main/json-file.ts`, `src/main/windowState.ts`, `src/main/sessionStore.ts`,
 `src/main/lyrixdata/`.
 
-**Last verified:** 2026-12-05 against LyriX 0.1.0.
+**Last verified:** 2026-12-06 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](TechnicalSpecs.md) (invariants 6 and 8),
 [data-model.md](data-model.md), [main/library-scanning.md](main/library-scanning.md),
@@ -108,6 +108,10 @@ renderer ([renderer/library-query-and-lists.md](renderer/library-query-and-lists
 pins this behavior is listed in [testing-and-verification.md](testing-and-verification.md). The
 sidebar width is written through `settings:set-sidebar-width` (which also refreshes the legacy
 collapsed flag) and read back with the rest of `Settings`.
+
+The artist-split rule is not a persisted setting yet: main uses the shared default policy in
+`src/shared/artistNames.ts` through `src/main/artistSplitPolicy.ts`. A future settings page should map
+its choices to that policy and rebuild the snapshot; no cache migration is needed.
 
 ## Lyric choice store (`src/main/lyrics/choices.ts`)
 

@@ -5,7 +5,7 @@ that is intentionally out of scope.
 
 **Owning source paths:** cross-cutting; see linked specs for the implemented behavior.
 
-**Last verified:** 2026-12-05 against LyriX 0.1.0.
+**Last verified:** 2026-12-06 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](TechnicalSpecs.md), [shared-lyric-core.md](shared-lyric-core.md),
 [main/lyric-sources.md](main/lyric-sources.md), [renderer/lyrics-controller.md](renderer/lyrics-controller.md),
@@ -23,7 +23,7 @@ inside a playlist, playlist undo, dragging library tracks directly into a playli
 detection in playlists, a playlists overview page, album-level favorites, per-entry history removal,
 statistics pages, scrobbling, history compaction/rotation, merging history across devices,
 multi-library switching, shared-drive locking, a portable scan index, fuzzy search, search history,
-filters, artist images, multi-artist splitting, genres, grid/artist virtualization, online lyric or
+filters, artist images, genres, grid/artist virtualization, online lyric or
 translation lookup, singer-specific styling, translation editing, swapping original/translation,
 side-by-side translation layout, word-level translation timing, per-language fonts, translation
 keyboard shortcuts, TTML, tag editing, packaging.
@@ -70,7 +70,9 @@ keyboard shortcuts, TTML, tag editing, packaging.
 
 - Album/artist grids are not virtualized.
 - Search is exact-word substring matching, not fuzzy.
-- Multi-artist strings are not split; they remain one artist key.
+- Multi-artist credits split on `,`/`;` (default policy) with `The`-prefix and suffix guards. Names
+  that contain a comma before an ordinary word (`Earth, Wind & Fire`) still split; the policy is
+  data-driven but not exposed in settings yet.
 
 The parsing behavior behind the timing estimates is owned by [shared-lyric-core.md](shared-lyric-core.md);
 the sidecar name/size rules by [main/lyric-sources.md](main/lyric-sources.md); the translation

@@ -94,7 +94,7 @@ export interface AppElements {
   volumeSlider: HTMLInputElement
   nowCoverImage: HTMLImageElement
   nowTitle: HTMLButtonElement
-  nowArtist: HTMLButtonElement
+  nowArtist: HTMLElement
   favoriteCurrentHost: HTMLSpanElement
 
   nowPlayingSection: HTMLElement
@@ -102,7 +102,7 @@ export interface AppElements {
   nowPlayingCloseButton: HTMLButtonElement
   nowPlayingCoverImage: HTMLImageElement
   nowPlayingTitle: HTMLHeadingElement
-  nowPlayingArtist: HTMLButtonElement
+  nowPlayingArtist: HTMLElement
   nowPlayingAlbum: HTMLButtonElement
   favoriteNowPlayingHost: HTMLSpanElement
   lyricSourceMenu: HTMLDivElement
@@ -225,7 +225,7 @@ export function getAppElements(): AppElements {
     volumeSlider: getElement<HTMLInputElement>('volume'),
     nowCoverImage: getElement<HTMLImageElement>('now-cover'),
     nowTitle: getElement<HTMLButtonElement>('now-title'),
-    nowArtist: getElement<HTMLButtonElement>('now-artist'),
+    nowArtist: getElement<HTMLElement>('now-artist'),
     favoriteCurrentHost: getElement<HTMLSpanElement>('favorite-current-host'),
 
     nowPlayingSection: getElement<HTMLElement>('now-playing-view'),
@@ -233,7 +233,7 @@ export function getAppElements(): AppElements {
     nowPlayingCloseButton: getElement<HTMLButtonElement>('now-playing-close'),
     nowPlayingCoverImage: getElement<HTMLImageElement>('now-playing-cover'),
     nowPlayingTitle: getElement<HTMLHeadingElement>('now-playing-title'),
-    nowPlayingArtist: getElement<HTMLButtonElement>('now-playing-artist'),
+    nowPlayingArtist: getElement<HTMLElement>('now-playing-artist'),
     nowPlayingAlbum: getElement<HTMLButtonElement>('now-playing-album'),
     favoriteNowPlayingHost: getElement<HTMLSpanElement>('favorite-now-playing-host'),
     lyricSourceMenu: getElement<HTMLDivElement>('lyric-source-menu'),

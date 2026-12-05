@@ -4,9 +4,9 @@
 cancellable scans with progress events.
 
 **Owning source paths:** `src/main/library.ts`, `src/main/tags.ts`, `src/main/albums.ts`,
-`src/main/scanCoordinator.ts`.
+`src/main/artistSplitPolicy.ts`, `src/shared/artistNames.ts`, `src/main/scanCoordinator.ts`.
 
-**Last verified:** 2026-11-08 against LyriX 0.1.0.
+**Last verified:** 2026-12-06 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md) (invariants 2, 4, 7, 8),
 [persistence.md](../persistence.md), [data-model.md](../data-model.md),
@@ -45,6 +45,12 @@ what lets the renderer work with ids only (invariant 1 in [TechnicalSpecs.md](..
 
 - Title falls back to the filename without extension.
 - Artist falls back to `Unknown Artist`; album to `Unknown Album`; album artist to the artist.
+- The snapshot derives `Track.artistNames` and `Album.albumArtistNames` from the cached display
+  strings with the active `ArtistSplitPolicy` (`src/shared/artistNames.ts`, selected in
+  `src/main/artistSplitPolicy.ts`). Defaults split on `,`/`;`, keep the word after a comma when it
+  starts with “The”, and keep `Jr`/`Sr`/`II`–`IV` suffixes. The cache and display strings are
+  unchanged, so no rescan is needed; a future settings page can swap the policy and rebuild the
+  snapshot.
 - Track/disc/year become `null` when missing or non-finite; duration becomes `0`.
 - Any read error is logged and returns the same filename/unknown fallbacks, so one bad file cannot
   abort a scan.

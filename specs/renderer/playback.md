@@ -4,10 +4,11 @@
 Now Playing lifecycle, and the bottom bar.
 
 **Owning source paths:** `src/renderer/src/transport.ts`, `src/renderer/src/nowPlaying.ts`,
-`src/renderer/src/playerBar.ts`, `src/renderer/player/engine.ts`,
-`src/renderer/player/transportDecisions.ts`, `src/renderer/player/queue/`.
+`src/renderer/src/playerBar.ts`, `src/renderer/src/artistLinks.ts`,
+`src/renderer/player/engine.ts`, `src/renderer/player/transportDecisions.ts`,
+`src/renderer/player/queue/`.
 
-**Last verified:** 2026-11-10 against LyriX 0.1.0.
+**Last verified:** 2026-12-06 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md) (invariants 9 and 10),
 [renderer/shell-and-navigation.md](shell-and-navigation.md),
@@ -85,11 +86,13 @@ states, shuffle/repeat state, queue toggle state, duration, seek value, and time
 current track, playing state, queue snapshot, next/previous availability, and queue-panel open state
 through callbacks.
 
-- The current-track title opens Now Playing; the artist name is a separate link-style button that
-  navigates to that artist's detail.
-- The Now Playing artist and album lines are link-style buttons too; they close Now Playing first and
-  then navigate. Missing targets use the existing context-action toast.
-- Both link surfaces are keyboard-focusable buttons and never nest inside another button.
+- The current-track title opens Now Playing. The artist credit renders one link-style button per
+  parsed name (`Track.artistNames`, separated by plain commas), each navigating to that artist's
+  detail. A single credit renders one button.
+- The Now Playing artist line uses the same per-name links; they close Now Playing first and then
+  navigate. The album line remains one link. Missing targets use the existing context-action toast.
+- All artist links are keyboard-focusable buttons inside a non-interactive container, never nested
+  inside another button; the container is hidden when no track is loaded.
 - Shuffle sets `aria-pressed` and a `Shuffle: on|off` label/title.
 - Repeat sets `aria-pressed` (true for `all` and `one`), a `Repeat: <mode>` label/title, and
   `data-repeat`; the inline badge is shown only for `one`.

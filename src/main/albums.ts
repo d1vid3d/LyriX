@@ -1,11 +1,16 @@
 import type { Album, Track } from '../shared/types'
+import { DEFAULT_ARTIST_SPLIT_POLICY, parseArtistNames } from '../shared/artistNames'
+import type { ArtistSplitPolicy } from '../shared/artistNames'
 import { hashId } from './ids'
 
 /**
  * Pure album grouping. Uses album artist (already artist-fallback) + album name
  * so identical album titles from different artists stay separate.
  */
-export function groupTracks(tracks: Track[]): Album[] {
+export function groupTracks(
+  tracks: Track[],
+  artistPolicy: ArtistSplitPolicy = DEFAULT_ARTIST_SPLIT_POLICY
+): Album[] {
   const groups = new Map<string, Track[]>()
 
   for (const track of tracks) {
@@ -28,6 +33,7 @@ export function groupTracks(tracks: Track[]): Album[] {
       id,
       title: first.album,
       artist: first.albumArtist,
+      albumArtistNames: parseArtistNames(first.albumArtist, artistPolicy),
       year: sortedTracks.find((track) => track.year !== null)?.year ?? null,
       coverUrl: `media://cover/${id}`,
       tracks: sortedTracks

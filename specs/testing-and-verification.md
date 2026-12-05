@@ -5,7 +5,7 @@ This is the **only** file where volatile verification numbers (test counts, file
 
 **Owning source paths:** `tests/`, `package.json`.
 
-**Last verified:** 2026-11-10 against LyriX 0.1.0.
+**Last verified:** 2026-12-06 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](TechnicalSpecs.md), [build-and-config.md](build-and-config.md),
 [shared-lyric-core.md](shared-lyric-core.md), [persistence.md](persistence.md).
@@ -17,9 +17,9 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run format:check` | Passes (Prettier, code and configuration only). |
 | `npm run lint` | Passes (ESLint flat config, including type-aware TypeScript rules). |
 | `npm run typecheck` | Passes (main/preload and renderer projects). |
-| `npm test` | 742 tests pass across 71 files. |
+| `npm test` | 751 tests pass across 72 files. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
-| `npm run test:e2e` | Passes; 144 checks (Tier 1 smoke). |
+| `npm run test:e2e` | Passes; 144 smoke checks plus 9 multi-artist checks (Tier 1). |
 | `npm run test:e2e:full` | Passes; 158 checks (Tier 2 regression). |
 | `npm run test:e2e:visual` | Passes; 29 checks (Tier 3 visual). |
 | `npm run dev` | Starts electron-vite and Electron. |
@@ -41,7 +41,8 @@ workflow scope is owned by [build-and-config.md](build-and-config.md).
 
 | File | Coverage |
 | --- | --- |
-| `tests/albums.test.ts` | Grouping by album artist + album title; `albumArtist` used verbatim (the artist fallback happens in `tags.ts`); disc/track/title ordering; album title sorting; first non-null year; deterministic 40-hex ids and cover URLs; input array not reordered. |
+| `tests/albums.test.ts` | Grouping by album artist + album title; `albumArtist` used verbatim (the artist fallback happens in `tags.ts`); derived `albumArtistNames`; disc/track/title ordering; album title sorting; first non-null year; deterministic 40-hex ids and cover URLs; input array not reordered. |
+| `tests/artistNames.test.ts` | Single/empty credits; comma and semicolon splitting; `The` prefix and `Jr`/`II` suffix guards; case-insensitive dedupe; disabled and custom separator policies; primary-credit helper. |
 | `tests/cache.test.ts` | Empty/missing cache; malformed JSON; wrong version; invalid folder and tracks containers; malformed entries dropped individually; nullable track/disc/year fields; save/load round-trip. |
 | `tests/ids.test.ts` | Known SHA-1 digests; determinism; 40 lowercase hex characters; different inputs produce different ids. |
 | `tests/json-file.test.ts` | Missing and malformed JSON fall back; valid JSON parses; atomic string and binary writes; parent-directory creation; overwrite; no temporary files left behind; pretty-printed JSON. |
@@ -54,12 +55,12 @@ workflow scope is owned by [build-and-config.md](build-and-config.md).
 | `tests/translationLabels.test.ts` | Language-tag detection; English `Intl.DisplayNames` labels; raw-variant fallback for invalid tags; sidecar example names with/without a sticky language. |
 | `tests/translationText.test.ts` | Per-line translation lookup: missing key, missing entry, blank text, matching plain text. |
 | `tests/sidecar.test.ts` | Exact/variant matching; case-insensitive names and extension; ignored names and directories; 1 MiB cap; UTF-8/UTF-16 BOM decoding; symlink skip where supported; unreadable directory. |
-| `tests/query.test.ts` | `normalizeText`; every-word and order-independent search; substring matching; empty search; all three views and every sort key; unknown-sort fallback; exact album-artist grouping (`"A, B"` separate from `"A"`); album search by track title; view/sort validators and defaults. |
+| `tests/query.test.ts` | `normalizeText`; every-word and order-independent search; substring matching; empty search; all three views and every sort key; unknown-sort fallback; collab albums grouped under every credited artist with shared counts; album search by track title; view/sort validators and defaults. |
 | `tests/queue.test.ts` | Editable queue: start clamping, empty queue, advance/peek with repeat-one/all, shuffle on/off with injectable RNG, play-next/add ordering, remove/move/jump, clear/clear-upcoming, snapshot freezing/memoization/version, subscriptions, reconcile, and origins. |
 | `tests/queuePanelModel.test.ts` | Queue-panel rows and sections, collapsed/expanded history, current/upcoming/history classification, counts/duration/context labels, empty text, singular/plural labels, album-lookup fallbacks, and drag/remove affordances. |
 | `tests/dragReorder.test.ts` | Pointer row-gap rounding with scroll offset, upcoming-slot conversion, post-removal move destinations, drop-hole slots, per-row shift direction, keyboard move bounds, edge auto-scroll direction, and insertion-indicator offsets. |
 | `tests/contextMenuModels.test.ts` | Exact track/album/artist/queue-row/current-track/playlist-row labels, pluralized queue counts, separators, payloads, play closures, album first-track reveal payload/disabled state, playlist remove/move payloads, and current-row disabled actions. |
-| `tests/contextActions.test.ts` | Play vs queue dispatch, empty-queue play-next/add fallback, album/artist play/shuffle, album/track go-to-artist navigation, album reveal via the first track, missing navigation targets, reveal failure toast, queue-row jump/move/remove, and disabled-item no-ops. |
+| `tests/contextActions.test.ts` | Play vs queue dispatch, empty-queue play-next/add fallback, album/artist play/shuffle, album/track go-to-artist navigation (first credit, exact comma-name precedence), album reveal via the first track, missing navigation targets, reveal failure toast, queue-row jump/move/remove, and disabled-item no-ops. |
 | `tests/toastMessages.test.ts` | Exact toast strings, single/multiple track messages, empty input, and title truncation. |
 | `tests/revealPath.test.ts` | Strict path containment, sibling-prefix/traversal rejection, FLAC-extension requirement, and null root/file guards. |
 | `tests/queueSession.test.ts` | Queue export/import round-trips, shuffled natural-order restore, vanished tracks/current, empty/malformed input, duplicate ids, and no reshuffle. |
@@ -158,7 +159,10 @@ Each script runs `npm run build` first. The harness layout is:
   playlist-cover checks seed the portable JSON stamp and JPEG, then rescan to exercise the sidebar,
   header, media route, and removal fallback. Sidebar chrome checks move Back/Forward into the
   sidebar, drive the separator with Home/End/arrows and a pointer drag across the compact threshold,
-  assert the compact rail/logo/nav visibility, and confirm the width round-trips through settings.
+  assert the compact rail hides the top row/nav, and confirm the width round-trips through settings.
+- `tests/e2e/artists.mjs` - Tier 1 companion. Seeds `library-cache.json` with patched multi-artist
+  credits, then checks split artist rows/counts, collab albums under both artists, the full display
+  credit, per-name Now Playing/player-bar links, and first-credit `Go to artist`.
 - `tests/e2e/full/index.mjs` — Tier 2 orchestrator; `library.mjs`, `playback.mjs`, and `views.mjs`
   hold the domain checks.
 - `tests/e2e/full/visual.mjs` — Tier 3.

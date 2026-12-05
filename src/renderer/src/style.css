@@ -87,6 +87,16 @@ input:focus-visible {
   cursor: default;
 }
 
+.artist-links {
+  line-height: 1.4;
+  color: inherit;
+}
+
+.artist-links .link-button {
+  display: inline;
+  white-space: nowrap;
+}
+
 .icon-button {
   display: inline-flex;
   flex: none;

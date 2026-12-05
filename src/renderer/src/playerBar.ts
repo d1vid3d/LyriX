@@ -1,6 +1,7 @@
 import type { Album, Track } from '../../shared/types'
 import type { QueueSnapshot, RepeatMode } from '../player/queue'
 import { createFavoriteButton, updateFavoriteButton } from '../ui/favoriteButton'
+import { artistNamesForTrack, renderArtistLinks } from './artistLinks'
 import type { AppElements } from './dom'
 import { formatTime, setCoverImage, smallCoverUrl } from './format'
 
@@ -34,11 +35,6 @@ export class PlayerBar {
     deps.elements.shuffleButton.addEventListener('click', () => this.deps.toggleShuffle())
     deps.elements.repeatButton.addEventListener('click', () => this.deps.cycleRepeat())
     deps.elements.queueToggleButton.addEventListener('click', () => this.deps.toggleQueuePanel())
-    deps.elements.nowArtist.addEventListener('click', (event) => {
-      event.stopPropagation()
-      const track = this.deps.getCurrentTrack()
-      if (track) this.deps.onOpenArtist(track.artist)
-    })
   }
 
   updateControls(): void {
@@ -105,8 +101,7 @@ export class PlayerBar {
 
     if (!track) {
       elements.nowTitle.textContent = 'Nothing playing'
-      elements.nowArtist.textContent = ''
-      elements.nowArtist.disabled = true
+      renderArtistLinks(elements.nowArtist, [], () => undefined)
       elements.favoriteCurrentHost.replaceChildren()
       setCoverImage(elements.nowCoverImage, null, '')
       return
@@ -114,8 +109,9 @@ export class PlayerBar {
 
     const album = this.deps.getAlbumForTrack(track)
     elements.nowTitle.textContent = track.title
-    elements.nowArtist.textContent = track.artist
-    elements.nowArtist.disabled = false
+    renderArtistLinks(elements.nowArtist, artistNamesForTrack(track), (artistName) =>
+      this.deps.onOpenArtist(artistName)
+    )
     this.renderFavorite(track)
     setCoverImage(
       elements.nowCoverImage,

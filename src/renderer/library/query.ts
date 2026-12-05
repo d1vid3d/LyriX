@@ -165,11 +165,16 @@ function buildAlbumItems(albums: readonly Album[]): AlbumItem[] {
 function buildArtistItems(albums: readonly Album[]): ArtistItem[] {
   const groups = new Map<string, Album[]>()
 
-  // Exact album-artist string: multi-artist values such as "A, B" stay one artist.
+  // Every credited name owns the album; the raw display string stays on the album and rows.
   for (const album of albums) {
-    const group = groups.get(album.artist)
-    if (group) group.push(album)
-    else groups.set(album.artist, [album])
+    const names = album.albumArtistNames?.length
+      ? [...new Set(album.albumArtistNames)]
+      : [album.artist]
+    for (const name of names) {
+      const group = groups.get(name)
+      if (group) group.push(album)
+      else groups.set(name, [album])
+    }
   }
 
   return [...groups].map(([name, artistAlbums]) => ({

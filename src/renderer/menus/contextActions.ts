@@ -1,4 +1,5 @@
 import type { Album, Track } from '../../shared/types'
+import { primaryArtistName } from '../../shared/artistNames'
 import type { ArtistItem } from '../library/query'
 import type { QueueContext, QueueSnapshot } from '../player/queue'
 import type { ContextActionId, ContextActionPayload, ContextMenuItem } from './contextMenuModels'
@@ -290,7 +291,12 @@ export class ContextActions {
   }
 
   goToArtist(payload: ContextActionPayload): void {
-    this.goToArtistName(payload.artistName ?? '')
+    this.goToArtistName(
+      payload.track?.artistNames?.[0] ??
+        payload.album?.albumArtistNames?.[0] ??
+        payload.artistName ??
+        ''
+    )
   }
 
   /** Public entry point for link-style surfaces outside the context menu. */
@@ -304,11 +310,18 @@ export class ContextActions {
 
   /** Public entry point for link-style surfaces outside the context menu. */
   goToArtistName(artistName: string): void {
-    if (!artistName || !this.deps.findArtist(artistName)) {
+    if (!artistName) {
       this.deps.toast(TOAST_MESSAGES.artistMissing)
       return
     }
-    this.deps.openArtist(artistName)
+
+    // Prefer an exact artist row so a legitimate comma name is never re-split.
+    const target = this.deps.findArtist(artistName) ? artistName : primaryArtistName(artistName)
+    if (!target || !this.deps.findArtist(target)) {
+      this.deps.toast(TOAST_MESSAGES.artistMissing)
+      return
+    }
+    this.deps.openArtist(target)
   }
 
   private reveal(payload: ContextActionPayload): void {

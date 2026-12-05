@@ -9,7 +9,7 @@ the one-at-a-time toast region, and the reveal-in-file-manager entry point.
 `src/renderer/styles/contextMenu.css`, `src/renderer/styles/toast.css`,
 `src/main/pathContainment.ts`, `src/main/reveal.ts`.
 
-**Last verified:** 2026-11-08 against LyriX 0.1.0.
+**Last verified:** 2026-12-06 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md) (invariants 1 and 2),
 [renderer/playback.md](playback.md), [renderer/queue-panel.md](queue-panel.md),
@@ -83,9 +83,10 @@ injected queue, transport, navigation, library-lookup, toast, and reveal depende
   Favorites`/`Removed from Favorites`, while failures open the disclaimer instead.
 - Go to album/artist validates the target through the injected library lookup, opens it through
   navigation (which closes Now Playing via the existing navigation hook), and toasts
-  `Couldn't open that album` / `Couldn't open that artist` when the target is missing. This applies to
-  track, album, queue-row, and current-track menus. Playlist detail navigation falls back with
-  `Couldn't open that playlist`.
+  `Couldn't open that album` / `Couldn't open that artist` when the target is missing. Go to artist
+  prefers the track/album's first parsed credit; an exact matching split name wins so a guarded
+  comma name is never re-split. This applies to track, album, queue-row, and current-track menus.
+  Playlist detail navigation falls back with `Couldn't open that playlist`.
 - Add to playlist hands the resolved track set (album tracks in order, artist tracks in artist order)
   to the picker. Playlist-row actions remove an item or move it to the top/bottom through the
   playlists controller.

@@ -5,7 +5,7 @@ albums.
 
 **Owning source paths:** `src/shared/types.ts`, `src/main/ids.ts`.
 
-**Last verified:** 2026-12-05 against LyriX 0.1.0.
+**Last verified:** 2026-12-06 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](TechnicalSpecs.md), [persistence.md](persistence.md),
 [shared-lyric-core.md](shared-lyric-core.md), [main/lifecycle-and-ipc.md](main/lifecycle-and-ipc.md).
@@ -14,13 +14,14 @@ albums.
 
 | Type | Fields / purpose |
 | --- | --- |
-| `Track` | `id`, `title`, `artist`, `album`, `albumArtist`, `trackNumber`, `discNumber`, `year`, `duration`, `url` (`media://track/<id>`). |
-| `Album` | `id`, `title`, `artist` (album artist), `year`, `coverUrl` (`media://cover/<id>`), `tracks`. |
+| `Track` | `id`, `title`, `artist`, `album`, `albumArtist`, optional `artistNames` (derived split credit), `trackNumber`, `discNumber`, `year`, `duration`, `url` (`media://track/<id>`). |
+| `Album` | `id`, `title`, `artist` (album artist), optional `albumArtistNames` (derived split credit), `year`, `coverUrl` (`media://cover/<id>`), `tracks`. |
 | `CachedTrack` | Tag values plus `mtimeMs` and `size` for cache validation. |
 | `LibraryCache` | `version`, `folder`, `tracks: Record<absolutePath, CachedTrack>`. |
 | `UiState` | `lastView`, `sortByView`. |
 | `Settings` | `UiState` + `lastFolder`, `volume`, `sidebarWidth`, `sidebarCollapsed`, `lyricPreference`, `translationEnabled`, `translationLanguage`, `shuffle`, `repeat`. |
 | `Sidebar width constants` | `SIDEBAR_MIN_WIDTH` (64), `SIDEBAR_DEFAULT_WIDTH` (224), `SIDEBAR_MAX_WIDTH` (360), shared by settings normalization and the renderer. |
+| `ArtistSplitPolicy` | Data-driven credit rule: `enabled`, `separators`, `keepPrefixes`, `keepSuffixes`; defaults live in `src/shared/artistNames.ts` and main selects the active policy. |
 | `RepeatMode` | `"off"`, `"all"`, or `"one"` (shared by settings and the renderer queue). |
 | `QueueContext` | `kind` (`album`/`artist`/`tracks`/`search`/`favorites`/`recent`/`playlist`/`other`) and `label`; shared because the session serializes it. |
 | `QueueOrigin` | `"context"`, `"playNext"`, or `"added"`. |

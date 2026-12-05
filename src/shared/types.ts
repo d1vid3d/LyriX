@@ -24,6 +24,8 @@ export interface Track {
   artist: string
   album: string
   albumArtist: string
+  /** Split credit derived by main; display strings such as `artist` stay intact. */
+  artistNames?: string[]
   trackNumber: number | null
   discNumber: number | null
   year: number | null
@@ -35,6 +37,8 @@ export interface Album {
   id: string
   title: string
   artist: string
+  /** Split album-artist credit derived by main; `artist` stays the display string. */
+  albumArtistNames?: string[]
   year: number | null
   coverUrl: string
   tracks: Track[]

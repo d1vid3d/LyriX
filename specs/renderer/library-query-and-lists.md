@@ -5,7 +5,7 @@ the tracks view.
 
 **Owning source paths:** `src/renderer/library/query.ts`, `src/renderer/ui/virtualList.ts`.
 
-**Last verified:** 2026-11-10 against LyriX 0.1.0.
+**Last verified:** 2026-12-06 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md) (invariants 8 and 10),
 [renderer/shell-and-navigation.md](shell-and-navigation.md),
@@ -30,13 +30,15 @@ the tracks view.
 - `queryLibrary(index, { view, search, sort })` filters and sorts without touching the DOM.
 - `getViewIds`, `getSortOptions`, `getDefaultSort`, `isLibraryView`, `isSortKey` support the UI and
   validate persisted values.
-- Artists are grouped by the exact album-artist string; no multi-artist splitting.
+- Artists are grouped by every name in `album.albumArtistNames` (falling back to the raw album
+  artist). A collab album appears once under each credited artist and counts toward each one's album
+  and track totals. Display strings keep the full credit.
 
 The persisted view/sort values that these helpers validate are written by the toolbar
 ([renderer/shell-and-navigation.md](shell-and-navigation.md)) and normalized by
 [persistence.md](../persistence.md). View selection is rendered by the registry-driven sidebar,
 which maps each item to a `viewId` from `getViewIds()`. The test coverage for every view, sort key,
-and exact-artist grouping is listed in
+and artist grouping is listed in
 [testing-and-verification.md](../testing-and-verification.md).
 
 ## Fixed-row virtual scroller (`src/renderer/ui/virtualList.ts`)

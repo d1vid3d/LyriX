@@ -9,6 +9,7 @@ import { LyricSourceMenu } from '../ui/lyricSourceMenu'
 import { createFavoriteButton, updateFavoriteButton } from '../ui/favoriteButton'
 import { TranslationToggle } from '../ui/translationToggle'
 import type { AppElements } from './dom'
+import { artistNamesForTrack, renderArtistLinks } from './artistLinks'
 import { setCoverImage } from './format'
 
 export interface LyricViewLike {
@@ -70,7 +71,6 @@ export class NowPlayingController {
 
     deps.elements.nowPlayingTarget.addEventListener('click', () => this.openNowPlaying())
     deps.elements.nowPlayingCloseButton.addEventListener('click', () => this.closeNowPlaying())
-    deps.elements.nowPlayingArtist.addEventListener('click', () => this.openCurrentArtist())
     deps.elements.nowPlayingAlbum.addEventListener('click', () => this.openCurrentAlbum())
   }
 
@@ -113,13 +113,6 @@ export class NowPlayingController {
     if (this.open) this.dirty = true
   }
 
-  private openCurrentArtist(): void {
-    const track = this.deps.getCurrentTrack()
-    if (!track) return
-    this.closeNowPlaying()
-    this.deps.onOpenArtist(track.artist)
-  }
-
   private openCurrentAlbum(): void {
     const track = this.deps.getCurrentTrack()
     if (!track) return
@@ -134,9 +127,8 @@ export class NowPlayingController {
 
     if (!track) {
       elements.nowPlayingTitle.textContent = 'Nothing playing'
-      elements.nowPlayingArtist.textContent = ''
+      renderArtistLinks(elements.nowPlayingArtist, [], () => undefined)
       elements.nowPlayingAlbum.textContent = ''
-      elements.nowPlayingArtist.disabled = true
       elements.nowPlayingAlbum.disabled = true
       elements.favoriteNowPlayingHost.replaceChildren()
       setCoverImage(elements.nowPlayingCoverImage, null, '')
@@ -145,9 +137,11 @@ export class NowPlayingController {
 
     const album = this.deps.getAlbumForTrack(track)
     elements.nowPlayingTitle.textContent = track.title
-    elements.nowPlayingArtist.textContent = track.artist
+    renderArtistLinks(elements.nowPlayingArtist, artistNamesForTrack(track), (artistName) => {
+      this.closeNowPlaying()
+      this.deps.onOpenArtist(artistName)
+    })
     elements.nowPlayingAlbum.textContent = track.album
-    elements.nowPlayingArtist.disabled = false
     elements.nowPlayingAlbum.disabled = false
     this.renderFavorite(track)
     setCoverImage(
