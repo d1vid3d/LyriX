@@ -22,8 +22,10 @@ describe('dataDisclaimerModel', () => {
   })
 
   it('lists both current LyrixData features by default', () => {
-    expect(LYRIXDATA_FEATURES).toEqual(['Favorites', 'Play history'])
-    expect(buildDataDisclaimerModel('read-only').message).toContain('Favorites, Play history')
+    expect(LYRIXDATA_FEATURES).toEqual(['Favorites', 'Play history', 'Playlists'])
+    expect(buildDataDisclaimerModel('read-only').message).toContain(
+      'Favorites, Play history, Playlists'
+    )
   })
 
   it('builds the unavailable and newer-version messages', () => {

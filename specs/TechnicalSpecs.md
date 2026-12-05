@@ -55,8 +55,10 @@ them.
     under `userData`; the session references tracks by id only, is validated in main, and is
     discarded when its library folder no longer matches. Exactly one media-key mechanism is active.
 13. **LyriX writes only inside `<library>/LyrixData`** (its own portable data) and never to user files
-    (audio files, sidecars) until an explicit editing feature exists. The scanner never treats
-    `LyrixData` as music or lyrics, and library browsing never creates files until the first write.
+    (audio files, sidecars) until an explicit editing feature exists. The one named exception is a
+    user-initiated M3U8 export: main opens the native save dialog and writes only the chosen target.
+    The scanner never treats `LyrixData` as music or lyrics, and library browsing never creates files
+    until the first write.
 
 ## Routing: if you are changing X, read Y
 
@@ -69,6 +71,8 @@ them.
 | App startup, window, `AppStore`, IPC handlers, preload bridge | [main/lifecycle-and-ipc.md](main/lifecycle-and-ipc.md) |
 | Window bounds, single instance, resume session files/flow, media-key route | [main/window-and-session.md](main/window-and-session.md) |
 | Portable `<library>/LyrixData` files, refs, status, favorites storage, IPC | [main/lyrixdata.md](main/lyrixdata.md) |
+| Playlist files/store, playlist IPC, M3U8 import/export and resolution | [main/playlists.md](main/playlists.md) |
+| Playlist controller, dynamic sidebar section, playlist view, picker, queue save | [renderer/playlists.md](renderer/playlists.md) |
 | Play-history log, opt-in recording, aggregation, history IPC | [main/history.md](main/history.md) |
 | Folder walking, tag reads, album grouping, scan generation/progress | [main/library-scanning.md](main/library-scanning.md) |
 | Cover extraction/resizing/cache, `media://` and byte ranges | [main/covers-and-media.md](main/covers-and-media.md) |
@@ -124,6 +128,7 @@ contracts that the graph cannot.
 | [main/lifecycle-and-ipc.md](main/lifecycle-and-ipc.md) | App startup, window, shared store, IPC channels, preload `window.library`. |
 | [main/window-and-session.md](main/window-and-session.md) | Window bounds/state, single instance, resume session files and flow, media-key route. |
 | [main/lyrixdata.md](main/lyrixdata.md) | LyrixData folder, portable refs, safe store, status states, favorites storage, IPC. |
+| [main/playlists.md](main/playlists.md) | Playlist files/store, playlist IPC, M3U8 import/export and resolution. |
 | [main/history.md](main/history.md) | Play-history format, opt-in flag, aggregation, tracker rules, history IPC. |
 | [main/library-scanning.md](main/library-scanning.md) | Folder walk, tag fallbacks, album grouping, scan coordinator. |
 | [main/covers-and-media.md](main/covers-and-media.md) | Cover extraction/resizing/cache, `media://` track/cover serving, ranges. |
@@ -140,6 +145,7 @@ contracts that the graph cannot.
 | [renderer/shortcuts.md](renderer/shortcuts.md) | Shortcut registry/table, typing guard, Escape layers, help overlay, Media Session. |
 | [renderer/favorites.md](renderer/favorites.md) | Favorites controllers/status, heart hooks, Favorites view, disclaimer modal. |
 | [renderer/history.md](renderer/history.md) | History controller/models, Recently played view, tracker, Clear confirmation. |
+| [renderer/playlists.md](renderer/playlists.md) | Playlist controller, dynamic sidebar section, playlist view, picker, queue save. |
 | [renderer/ui-map.md](renderer/ui-map.md) | Markup sections, keyboard map, accessibility details. |
 | [shared-lyric-core.md](shared-lyric-core.md) | Pure lyric types, parsers, timing, translation alignment, sync helpers. |
 | [flows.md](flows.md) | End-to-end startup, scan, playback, lyric-load, and Now Playing flows. |

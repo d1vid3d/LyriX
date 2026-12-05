@@ -35,6 +35,16 @@ export type ContextActionId =
   | 'currentTrack.goToArtist'
   | 'currentTrack.reveal'
   | 'currentTrack.toggleFavorite'
+  | 'playlist.add'
+  | 'playlist.removeItem'
+  | 'playlist.moveTop'
+  | 'playlist.moveBottom'
+  | 'playlistMenu.play'
+  | 'playlistMenu.shuffle'
+  | 'playlistMenu.rename'
+  | 'playlistMenu.export'
+  | 'playlistMenu.delete'
+  | 'playlistMenu.removeMissing'
 
 /** Everything an action might need. Builders fill every field, using null for inapplicable data. */
 export interface ContextActionPayload {
@@ -45,6 +55,10 @@ export interface ContextActionPayload {
   albumId: string | null
   artistName: string | null
   entryId: string | null
+  playlistId: string | null
+  playlistItemId: string | null
+  playlistItemIndex: number | null
+  playlistItemCount: number | null
   context: QueueContext | null
   play: (() => void) | null
 }
@@ -86,6 +100,20 @@ export interface CurrentTrackMenuTarget {
   isFavorite?: boolean
 }
 
+export interface PlaylistItemMenuTarget {
+  playlistId: string
+  itemId: string
+  itemIndex: number
+  itemCount: number
+  track: Track | null
+  albumId: string | null
+  artistName: string | null
+  play: (() => void) | null
+  isFavorite?: boolean
+  canReorder: boolean
+  canRemove: boolean
+}
+
 export function buildTrackMenu(target: TrackMenuTarget): ContextMenuItem[] {
   const tracks = [target.track]
   const context: QueueContext = target.album
@@ -105,6 +133,7 @@ export function buildTrackMenu(target: TrackMenuTarget): ContextMenuItem[] {
     action('play', 'Play', 'track.play', base),
     action('play-next', 'Play next', 'track.playNext', base),
     action('add-to-queue', 'Add to queue', 'track.addToQueue', base),
+    action('add-to-playlist', 'Add to playlist…', 'playlist.add', base),
     action('toggle-favorite', favoriteLabel(target.isFavorite), 'track.toggleFavorite', base),
     separator('track-main'),
     action('go-to-album', 'Go to album', 'track.goToAlbum', base),
@@ -133,6 +162,12 @@ export function buildAlbumMenu(target: AlbumMenuTarget): ContextMenuItem[] {
     action('shuffle', 'Shuffle', 'album.shuffle', base),
     action('play-next', countedLabel('Play next', tracks.length), 'album.playNext', base),
     action('add-to-queue', countedLabel('Add to queue', tracks.length), 'album.addToQueue', base),
+    action(
+      'add-to-playlist',
+      countedLabel('Add to playlist…', tracks.length),
+      'playlist.add',
+      base
+    ),
     separator('album-main'),
     action('go-to-artist', 'Go to artist', 'album.goToArtist', base),
     action('reveal', 'Show in file manager', 'album.reveal', base, !firstTrack)
@@ -153,7 +188,8 @@ export function buildArtistMenu(target: ArtistMenuTarget): ContextMenuItem[] {
     action('play', 'Play', 'artist.play', base),
     action('shuffle', 'Shuffle', 'artist.shuffle', base),
     action('play-next', countedLabel('Play next', tracks.length), 'artist.playNext', base),
-    action('add-to-queue', countedLabel('Add to queue', tracks.length), 'artist.addToQueue', base)
+    action('add-to-queue', countedLabel('Add to queue', tracks.length), 'artist.addToQueue', base),
+    action('add-to-playlist', countedLabel('Add to playlist…', tracks.length), 'playlist.add', base)
   ]
 }
 
@@ -174,6 +210,7 @@ export function buildQueueRowMenu(target: QueueRowMenuTarget): ContextMenuItem[]
     action('move-bottom', 'Move to bottom', 'queueRow.moveBottom', base, movingDisabled),
     action('remove', 'Remove', 'queueRow.remove', base, movingDisabled),
     action('toggle-favorite', favoriteLabel(target.isFavorite), 'queueRow.toggleFavorite', base),
+    action('add-to-playlist', 'Add to playlist…', 'playlist.add', base),
     separator('queue-row-main'),
     action('go-to-album', 'Go to album', 'queueRow.goToAlbum', base),
     action('go-to-artist', 'Go to artist', 'queueRow.goToArtist', base),
@@ -197,12 +234,63 @@ export function buildCurrentTrackMenu(target: CurrentTrackMenuTarget): ContextMe
       'currentTrack.toggleFavorite',
       base
     ),
+    action('add-to-playlist', 'Add to playlist…', 'playlist.add', base),
     separator('current-track-favorite'),
     action('go-to-album', 'Go to album', 'currentTrack.goToAlbum', base),
     action('go-to-artist', 'Go to artist', 'currentTrack.goToArtist', base),
     separator('current-track-navigation'),
     action('reveal', 'Show in file manager', 'currentTrack.reveal', base)
   ]
+}
+
+export function buildPlaylistItemMenu(target: PlaylistItemMenuTarget): ContextMenuItem[] {
+  const track = target.track
+  const base = payload({
+    track,
+    tracks: track ? [track] : [],
+    albumId: target.albumId,
+    artistName: target.artistName,
+    playlistId: target.playlistId,
+    playlistItemId: target.itemId,
+    playlistItemIndex: target.itemIndex,
+    playlistItemCount: target.itemCount,
+    play: target.play
+  })
+  const items: ContextMenuItem[] = []
+
+  if (track) {
+    items.push(
+      action('play', 'Play', 'track.play', base),
+      action('add-to-queue', 'Add to queue', 'track.addToQueue', base),
+      action('add-to-playlist', 'Add to playlist…', 'playlist.add', base),
+      action('toggle-favorite', favoriteLabel(target.isFavorite), 'track.toggleFavorite', base),
+      separator('playlist-track-main')
+    )
+  }
+
+  items.push(
+    action(
+      'remove-from-playlist',
+      'Remove from playlist',
+      'playlist.removeItem',
+      base,
+      !target.canRemove
+    ),
+    action('move-top', 'Move to top', 'playlist.moveTop', base, !target.canReorder),
+    action('move-bottom', 'Move to bottom', 'playlist.moveBottom', base, !target.canReorder)
+  )
+
+  if (track) {
+    items.push(
+      separator('playlist-track-navigation'),
+      action('go-to-album', 'Go to album', 'track.goToAlbum', base),
+      action('go-to-artist', 'Go to artist', 'track.goToArtist', base),
+      separator('playlist-track-reveal'),
+      action('reveal', 'Show in file manager', 'track.reveal', base)
+    )
+  }
+
+  return items
 }
 
 function payload(overrides: Partial<ContextActionPayload>): ContextActionPayload {
@@ -214,6 +302,10 @@ function payload(overrides: Partial<ContextActionPayload>): ContextActionPayload
     albumId: null,
     artistName: null,
     entryId: null,
+    playlistId: null,
+    playlistItemId: null,
+    playlistItemIndex: null,
+    playlistItemCount: null,
     context: null,
     play: null,
     ...overrides

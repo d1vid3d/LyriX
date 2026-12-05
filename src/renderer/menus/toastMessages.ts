@@ -8,6 +8,7 @@ export const TOAST_MESSAGES = {
   queueCleared: 'Queue cleared',
   albumMissing: "Couldn't open that album",
   artistMissing: "Couldn't open that artist",
+  playlistMissing: "Couldn't open that playlist",
   revealFailed: "Couldn't show the file"
 } as const
 

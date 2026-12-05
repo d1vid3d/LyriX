@@ -96,6 +96,7 @@ state, and lyric presentation.**
 │    ├─ dom.ts ── typed element lookup                                 │
 │    ├─ navigation.ts ── history-backed routing                       │
 │    ├─ navigation/* ── registry, model, sidebar, detail kinds         │
+│    ├─ playlists/* ── controller, nav section, list/view models        │
 │    ├─ toolbar.ts ── search, sort, shortcuts                         │
 │    ├─ libraryController.ts ── snapshot, scan state, startup          │
 │    ├─ transport.ts ── queue + engine + seek + volume                 │
@@ -232,9 +233,11 @@ who-depends-on-whom, run `graphify query "<question>"`, `graphify path "<A>" "<B
 | `renderer/navigation/navModel.ts` | Pure sidebar model: active item, badges, collapsed state. |
 | `renderer/navigation/sidebar.ts` | Sidebar DOM + roving focus. |
 | `renderer/navigation/navigationHistory.ts` | Pure browser-like history stack. |
-| `renderer/navigation/detailKinds.ts` | Open detail-kind registry. |
+| `renderer/navigation/detailKinds.ts` | Open detail-kind registry (album, artist, playlist). |
 | `renderer/navigation/scrollRestore.ts` | Pure scroll clamp helper. |
 | `renderer/navigation/mouseNavigation.ts` | Mouse side-button mapping. |
+| `renderer/playlists/` | Playlist controller, dynamic nav section, list/view models, menus, conversions. |
+| `renderer/ui/playlistPicker.ts`, `playlistNameDialog.ts`, `playlistImportResult.ts`, `modalShell.ts` | Playlist dialogs and shared modal shell. |
 | `src/libraryController.ts` | Snapshot, scan state, startup ordering. |
 | `src/transport.ts` | Queue, engine, seek, volume. |
 | `src/nowPlaying.ts` | Now Playing lifecycle + lyric subscription. |

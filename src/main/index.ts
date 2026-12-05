@@ -12,6 +12,7 @@ import { HistoryStore } from './lyrixdata/historyStore'
 import { LyrixDataStore } from './lyrixdata/lyrixDataStore'
 import { loadOrCreateMachineId } from './lyrixdata/machineId'
 import { LyricChoiceStore } from './lyrics/choices'
+import { PlaylistsStore } from './lyrixdata/playlistsStore'
 import { registerGlobalMediaKeys, unregisterGlobalMediaKeys } from './mediaKeys'
 import { handleMediaProtocol, registerMediaScheme } from './media-protocol'
 import { ScanCoordinator } from './scanCoordinator'
@@ -97,6 +98,20 @@ if (!primaryInstance) {
       })
       await history.setLibrary(root, getSnapshot().albums)
 
+      let playlistEventTimer: ReturnType<typeof setTimeout> | null = null
+      const playlists = new PlaylistsStore({
+        store: lyrixData,
+        resolveTrackFile,
+        onStateChange: (summaries) => {
+          if (playlistEventTimer !== null) clearTimeout(playlistEventTimer)
+          playlistEventTimer = setTimeout(() => {
+            playlistEventTimer = null
+            windows.send('playlists:changed', summaries)
+          }, 300)
+        }
+      })
+      await playlists.setLibrary(root, getSnapshot().albums)
+
       const savedWindow = await loadWindowState(join(userData, 'window-state.json'))
       const session = new SessionStore(
         join(userData, 'session-queue.json'),
@@ -112,8 +127,9 @@ if (!primaryInstance) {
         await lyrixData.bind(folder)
         await favorites.setLibrary(folder, snapshot.albums)
         await history.setLibrary(folder, snapshot.albums)
+        await playlists.setLibrary(folder, snapshot.albums)
       })
-      registerIpc(store, scan, choices, session, lyrixData, favorites, history)
+      registerIpc(store, scan, choices, session, lyrixData, favorites, history, playlists)
 
       if (MEDIA_KEY_MODE === 'global-shortcuts') {
         registerGlobalMediaKeys((action) => windows.send('media:key', action))

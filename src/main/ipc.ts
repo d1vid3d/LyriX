@@ -9,6 +9,16 @@ import {
   parseHistoryRecordingInput
 } from './lyrixdata/historyIpc'
 import type { LyrixDataStore } from './lyrixdata/lyrixDataStore'
+import {
+  parsePlaylistAddTracks,
+  parsePlaylistCreate,
+  parsePlaylistId,
+  parsePlaylistMoveItem,
+  parsePlaylistRemoveItems,
+  parsePlaylistRename
+} from './lyrixdata/playlistsIpc'
+import type { PlaylistsStore } from './lyrixdata/playlistsStore'
+import { exportPlaylistToM3u8, importPlaylistFromM3u8 } from './lyrixdata/playlistsTransfer'
 import { isValidLyricSourceId, isValidTrackId } from './lyrics/choices'
 import type { LyricChoiceStore } from './lyrics/choices'
 import { getLyricSources } from './lyrics/sources'
@@ -35,7 +45,8 @@ export function registerIpc(
   session: SessionStore,
   lyrixData: LyrixDataStore,
   favorites: FavoritesStore,
-  history: HistoryStore
+  history: HistoryStore,
+  playlists: PlaylistsStore
 ): void {
   let startupRefreshStarted = false
 
@@ -102,6 +113,123 @@ export function registerIpc(
       return await favorites.removeAllMissing()
     } catch (error) {
       console.error('[favorites] Could not remove missing favorites', error)
+      return { ok: false, reason: 'unavailable' }
+    }
+  })
+
+  ipcMain.handle('playlists:list', async () => {
+    try {
+      return await playlists.list()
+    } catch (error) {
+      console.error('[playlists] Could not list playlists', error)
+      return []
+    }
+  })
+
+  ipcMain.handle('playlists:get', async (_event, value: unknown) => {
+    const id = parsePlaylistId(value)
+    if (!id) return null
+    try {
+      return await playlists.get(id)
+    } catch (error) {
+      console.error('[playlists] Could not read a playlist', error)
+      return null
+    }
+  })
+
+  ipcMain.handle('playlists:create', async (_event, value: unknown) => {
+    const input = parsePlaylistCreate(value)
+    if (!input) return { ok: false, reason: 'invalid' }
+    try {
+      return await playlists.create(input.name, input.trackIds)
+    } catch (error) {
+      console.error('[playlists] Could not create a playlist', error)
+      return { ok: false, reason: 'unavailable' }
+    }
+  })
+
+  ipcMain.handle('playlists:rename', async (_event, value: unknown) => {
+    const input = parsePlaylistRename(value)
+    if (!input) return { ok: false, reason: 'invalid' }
+    try {
+      return await playlists.rename(input.id, input.name)
+    } catch (error) {
+      console.error('[playlists] Could not rename a playlist', error)
+      return { ok: false, reason: 'unavailable' }
+    }
+  })
+
+  ipcMain.handle('playlists:delete', async (_event, value: unknown) => {
+    const id = parsePlaylistId(value)
+    if (!id) return { ok: false, reason: 'invalid' }
+    try {
+      return await playlists.delete(id)
+    } catch (error) {
+      console.error('[playlists] Could not delete a playlist', error)
+      return { ok: false, reason: 'unavailable' }
+    }
+  })
+
+  ipcMain.handle('playlists:add-tracks', async (_event, value: unknown) => {
+    const input = parsePlaylistAddTracks(value)
+    if (!input) return { ok: false, reason: 'invalid' }
+    try {
+      return await playlists.addTracks(input.id, input.trackIds, input.index)
+    } catch (error) {
+      console.error('[playlists] Could not add tracks to a playlist', error)
+      return { ok: false, reason: 'unavailable' }
+    }
+  })
+
+  ipcMain.handle('playlists:remove-items', async (_event, value: unknown) => {
+    const input = parsePlaylistRemoveItems(value)
+    if (!input) return { ok: false, reason: 'invalid' }
+    try {
+      return await playlists.removeItems(input.id, input.itemIds)
+    } catch (error) {
+      console.error('[playlists] Could not remove playlist items', error)
+      return { ok: false, reason: 'unavailable' }
+    }
+  })
+
+  ipcMain.handle('playlists:move-item', async (_event, value: unknown) => {
+    const input = parsePlaylistMoveItem(value)
+    if (!input) return { ok: false, reason: 'invalid' }
+    try {
+      return await playlists.moveItem(input.id, input.itemId, input.toIndex)
+    } catch (error) {
+      console.error('[playlists] Could not reorder a playlist', error)
+      return { ok: false, reason: 'unavailable' }
+    }
+  })
+
+  ipcMain.handle('playlists:remove-missing', async (_event, value: unknown) => {
+    const id = parsePlaylistId(value)
+    if (!id) return { ok: false, reason: 'invalid' }
+    try {
+      return await playlists.removeMissing(id)
+    } catch (error) {
+      console.error('[playlists] Could not remove missing playlist items', error)
+      return { ok: false, reason: 'unavailable' }
+    }
+  })
+
+  ipcMain.handle('playlists:export', async (_event, value: unknown) => {
+    const id = parsePlaylistId(value)
+    if (!id) return { ok: false, reason: 'invalid' }
+    try {
+      return await exportPlaylistToM3u8(playlists, id)
+    } catch (error) {
+      console.error('[playlists] Could not export a playlist', error)
+      return { ok: false, reason: 'unavailable' }
+    }
+  })
+
+  ipcMain.handle('playlists:import', async () => {
+    try {
+      return await importPlaylistFromM3u8(playlists)
+    } catch (error) {
+      console.error('[playlists] Could not import a playlist', error)
       return { ok: false, reason: 'unavailable' }
     }
   })

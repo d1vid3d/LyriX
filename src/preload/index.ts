@@ -2,6 +2,18 @@ import { contextBridge, ipcRenderer } from 'electron'
 import type { IpcRendererEvent } from 'electron'
 import type { LyricPreference, LyricSources } from '../shared/lyrics/sources'
 import type {
+  PlaylistAddTracksInput,
+  PlaylistCreateInput,
+  PlaylistDetailView,
+  PlaylistExportResult,
+  PlaylistImportResult,
+  PlaylistMoveItemInput,
+  PlaylistRemoveItemsInput,
+  PlaylistSummary,
+  PlaylistsMutationResult,
+  PlaylistCreateResult
+} from '../shared/playlists'
+import type {
   FavoritesSetResult,
   FavoritesState,
   HistorySetResult,
@@ -46,6 +58,26 @@ const library: LibraryApi = {
     ipcRenderer.invoke('favorites:set', { trackIds, favorite }),
   removeMissingFavorites: (): Promise<FavoritesSetResult> =>
     ipcRenderer.invoke('favorites:remove-missing'),
+  getPlaylists: (): Promise<PlaylistSummary[]> => ipcRenderer.invoke('playlists:list'),
+  getPlaylist: (id: string): Promise<PlaylistDetailView | null> =>
+    ipcRenderer.invoke('playlists:get', id),
+  createPlaylist: (input: PlaylistCreateInput): Promise<PlaylistCreateResult> =>
+    ipcRenderer.invoke('playlists:create', input),
+  renamePlaylist: (id: string, name: string): Promise<PlaylistsMutationResult> =>
+    ipcRenderer.invoke('playlists:rename', { id, name }),
+  deletePlaylist: (id: string): Promise<PlaylistsMutationResult> =>
+    ipcRenderer.invoke('playlists:delete', id),
+  addPlaylistTracks: (input: PlaylistAddTracksInput): Promise<PlaylistsMutationResult> =>
+    ipcRenderer.invoke('playlists:add-tracks', input),
+  removePlaylistItems: (input: PlaylistRemoveItemsInput): Promise<PlaylistsMutationResult> =>
+    ipcRenderer.invoke('playlists:remove-items', input),
+  movePlaylistItem: (input: PlaylistMoveItemInput): Promise<PlaylistsMutationResult> =>
+    ipcRenderer.invoke('playlists:move-item', input),
+  removePlaylistMissing: (id: string): Promise<PlaylistsMutationResult> =>
+    ipcRenderer.invoke('playlists:remove-missing', id),
+  exportPlaylist: (id: string): Promise<PlaylistExportResult> =>
+    ipcRenderer.invoke('playlists:export', id),
+  importPlaylist: (): Promise<PlaylistImportResult> => ipcRenderer.invoke('playlists:import'),
   getHistory: (options?: { limit?: number }): Promise<HistoryState> =>
     ipcRenderer.invoke('history:get', options),
   recordPlay: (trackId: string): Promise<{ ok: boolean }> =>
@@ -74,6 +106,7 @@ const library: LibraryApi = {
   onMediaKey: (listener) => subscribe<MediaKeyAction>('media:key', listener),
   onLyrixDataStatus: (listener) => subscribe<LyrixDataStatus>('lyrixdata:status-changed', listener),
   onFavoritesChanged: (listener) => subscribe<FavoritesState>('favorites:changed', listener),
+  onPlaylistsChanged: (listener) => subscribe<PlaylistSummary[]>('playlists:changed', listener),
   onHistoryChanged: (listener) => subscribe<HistoryState>('history:changed', listener)
 }
 

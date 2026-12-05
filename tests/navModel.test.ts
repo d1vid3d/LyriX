@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { buildNavModel } from '../src/renderer/navigation/navModel'
 import type { NavBadgeCounts, NavItemModel } from '../src/renderer/navigation/navModel'
 import type { LibraryView } from '../src/renderer/library/query'
+import { NAV_SECTIONS } from '../src/renderer/navigation/navRegistry'
+import { buildPlaylistsNavSection } from '../src/renderer/playlists/playlistNav'
+import type { PlaylistSummary } from '../src/shared/playlists'
 
 const badges: NavBadgeCounts = {
   albums: 4,
@@ -75,5 +78,51 @@ describe('buildNavModel', () => {
     expect(model.collapsed).toBe(true)
     expect(model.sections[0].items[0].shortcutLabel).toBe('Ctrl+1')
     expect(model.sections[1].items[1].shortcutLabel).toBe('Ctrl+5')
+  })
+
+  it('activates a dynamic playlist item from a playlist detail', () => {
+    const playlist: PlaylistSummary = {
+      id: 'p1',
+      name: 'Road trip',
+      trackCount: 12,
+      missingCount: 2,
+      durationSec: 100,
+      updatedAt: 1,
+      readOnly: false,
+      coverTrackId: null
+    }
+    const model = buildNavModel({
+      route: { view: 'albums', detail: { kind: 'playlist', id: 'p1' } },
+      badges: {},
+      collapsed: false,
+      sections: [...NAV_SECTIONS, buildPlaylistsNavSection([playlist])]
+    })
+    const playlists = model.sections.find((section) => section.id === 'playlists')
+    const item = playlists?.items[0]
+
+    expect(playlists?.actions.map((action) => action.id)).toEqual([
+      'new-playlist',
+      'import-playlist'
+    ])
+    expect(item).toMatchObject({
+      label: 'Road trip',
+      viewId: null,
+      detail: { kind: 'playlist', id: 'p1' },
+      badge: 14,
+      active: true,
+      ariaCurrent: 'page'
+    })
+  })
+
+  it('shows the empty playlist hint only when there are no playlists', () => {
+    const empty = buildNavModel({
+      route: { view: 'albums' },
+      badges: {},
+      collapsed: false,
+      sections: [...NAV_SECTIONS, buildPlaylistsNavSection([])]
+    })
+    const section = empty.sections.find((value) => value.id === 'playlists')
+    expect(section?.items).toEqual([])
+    expect(section?.emptyText).toBe('No playlists yet')
   })
 })

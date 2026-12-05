@@ -30,6 +30,12 @@ export const NAV_ICONS = {
     paths: [
       'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z'
     ]
+  },
+  playlist: {
+    viewBox: '0 0 24 24',
+    paths: [
+      'M4 5h12v2H4V5zm0 5h12v2H4v-2zm0 5h8v2H4v-2zm12-1v6.5a2.5 2.5 0 1 1-2-2.45V10l6-1.5V6l-4 1v7z'
+    ]
   }
 } as const satisfies Readonly<Record<string, NavIconDefinition>>
 

@@ -1,5 +1,6 @@
 import type { KeyChord, ShortcutDefinition } from '../shortcuts/shortcutRegistry'
 import type { LibraryView } from '../library/query'
+import type { DetailRef } from './navigationHistory'
 import type { NavIconKey } from './navIcons'
 
 export type NavBadgeSource = 'albums' | 'artists' | 'tracks' | 'favorites'
@@ -8,17 +9,30 @@ export interface NavItemDefinition {
   id: string
   label: string
   icon: NavIconKey
-  viewId: LibraryView
+  /** Null for detail-only items such as a playlist. */
+  viewId: LibraryView | null
   section: string
   badge?: NavBadgeSource
+  /** Arbitrary badge for dynamic items (playlist track count). Overrides `badge`. */
+  badgeCount?: number
+  /** Detail target used by dynamic sections; base library items leave this unset. */
+  detail?: DetailRef
   /** Optional override; otherwise Ctrl/Cmd+1...N is generated from registry order. */
   shortcut?: KeyChord | null
+}
+
+export interface NavSectionActionDefinition {
+  id: string
+  label: string
+  title: string
 }
 
 export interface NavSectionDefinition {
   id: string
   label: string
   items: readonly NavItemDefinition[]
+  actions?: readonly NavSectionActionDefinition[]
+  emptyText?: string
 }
 
 /**
@@ -99,12 +113,15 @@ const NAV_SHORTCUT_LIMIT = 9
 export function buildNavShortcuts(
   items: readonly NavItemDefinition[] = getAllNavItems()
 ): ShortcutDefinition[] {
-  return items.slice(0, NAV_SHORTCUT_LIMIT).map((item, index) => ({
-    id: navShortcutId(item.id),
-    label: `Go to ${item.label}`,
-    category: 'Navigation',
-    keys: [item.shortcut ?? { key: String(index + 1), mod: true }]
-  }))
+  return items
+    .filter((item) => item.viewId !== null)
+    .slice(0, NAV_SHORTCUT_LIMIT)
+    .map((item, index) => ({
+      id: navShortcutId(item.id),
+      label: `Go to ${item.label}`,
+      category: 'Navigation',
+      keys: [item.shortcut ?? { key: String(index + 1), mod: true }]
+    }))
 }
 
 /** Maps generated shortcut ids to their activation callbacks. */
@@ -113,6 +130,9 @@ export function buildNavShortcutCommands(
   activate: (item: NavItemDefinition) => void
 ): Record<string, () => void> {
   return Object.fromEntries(
-    items.slice(0, NAV_SHORTCUT_LIMIT).map((item) => [navShortcutId(item.id), () => activate(item)])
+    items
+      .filter((item) => item.viewId !== null)
+      .slice(0, NAV_SHORTCUT_LIMIT)
+      .map((item) => [navShortcutId(item.id), () => activate(item)])
   )
 }

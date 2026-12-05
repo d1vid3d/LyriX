@@ -144,6 +144,25 @@ Details: [main/lyrixdata.md](main/lyrixdata.md),
 
 Details: [main/history.md](main/history.md), [renderer/history.md](renderer/history.md).
 
+## Playlists and M3U8
+
+1. Sidebar New creates a default-named playlist on the first real write and opens it with the name in
+   inline edit. Import opens the native file dialog in main, parses and resolves against the current
+   library only, creates one playlist, and shows the unmatched-count result modal.
+2. Add to playlist resolves the track set in the pure menu builder (album order, artist order, or the
+   single track), then the picker either appends to an existing playlist or creates one inline.
+3. Playlist mutations are optimistic for reorder/remove in the renderer, but main re-reads the file
+   before every write and returns a classified failure. Relinked refs heal only on that write.
+4. Search filters the detail list; reorder/drag are disabled while filtered. Missing rows are
+   non-playable and can be removed. Play queues the visible non-missing rows with a playlist context.
+5. Save queue as playlist asks for a name defaulting to the queue context label and writes the full
+   queue in play order. Export uses the native save dialog and is the one explicit write outside
+   LyrixData.
+6. Deleting a playlist confirms first, removes only its LyrixData file and `.bak`, and falls back to
+   the previous navigation entry with a toast if it was open.
+
+Details: [main/playlists.md](main/playlists.md), [renderer/playlists.md](renderer/playlists.md).
+
 ## Session save, shortcuts, and media keys
 
 1. While playing, the renderer debounces queue changes by ~1 s and sends position at most every ~5 s;

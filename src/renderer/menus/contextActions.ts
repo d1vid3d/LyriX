@@ -38,6 +38,15 @@ export interface ContextActionDeps {
   /** Resolves true when the file manager was asked to reveal the track. */
   revealTrack(trackId: string): Promise<boolean>
   toggleFavorite(trackId: string): void
+  openAddToPlaylist(tracks: readonly Track[]): void
+  removePlaylistItem(playlistId: string, itemId: string): void
+  movePlaylistItem(playlistId: string, itemId: string, toIndex: number): void
+  playPlaylist(playlistId: string): void
+  shufflePlaylist(playlistId: string): void
+  renamePlaylist(playlistId: string): void
+  exportPlaylist(playlistId: string): void
+  deletePlaylist(playlistId: string): void
+  removeMissingPlaylist(playlistId: string): void
 }
 
 /**
@@ -69,6 +78,36 @@ export class ContextActions {
       case 'album.addToQueue':
       case 'artist.addToQueue':
         this.queueAdd(payload)
+        return
+      case 'playlist.add':
+        this.addToPlaylist(payload)
+        return
+      case 'playlist.removeItem':
+        this.removePlaylistItem(payload)
+        return
+      case 'playlist.moveTop':
+        this.movePlaylistItemToEdge(payload, 'top')
+        return
+      case 'playlist.moveBottom':
+        this.movePlaylistItemToEdge(payload, 'bottom')
+        return
+      case 'playlistMenu.play':
+        if (payload.playlistId) this.deps.playPlaylist(payload.playlistId)
+        return
+      case 'playlistMenu.shuffle':
+        if (payload.playlistId) this.deps.shufflePlaylist(payload.playlistId)
+        return
+      case 'playlistMenu.rename':
+        if (payload.playlistId) this.deps.renamePlaylist(payload.playlistId)
+        return
+      case 'playlistMenu.export':
+        if (payload.playlistId) this.deps.exportPlaylist(payload.playlistId)
+        return
+      case 'playlistMenu.delete':
+        if (payload.playlistId) this.deps.deletePlaylist(payload.playlistId)
+        return
+      case 'playlistMenu.removeMissing':
+        if (payload.playlistId) this.deps.removeMissingPlaylist(payload.playlistId)
         return
       case 'track.goToAlbum':
       case 'queueRow.goToAlbum':
@@ -177,6 +216,27 @@ export class ContextActions {
     }
 
     this.deps.toast(addedToQueueMessage(tracks))
+  }
+
+  private addToPlaylist(payload: ContextActionPayload): void {
+    if (payload.tracks.length === 0) return
+    this.deps.openAddToPlaylist(payload.tracks)
+  }
+
+  private removePlaylistItem(payload: ContextActionPayload): void {
+    if (!payload.playlistId || !payload.playlistItemId) return
+    this.deps.removePlaylistItem(payload.playlistId, payload.playlistItemId)
+  }
+
+  private movePlaylistItemToEdge(payload: ContextActionPayload, edge: 'top' | 'bottom'): void {
+    if (!payload.playlistId || !payload.playlistItemId) return
+    const count = payload.playlistItemCount ?? 0
+    if (count <= 0) return
+    this.deps.movePlaylistItem(
+      payload.playlistId,
+      payload.playlistItemId,
+      edge === 'top' ? 0 : count - 1
+    )
   }
 
   private playEntry(payload: ContextActionPayload): void {

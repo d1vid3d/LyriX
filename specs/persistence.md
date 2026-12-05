@@ -45,14 +45,16 @@ path-preserving tag updates. A missing `translations` map is equivalent to an em
 
 | Machine-local (`userData`) | Library-resident (`<library>/LyrixData`) |
 | --- | --- |
-| settings, window state, resume session, lyric/translation choices, tag cache, covers, `machine-id.json` | `README.txt`, `library.json`, `favorites.json`, `history.jsonl` (later: playlists) |
+| settings, window state, resume session, lyric/translation choices, tag cache, covers, `machine-id.json` | `README.txt`, `library.json`, `favorites.json`, `history.jsonl`, `playlists/<id>.json` |
 
 Only LyrixData follows the library across disks and mounts, and LyriX writes there only during an
-explicit write (favorites today, or history after opt-in). Opening, scanning, and browsing a library
-never creates it. The write invariant and file formats are owned by
+explicit write (favorites, history after opt-in, or a playlist/import). Opening, scanning, and
+browsing a library never creates it. Playlist files, limits, and M3U8 export rules are owned by
+[main/playlists.md](main/playlists.md). The write invariant and file formats are owned by
 [main/lyrixdata.md](main/lyrixdata.md) and [main/history.md](main/history.md); invariant 13 in
-[TechnicalSpecs.md](TechnicalSpecs.md) states the rule. History grows by about 200 bytes per play and
-is read from its last 10 MB; compaction/rotation is out of scope.
+[TechnicalSpecs.md](TechnicalSpecs.md) states the rule, including the user-initiated M3U8 export
+exception. History grows by about 200 bytes per play and is read from its last 10 MB;
+compaction/rotation is out of scope.
 
 Window state and both session files are machine-local: they are never stored in the music library,
 and the session only contains track ids (never paths). Their validation and restore rules are owned

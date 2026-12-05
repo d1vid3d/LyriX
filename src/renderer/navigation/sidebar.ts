@@ -1,11 +1,13 @@
 import { NAV_ICONS } from './navIcons'
 import type { NavIconKey } from './navIcons'
 import type { NavItemModel, NavModel, NavSectionModel } from './navModel'
-import type { LibraryView } from '../library/query'
+import type { MenuPosition } from '../ui/contextMenu'
 
 export interface SidebarCallbacks {
-  onActivate(viewId: LibraryView): void
+  onActivate(item: NavItemModel): void
   onToggleCollapsed(collapsed: boolean): void
+  onSectionAction?(sectionId: string, actionId: string): void
+  onItemMenu?(item: NavItemModel, position: MenuPosition): void
 }
 
 export interface SidebarDeps {
@@ -78,17 +80,46 @@ export class Sidebar {
     const container = document.createElement('section')
     container.className = 'sidebar__section'
 
+    const header = document.createElement('div')
+    header.className = 'sidebar__section-header'
+
     const heading = document.createElement('h2')
     heading.className = 'sidebar__heading'
     heading.id = `sidebar-section-${section.id}`
     heading.textContent = section.label
+    header.append(heading)
+
+    if (section.actions.length > 0) {
+      const actions = document.createElement('div')
+      actions.className = 'sidebar__actions'
+      for (const action of section.actions) {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.className = 'sidebar__action'
+        button.textContent = action.label
+        button.title = action.title
+        button.dataset.sectionAction = action.id
+        button.setAttribute('aria-label', action.title)
+        button.addEventListener('click', () =>
+          this.deps.callbacks.onSectionAction?.(section.id, action.id)
+        )
+        actions.append(button)
+      }
+      header.append(actions)
+    }
 
     const list = document.createElement('ul')
     list.className = 'sidebar__list'
     list.setAttribute('aria-labelledby', heading.id)
     for (const item of section.items) list.append(this.renderListItem(item))
 
-    container.append(heading, list)
+    container.append(header, list)
+    if (section.items.length === 0 && section.emptyText) {
+      const empty = document.createElement('p')
+      empty.className = 'sidebar__empty'
+      empty.textContent = section.emptyText
+      container.append(empty)
+    }
     return container
   }
 
@@ -108,7 +139,11 @@ export class Sidebar {
     button.type = 'button'
     button.className = 'sidebar__item'
     button.dataset.navItem = item.id
-    button.dataset.view = item.viewId
+    if (item.viewId) button.dataset.view = item.viewId
+    if (item.detail) {
+      button.dataset.detailKind = item.detail.kind
+      button.dataset.detailId = item.detail.id
+    }
     button.setAttribute('aria-label', item.label)
     button.title = item.shortcutLabel ? `${item.label} (${item.shortcutLabel})` : item.label
     if (item.shortcutLabel) {
@@ -136,7 +171,20 @@ export class Sidebar {
       button.append(badge)
     }
 
-    button.addEventListener('click', () => this.deps.callbacks.onActivate(item.viewId))
+    button.addEventListener('click', () => this.deps.callbacks.onActivate(item))
+    button.addEventListener('contextmenu', (event) => {
+      if (!item.detail || !this.deps.callbacks.onItemMenu) return
+      event.preventDefault()
+      button.focus({ preventScroll: true })
+      this.deps.callbacks.onItemMenu(item, { x: event.clientX, y: event.clientY })
+    })
+    button.addEventListener('keydown', (event) => {
+      if (!item.detail || !this.deps.callbacks.onItemMenu) return
+      if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
+        event.preventDefault()
+        this.deps.callbacks.onItemMenu(item, { anchor: button })
+      }
+    })
     listItem.append(button)
     return listItem
   }

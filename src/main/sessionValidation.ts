@@ -20,6 +20,7 @@ const CONTEXT_KINDS: ReadonlySet<string> = new Set([
   'search',
   'favorites',
   'recent',
+  'playlist',
   'other'
 ])
 

@@ -17,9 +17,9 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run format:check` | Passes (Prettier, code and configuration only). |
 | `npm run lint` | Passes (ESLint flat config, including type-aware TypeScript rules). |
 | `npm run typecheck` | Passes (main/preload and renderer projects). |
-| `npm test` | 666 tests pass across 61 files. |
+| `npm test` | 710 tests pass across 69 files. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
-| `npm run test:e2e` | Passes; 131 checks (Tier 1 smoke). |
+| `npm run test:e2e` | Passes; 135 checks (Tier 1 smoke). |
 | `npm run test:e2e:full` | Passes; 158 checks (Tier 2 regression). |
 | `npm run test:e2e:visual` | Passes; 29 checks (Tier 3 visual). |
 | `npm run dev` | Starts electron-vite and Electron. |
@@ -58,7 +58,7 @@ workflow scope is owned by [build-and-config.md](build-and-config.md).
 | `tests/queue.test.ts` | Editable queue: start clamping, empty queue, advance/peek with repeat-one/all, shuffle on/off with injectable RNG, play-next/add ordering, remove/move/jump, clear/clear-upcoming, snapshot freezing/memoization/version, subscriptions, reconcile, and origins. |
 | `tests/queuePanelModel.test.ts` | Queue-panel rows and sections, collapsed/expanded history, current/upcoming/history classification, counts/duration/context labels, empty text, singular/plural labels, album-lookup fallbacks, and drag/remove affordances. |
 | `tests/dragReorder.test.ts` | Pointer row-gap rounding with scroll offset, upcoming-slot conversion, post-removal move destinations, drop-hole slots, per-row shift direction, keyboard move bounds, edge auto-scroll direction, and insertion-indicator offsets. |
-| `tests/contextMenuModels.test.ts` | Exact track/album/artist/queue-row/current-track labels, pluralized queue counts, separators, payloads, play closures, album first-track reveal payload/disabled state, and current-row disabled actions. |
+| `tests/contextMenuModels.test.ts` | Exact track/album/artist/queue-row/current-track/playlist-row labels, pluralized queue counts, separators, payloads, play closures, album first-track reveal payload/disabled state, playlist remove/move payloads, and current-row disabled actions. |
 | `tests/contextActions.test.ts` | Play vs queue dispatch, empty-queue play-next/add fallback, album/artist play/shuffle, album/track go-to-artist navigation, album reveal via the first track, missing navigation targets, reveal failure toast, queue-row jump/move/remove, and disabled-item no-ops. |
 | `tests/toastMessages.test.ts` | Exact toast strings, single/multiple track messages, empty input, and title truncation. |
 | `tests/revealPath.test.ts` | Strict path containment, sibling-prefix/traversal rejection, FLAC-extension requirement, and null root/file guards. |
@@ -99,6 +99,14 @@ workflow scope is owned by [build-and-config.md](build-and-config.md).
 | `tests/navModel.test.ts` | Active sidebar item for every view and detail parent; `aria-current` only on the active item; badge passthrough and omission for zero/unknown; collapsed passthrough; generated shortcut labels. |
 | `tests/scrollRestore.test.ts` | Clamped scroll target for normal, negative, oversized, non-scrolling, and invalid metrics. |
 | `tests/mouseNavigation.test.ts` | Mouse side buttons 3/4 map to back/forward; other buttons are ignored. |
+| `tests/playlistsStore.test.ts` | Playlist path validation; lazy directory creation; main+.bak delete; create/default names/rename/delete; duplicate adds and insertion index; remove by itemId; move edges; missing fingerprint rows; re-resolution and library switch; external RMW/unknown fields; relink healing on the next write; newer-version read-only; unreadable-file skip count; missing removal requires an index. |
+| `tests/m3u8.test.ts` | Writer BOM/EXT tags, relative/absolute path fallback, forward slashes, skipped missing count; parser BOM/CRLF/comments/backslashes/file URLs/commas/playlist/limits. |
+| `tests/m3u8Resolve.test.ts` | Directory and root resolution, unique/ambiguous suffix, fingerprint duration fallback, cross-root import, unmatched reporting. |
+| `tests/playlistsController.test.ts` | Optimistic reorder/remove rollback and retry, disclaimer routing, library-change reload/clear. |
+| `tests/playlistName.test.ts` | Name trim/length/control rules, default Untitled naming, playlist/item id patterns. |
+| `tests/playlistPickerModel.test.ts` | New row order, natural filter, missing meta. |
+| `tests/playlistModels.test.ts` | Playlist row status/missing/search/summary/cover, status-line read-only, queue/album/artist id conversions. |
+| `tests/detailKinds.test.ts` | Playlist detail-kind registration and id validation. |
 | `tests/segmentGroups.test.ts` | Syllable grouping; `spaceAfter` boundaries; trailing final group; empty input. |
 | `tests/settings.test.ts` | Volume clamping; missing/malformed files; invalid fields; empty sort values dropped; folder, view, sidebar-collapsed, lyric-preference, translation, shuffle, and repeat fallbacks; save normalization. Documents that unknown view and sort keys currently pass through main-side normalization and are validated by the renderer. |
 | `tests/translation.test.ts` | Time matching within/outside tolerance; equal-count index fallback; partial/none; missing and extra lines; blank and music-note lines; duet timestamps; untimed documents; custom options; non-mutating attachment with merged translations. |

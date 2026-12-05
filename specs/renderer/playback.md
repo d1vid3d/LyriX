@@ -134,7 +134,7 @@ the shuffle helpers.
 
 - `QueueEntry` carries `entryId` (stable per insertion), `track`, and `origin`
   (`context | playNext | added`). `QueueContext` is
-  `{ kind: album | artist | tracks | search | favorites | other, label }`.
+  `{ kind: album | artist | tracks | search | favorites | recent | playlist | other, label }`.
 - `getSnapshot()` returns a frozen, memoized `QueueSnapshot` (`entries`, `currentIndex`, `current`,
   `shuffle`, `repeat`, `context`, `version`). The snapshot is rebuilt and `version` increments only
   after a mutation; `subscribe(listener)` returns an unsubscribe function.

@@ -19,9 +19,9 @@ albums.
 | `CachedTrack` | Tag values plus `mtimeMs` and `size` for cache validation. |
 | `LibraryCache` | `version`, `folder`, `tracks: Record<absolutePath, CachedTrack>`. |
 | `UiState` | `lastView`, `sortByView`. |
-| `Settings` | `UiState` + `lastFolder`, `volume`, `lyricPreference`, `translationEnabled`, `translationLanguage`, `shuffle`, `repeat`. |
+| `Settings` | `UiState` + `lastFolder`, `volume`, `sidebarCollapsed`, `lyricPreference`, `translationEnabled`, `translationLanguage`, `shuffle`, `repeat`. |
 | `RepeatMode` | `"off"`, `"all"`, or `"one"` (shared by settings and the renderer queue). |
-| `QueueContext` | `kind` (`album`/`artist`/`tracks`/`search`/`other`) and `label`; shared because the session serializes it. |
+| `QueueContext` | `kind` (`album`/`artist`/`tracks`/`search`/`favorites`/`recent`/`playlist`/`other`) and `label`; shared because the session serializes it. |
 | `QueueOrigin` | `"context"`, `"playNext"`, or `"added"`. |
 | `SessionQueueEntry` | `entryId`, `trackId`, `origin` (plain JSON; no paths). |
 | `SessionQueueState` | `version: 1`, `entries`, `originalOrder`, `currentEntryId`, `context`. |
@@ -31,6 +31,8 @@ albums.
 | `LyrixDataStatus` | `state`, `writable`, `libraryId`, `message`; the renderer-facing LyrixData state. |
 | `FavoritesState` | `items: [{ trackId, addedAt }]` and `missing: [{ path, title, artist, album, addedAt }]`. |
 | `FavoritesSetResult` | `{ ok: true, state }` or `{ ok: false, reason }` with `read-only`, `unavailable`, `newer-version`, or `invalid`. |
+| `PlaylistSummary` / `PlaylistDetailView` | Renderer-safe playlist list/detail shapes (ids, names, statuses, counts, no paths). |
+| `PlaylistsMutationResult` / `PlaylistCreateResult` | `{ ok: true, ... }` or `{ ok: false, reason }` with `read-only`, `unavailable`, `newer-version`, `not-found`, or `invalid`. |
 | `HistoryItem` | `trackId`, `lastPlayedAt`, `playCount` after aggregation. |
 | `HistoryRecordingState` | `enabled`, `status` (`off`/`recording`/`not-created`/`blocked`), and blocked `reason`. |
 | `HistoryState` | `recent: HistoryItem[]` plus the recording state. |
@@ -51,9 +53,10 @@ Queue implementation types (`QueueEntry`, `QueueSnapshot`) live in
 item/action types are renderer-local (`src/renderer/queue/queuePanelModel.ts`,
 `src/renderer/menus/contextMenuModels.ts`). The reveal shape that crosses IPC is `trackId: string` in
 and `boolean` out (`LibraryApi.revealTrack`); session IPC carries only id-based queue/position shapes,
-and favorites IPC carries only track ids plus main-derived missing metadata. History IPC carries
-track ids and bounded limits; timestamps are stamped in main. `TrackRef` and the LyrixData file
-shapes live in `src/main/lyrixdata/` and never cross the bridge.
+favorites IPC carries only track ids plus main-derived missing metadata, and playlist IPC carries
+playlist ids, item ids, track ids, and dialog results only. History IPC carries track ids and bounded
+limits; timestamps are stamped in main. `TrackRef` and the LyrixData file shapes live in
+`src/main/lyrixdata/` and never cross the bridge.
 
 The lyric document types (`LyricFormat`, `LyricDocument`, `LyricLine`, `LyricSegment`, and parse
 options) live in [shared-lyric-core.md](shared-lyric-core.md); they are not duplicated here.

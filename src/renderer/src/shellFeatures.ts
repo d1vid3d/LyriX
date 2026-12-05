@@ -72,9 +72,13 @@ export interface ShellFeatureDeps {
   queuePanel: ShellQueuePanel
   overlay: ShortcutOverlay
   shortcutDefinitions: readonly ShortcutDefinition[]
+  playlistPicker: { isOpen(): boolean; close(): void }
+  playlistNameDialog: { isOpen(): boolean; close(): void }
+  playlistImportResult: { isOpen(): boolean; close(): void }
   disclaimer: { isOpen(): boolean; close(): void }
   confirmDialog: { isOpen(): boolean; close(): void }
   toggleCurrentFavorite(): void
+  addToPlaylist(): void
   getAlbumForTrack(track: Track): Album | null
   subscribeMediaKey(listener: (action: MediaKeyAction) => void): () => void
   isMac: boolean
@@ -119,11 +123,12 @@ export function createShellFeatures(deps: ShellFeatureDeps): ShellFeatures {
       translationAvailable: () => deps.nowPlaying.isTranslationAvailable(),
       toggleTranslation: () => deps.nowPlaying.toggleTranslation(),
       toggleCurrentFavorite: () => deps.toggleCurrentFavorite(),
+      addToPlaylist: () => deps.addToPlaylist(),
       openShortcuts: () => deps.overlay.open()
     }),
-    ...buildNavShortcutCommands(deps.navigationItems, (item) =>
-      deps.navigation.switchView(item.viewId)
-    )
+    ...buildNavShortcutCommands(deps.navigationItems, (item) => {
+      if (item.viewId) deps.navigation.switchView(item.viewId)
+    })
   }
 
   const shortcutController = new ShortcutController({
@@ -151,6 +156,24 @@ export function createShellFeatures(deps: ShellFeatureDeps): ShellFeatures {
     priority: ESCAPE_LAYER_PRIORITIES.confirmDialog,
     isOpen: () => deps.confirmDialog.isOpen(),
     close: () => deps.confirmDialog.close()
+  })
+  layers.register({
+    id: 'playlistNameDialog',
+    priority: ESCAPE_LAYER_PRIORITIES.playlistNameDialog,
+    isOpen: () => deps.playlistNameDialog.isOpen(),
+    close: () => deps.playlistNameDialog.close()
+  })
+  layers.register({
+    id: 'playlistImportResult',
+    priority: ESCAPE_LAYER_PRIORITIES.playlistImportResult,
+    isOpen: () => deps.playlistImportResult.isOpen(),
+    close: () => deps.playlistImportResult.close()
+  })
+  layers.register({
+    id: 'playlistPicker',
+    priority: ESCAPE_LAYER_PRIORITIES.playlistPicker,
+    isOpen: () => deps.playlistPicker.isOpen(),
+    close: () => deps.playlistPicker.close()
   })
   layers.register({
     id: 'shortcutsOverlay',

@@ -5,6 +5,7 @@ import {
   buildAlbumMenu,
   buildArtistMenu,
   buildCurrentTrackMenu,
+  buildPlaylistItemMenu,
   buildQueueRowMenu,
   buildTrackMenu
 } from '../src/renderer/menus/contextMenuModels'
@@ -61,6 +62,7 @@ describe('track menu', () => {
       'Play',
       'Play next',
       'Add to queue',
+      'Add to playlist…',
       'Add to Favorites',
       'Go to album',
       'Go to artist',
@@ -97,6 +99,7 @@ describe('album and artist menus', () => {
       'Shuffle',
       'Play next (2 tracks)',
       'Add to queue (2 tracks)',
+      'Add to playlist… (2 tracks)',
       'Go to artist',
       'Show in file manager'
     ])
@@ -106,7 +109,8 @@ describe('album and artist menus', () => {
       'Play',
       'Shuffle',
       'Play next (2 tracks)',
-      'Add to queue (2 tracks)'
+      'Add to queue (2 tracks)',
+      'Add to playlist… (2 tracks)'
     ])
     expect(artistItems[0].action).toBe('artist.play')
     expect(artistItems[0].payload?.context).toEqual({
@@ -196,6 +200,7 @@ describe('queue row menu', () => {
       'Move to bottom',
       'Remove',
       'Add to Favorites',
+      'Add to playlist…',
       'Go to album',
       'Go to artist',
       'Show in file manager'
@@ -217,6 +222,61 @@ describe('queue row menu', () => {
   })
 })
 
+describe('playlist item menu', () => {
+  it('adds remove and move actions plus the normal track actions', () => {
+    const value = track('a')
+    const items = buildPlaylistItemMenu({
+      playlistId: 'p1',
+      itemId: 'i1',
+      itemIndex: 0,
+      itemCount: 2,
+      track: value,
+      albumId: 'album-1',
+      artistName: 'Album Artist',
+      play: () => undefined,
+      canReorder: true,
+      canRemove: true
+    })
+
+    expect(labels(items)).toEqual([
+      'Play',
+      'Add to queue',
+      'Add to playlist…',
+      'Add to Favorites',
+      'Remove from playlist',
+      'Move to top',
+      'Move to bottom',
+      'Go to album',
+      'Go to artist',
+      'Show in file manager'
+    ])
+    expect(items.find((item) => item.action === 'playlist.removeItem')?.payload).toMatchObject({
+      playlistId: 'p1',
+      playlistItemId: 'i1',
+      playlistItemCount: 2
+    })
+  })
+
+  it('keeps missing items removable but disables track actions', () => {
+    const items = buildPlaylistItemMenu({
+      playlistId: 'p1',
+      itemId: 'i2',
+      itemIndex: 1,
+      itemCount: 2,
+      track: null,
+      albumId: null,
+      artistName: null,
+      play: null,
+      canReorder: false,
+      canRemove: true
+    })
+
+    expect(labels(items)).toEqual(['Remove from playlist', 'Move to top', 'Move to bottom'])
+    expect(items.find((item) => item.action === 'playlist.removeItem')?.disabled).toBe(false)
+    expect(items.find((item) => item.action === 'playlist.moveTop')?.disabled).toBe(true)
+  })
+})
+
 describe('current track menu', () => {
   it('contains only navigation and reveal actions', () => {
     const items = buildCurrentTrackMenu({
@@ -227,12 +287,15 @@ describe('current track menu', () => {
 
     expect(labels(items)).toEqual([
       'Add to Favorites',
+      'Add to playlist…',
       'Go to album',
       'Go to artist',
       'Show in file manager'
     ])
     expect(items[0].action).toBe('currentTrack.toggleFavorite')
-    expect(items[2].action).toBe('currentTrack.goToAlbum')
+    expect(items.find((item) => item.action === 'currentTrack.goToAlbum')?.action).toBe(
+      'currentTrack.goToAlbum'
+    )
     expect(items.find((item) => item.action === 'currentTrack.reveal')?.action).toBe(
       'currentTrack.reveal'
     )

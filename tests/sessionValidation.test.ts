@@ -90,6 +90,13 @@ describe('normalizeSessionQueue', () => {
     expect(result?.entries[0]?.origin).toBe('context')
     expect(result?.context).toBeNull()
   })
+
+  it('keeps a playlist queue context', () => {
+    const result = normalizeSessionQueue(
+      queueState({ context: { kind: 'playlist', label: 'Road trip' } })
+    )
+    expect(result?.context).toEqual({ kind: 'playlist', label: 'Road trip' })
+  })
 })
 
 describe('normalizeSessionPosition', () => {

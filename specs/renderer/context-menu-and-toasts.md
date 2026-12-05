@@ -45,15 +45,17 @@ inputs, so their native context menu remains available.
 ## Menu models (`src/renderer/menus/contextMenuModels.ts`)
 
 Builders are pure and return `ContextMenuItem` values with a typed `action` and a full payload
-(`track`, `tracks`, `album`, `artist`, `albumId`, `artistName`, `entryId`, `context`, `play`).
+(`track`, `tracks`, `album`, `artist`, `albumId`, `artistName`, `entryId`, `playlistId`,
+`playlistItemId`, `playlistItemIndex`, `playlistItemCount`, `context`, `play`).
 
 | Builder | Labels |
 | --- | --- |
-| `buildTrackMenu({ track, album, play, isFavorite })` | `Play`, `Play next`, `Add to queue`, `Add to Favorites`/`Remove from Favorites`, `Go to album`, `Go to artist`, `Show in file manager` |
-| `buildAlbumMenu({ album })` | `Play`, `Shuffle`, `Play next`, `Add to queue`, `Go to artist`, `Show in file manager` |
-| `buildArtistMenu({ artist })` | `Play`, `Shuffle`, `Play next`, `Add to queue` |
-| `buildQueueRowMenu(row)` | `Play now`, `Play next`, `Move to top of Next up`, `Move to bottom`, `Remove`, favorite toggle, `Go to album`, `Go to artist`, `Show in file manager` |
-| `buildCurrentTrackMenu({ track, albumId, artistName, isFavorite })` | Favorite toggle, `Go to album`, `Go to artist`, `Show in file manager` |
+| `buildTrackMenu({ track, album, play, isFavorite })` | `Play`, `Play next`, `Add to queue`, `Add to playlist…`, `Add to Favorites`/`Remove from Favorites`, `Go to album`, `Go to artist`, `Show in file manager` |
+| `buildAlbumMenu({ album })` | `Play`, `Shuffle`, `Play next`, `Add to queue`, `Add to playlist…`, `Go to artist`, `Show in file manager` |
+| `buildArtistMenu({ artist })` | `Play`, `Shuffle`, `Play next`, `Add to queue`, `Add to playlist…` |
+| `buildQueueRowMenu(row)` | `Play now`, `Play next`, `Move to top of Next up`, `Move to bottom`, `Remove`, favorite toggle, `Add to playlist…`, `Go to album`, `Go to artist`, `Show in file manager` |
+| `buildCurrentTrackMenu({ track, albumId, artistName, isFavorite })` | Favorite toggle, `Add to playlist…`, `Go to album`, `Go to artist`, `Show in file manager` |
+| `buildPlaylistItemMenu(target)` | `Play`, `Add to queue`, `Add to playlist…`, favorite toggle, `Remove from playlist`, `Move to top`, `Move to bottom`, `Go to album`, `Go to artist`, `Show in file manager` (missing rows keep only remove/move) |
 
 Album queue labels append `(N tracks)` when the count is greater than one. Track menus use
 the exact row play closure and an album context (or an `other`/`Tracks` context when the track has no
@@ -82,12 +84,17 @@ injected queue, transport, navigation, library-lookup, toast, and reveal depende
 - Go to album/artist validates the target through the injected library lookup, opens it through
   navigation (which closes Now Playing via the existing navigation hook), and toasts
   `Couldn't open that album` / `Couldn't open that artist` when the target is missing. This applies to
-  track, album, queue-row, and current-track menus.
+  track, album, queue-row, and current-track menus. Playlist detail navigation falls back with
+  `Couldn't open that playlist`.
+- Add to playlist hands the resolved track set (album tracks in order, artist tracks in artist order)
+  to the picker. Playlist-row actions remove an item or move it to the top/bottom through the
+  playlists controller.
 - Reveal calls `revealTrack(trackId)` and toasts `Couldn't show the file` when main returns `false`.
 
 Toast text owns no punctuation drift: `Playing next: <title>` (or `Playing next: N tracks`),
-`Added to queue: <title>` (or `Added N tracks to queue`), `Removed from queue`, `Queue cleared`, and
-the three failure messages above. `toastMessages.ts` truncates long titles to `TOAST_TITLE_MAX`.
+`Added to queue: <title>` (or `Added N tracks to queue`), `Removed from queue`, `Queue cleared`,
+`Added N tracks to <playlist>`, `Exported N tracks to <file>`, and the failure messages above.
+`toastMessages.ts` truncates long titles to `TOAST_TITLE_MAX`.
 
 ## Toasts (`src/renderer/ui/toast.ts`)
 

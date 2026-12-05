@@ -66,6 +66,7 @@ export class NavigationController {
       this.deps.elements.recentView,
       this.deps.elements.detailView,
       this.deps.elements.artistDetailView,
+      this.deps.elements.playlistDetailView,
       this.deps.elements.nowPlayingSection
     ]) {
       view.hidden = view !== section
@@ -85,6 +86,10 @@ export class NavigationController {
 
   openArtist(artistName: string): void {
     this.openDetail({ kind: 'artist', id: artistName })
+  }
+
+  openPlaylist(playlistId: string): void {
+    this.openDetail({ kind: 'playlist', id: playlistId })
   }
 
   openDetail(detail: DetailRef): void {

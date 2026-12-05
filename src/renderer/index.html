@@ -236,6 +236,62 @@
           <div id="artist-album-grid" class="album-grid artist-album-grid"></div>
         </section>
 
+        <section id="playlist-view" class="view playlist-view" hidden>
+          <header class="playlist-header">
+            <div class="playlist-cover cover">
+              <img id="playlist-cover" alt="" />
+              <span class="cover-fallback" aria-hidden="true">♪</span>
+            </div>
+            <div class="playlist-heading">
+              <button id="playlist-name" class="playlist-name link-button" type="button"></button>
+              <input
+                id="playlist-name-input"
+                class="playlist-name-input"
+                type="text"
+                maxlength="100"
+                aria-label="Playlist name"
+                autocomplete="off"
+                spellcheck="false"
+                hidden
+              />
+              <p id="playlist-summary" class="playlist-summary"></p>
+              <p id="playlist-status" class="playlist-status"></p>
+              <p id="playlist-readonly" class="playlist-readonly" hidden></p>
+              <div class="playlist-actions">
+                <button id="playlist-why" class="playlist-why" type="button" hidden>Why?</button>
+                <button
+                  id="playlist-play"
+                  class="action-primary"
+                  type="button"
+                  aria-label="Play playlist"
+                >
+                  Play
+                </button>
+                <button
+                  id="playlist-shuffle"
+                  type="button"
+                  aria-label="Shuffle playlist"
+                  title="Shuffle playlist"
+                >
+                  Shuffle
+                </button>
+                <button
+                  id="playlist-more"
+                  class="playlist-more"
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-label="Playlist actions"
+                  title="Playlist actions"
+                >
+                  More
+                </button>
+              </div>
+            </div>
+          </header>
+          <div id="playlist-scroll" class="track-scroll playlist-scroll"></div>
+          <p id="playlist-empty" class="empty-state" hidden></p>
+        </section>
+
         <section id="now-playing-view" class="view now-playing-view" hidden>
           <div class="now-playing-header">
             <button id="now-playing-close" class="back" type="button">← Close</button>
@@ -285,6 +341,9 @@
               <p id="queue-summary" class="queue-panel-summary"></p>
             </div>
             <div class="queue-panel-actions">
+              <button id="queue-save" class="queue-panel-save" type="button">
+                Save as playlist…
+              </button>
               <button id="queue-clear" class="queue-panel-clear" type="button">Clear</button>
               <button
                 id="queue-close"

@@ -1,0 +1,526 @@
+:root {
+  --playlist-cover-size: 120px;
+  --playlist-row-height: 56px;
+  --playlist-backdrop: rgba(0, 0, 0, 0.55);
+  --playlist-modal-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --playlist-modal-width: min(560px, 92vw);
+  --playlist-modal-max-height: 82vh;
+  --playlist-modal-padding: 18px 20px;
+  --playlist-modal-radius: 12px;
+  --playlist-insert-color: var(--accent);
+  --playlist-insert-height: 2px;
+}
+
+/* Sidebar playlist section */
+
+.sidebar__section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 24px;
+  padding-right: 4px;
+}
+
+.sidebar__actions {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+.sidebar__action {
+  padding: 2px 5px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.sidebar__action:hover {
+  border-color: var(--border);
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.sidebar__empty {
+  margin: 4px 10px 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.sidebar--collapsed .sidebar__section-header {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .sidebar__section-header {
+    display: none;
+  }
+}
+
+/* Playlist detail */
+
+.playlist-view {
+  min-height: 0;
+  padding: 14px 18px 0;
+}
+
+.playlist-header {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+
+.playlist-cover {
+  width: var(--playlist-cover-size);
+  height: var(--playlist-cover-size);
+  flex: none;
+  border-radius: 10px;
+  background: var(--surface-hover);
+}
+
+.playlist-heading {
+  min-width: 0;
+  padding-bottom: 2px;
+}
+
+.playlist-name {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.playlist-name-input {
+  width: min(420px, 100%);
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.playlist-summary,
+.playlist-status,
+.playlist-readonly {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.playlist-status--warning {
+  color: var(--text);
+}
+
+.playlist-status--error {
+  color: var(--text);
+}
+
+.playlist-readonly {
+  color: var(--muted);
+}
+
+.playlist-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.playlist-actions button {
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.playlist-actions button:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.playlist-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.playlist-actions .action-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.playlist-actions .action-primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+}
+
+.playlist-why {
+  border-color: transparent !important;
+  color: var(--muted) !important;
+  font-weight: 400 !important;
+}
+
+.playlist-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Playlist rows: shared track row plus a number, drag handle, and remove control. */
+
+.track-row-wrap--playlist {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.track-row-wrap--playlist .track-row {
+  flex: 1;
+  grid-template-columns:
+    32px 32px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr)
+    auto auto auto;
+}
+
+.track-row-number {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.playlist-drag-handle {
+  flex: none;
+  width: 20px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  cursor: grab;
+}
+
+.playlist-drag-handle--disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.playlist-row-remove {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.playlist-row-remove:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.track-row--missing {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.track-row-missing-tag {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.playlist-row--dragging {
+  opacity: 0.4;
+}
+
+.playlist-row--shift-up {
+  transform: translateY(calc(var(--playlist-row-height) * -1));
+}
+
+.playlist-row--shift-down {
+  transform: translateY(var(--playlist-row-height));
+}
+
+.playlist-insertion-indicator {
+  position: absolute;
+  top: 0;
+  right: 12px;
+  left: 12px;
+  z-index: 5;
+  height: var(--playlist-insert-height);
+  transform: translateY(var(--playlist-insert-top));
+  background: var(--playlist-insert-color);
+  pointer-events: none;
+}
+
+.playlist-list--dragging {
+  user-select: none;
+}
+
+/* Queue header action */
+
+.queue-panel-save {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.queue-panel-save:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.queue-panel-save:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Shared playlist dialogs */
+
+.playlist-picker,
+.playlist-name-dialog,
+.playlist-import-result {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.playlist-picker[hidden],
+.playlist-name-dialog[hidden],
+.playlist-import-result[hidden] {
+  display: none;
+}
+
+.playlist-picker__backdrop,
+.playlist-name-dialog__backdrop,
+.playlist-import-result__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--playlist-backdrop);
+}
+
+.playlist-picker__dialog,
+.playlist-name-dialog__dialog,
+.playlist-import-result__dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--playlist-modal-width);
+  max-height: var(--playlist-modal-max-height);
+  padding: var(--playlist-modal-padding);
+  border: 1px solid var(--border);
+  border-radius: var(--playlist-modal-radius);
+  background: var(--panel);
+  box-shadow: var(--playlist-modal-shadow);
+  outline: none;
+}
+
+.playlist-picker__header,
+.playlist-name-dialog__header,
+.playlist-import-result__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.playlist-picker__title,
+.playlist-name-dialog__title,
+.playlist-import-result__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.playlist-picker__close,
+.playlist-name-dialog__close,
+.playlist-import-result__close {
+  width: 30px;
+  padding: 4px 0;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.playlist-picker__close:hover,
+.playlist-name-dialog__close:hover,
+.playlist-import-result__close:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.playlist-picker__body,
+.playlist-name-dialog__body,
+.playlist-import-result__body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: 10px;
+}
+
+.playlist-picker__filter,
+.playlist-picker__create-input,
+.playlist-name-dialog__input {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.playlist-picker__filter {
+  flex: none;
+  margin-bottom: 8px;
+}
+
+.playlist-picker__list {
+  flex: 1;
+  min-height: 120px;
+  overflow-y: auto;
+}
+
+.playlist-picker__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.playlist-picker__row:hover,
+.playlist-picker__row:focus-visible {
+  background: var(--surface-hover);
+}
+
+.playlist-picker__row--new {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.playlist-picker__meta {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.playlist-picker__create {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.playlist-picker__create-input {
+  flex: 1;
+}
+
+.playlist-picker__create-button,
+.playlist-name-dialog__submit,
+.playlist-name-dialog__cancel,
+.playlist-import-result__open {
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.playlist-picker__create-button:hover,
+.playlist-name-dialog__cancel:hover,
+.playlist-import-result__open:hover {
+  background: var(--surface-hover);
+}
+
+.playlist-import-result__summary {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+.playlist-import-result__unmatched {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.playlist-import-result__unmatched-title {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.playlist-import-result__list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.playlist-name-dialog__label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.playlist-name-dialog__actions,
+.playlist-import-result__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.playlist-import-result__actions .action-primary,
+.playlist-name-dialog__actions .action-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}

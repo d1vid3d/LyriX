@@ -124,7 +124,10 @@ To add a section without touching the shell:
    the sidebar renders the new section, badges, and shortcuts automatically.
 
 A future dynamic section (for example playlists) can supply its own sections/footer items to the
-same model builder. A footer item uses the same item shape and is rendered below the sections.
+same model builder. The current **Playlists** section is built by
+`renderer/playlists/playlistNav.ts`, uses detail targets instead of `viewId`, has `+ New` and
+`Import` section actions, and shows “No playlists yet” when empty. A footer item uses the same item
+shape and is rendered below the sections.
 
 ## Sidebar model and DOM (`navModel.ts`, `sidebar.ts`)
 
@@ -154,9 +157,10 @@ A detail is `{ kind: string, id: string }`. The open registry defines, per kind:
 - `findId(context, id)` (validates against albums/artists),
 - `render(id, handlers)` (dispatches to the detail renderer).
 
-Only `album` and `artist` are registered. Adding `playlist` later means adding one definition, a
-detail section element/key, a render handler, and the view like any other. Navigation, pruning, and
-the sidebar do not check for two hardcoded kinds.
+Only `album`, `artist`, and `playlist` are registered. Adding another detail kind means adding one
+definition, a detail section element/key, a render handler, and the destination item. Navigation,
+pruning, and the sidebar do not check for hardcoded kinds. The playlist kind has a null
+`parentView`; its sidebar item is active by detail id instead of a library view.
 
 ## Navigation history (`src/renderer/navigation/navigationHistory.ts`)
 
@@ -224,6 +228,7 @@ clamped target (0 for invalid metrics, negative targets, or non-scrolling conten
 | Recently played list | `#recent-scroll` |
 | Album detail | `#detail-view` (via `detailKinds.album.detailSection`) |
 | Artist detail | `#artist-detail-view` (via `detailKinds.artist.detailSection`) |
+| Playlist detail | `#playlist-view` (via `detailKinds.playlist.detailSection`) |
 
 Before leaving an entry, the controller stores its container `scrollTop` with `replaceCurrent`.
 After navigation it restores on the next animation frame. For virtualized lists it waits until the

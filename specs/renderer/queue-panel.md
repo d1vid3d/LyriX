@@ -30,9 +30,10 @@ entry), then emits one flat `rows` array for virtualization.
   `artistName`, `durationLabel`, `isCurrent`, `canDrag`, and `canRemove`. `canDrag` is true only for
   `Next up`; `canRemove` is false for the current entry.
 - The header model carries `contextLabel` from the queue context (`Album · …`, `Artist · …`,
-  `Search · …`, `Tracks`, `Favorites`, or `Queue`), `countLabel` (`1 track` / `N tracks`), `durationLabel`, the
-  combined `summaryLabel`, `clearDisabled`, `currentEntryId`, `currentIndex`, `currentRowIndex`,
-  `upcomingStartRow`, `upcomingRowCount`, and `upcomingEntryIds`.
+  `Search · …`, `Tracks`, `Favorites`, `Recently played`, `Playlist · <name>`, or `Queue`),
+  `countLabel` (`1 track` / `N tracks`), `durationLabel`, the combined `summaryLabel`,
+  `clearDisabled`, `currentEntryId`, `currentIndex`, `currentRowIndex`, `upcomingStartRow`,
+  `upcomingRowCount`, and `upcomingEntryIds`.
 - With no current entry, every entry is treated as upcoming, so a queue filled only by play-next is
   still visible and reorderable.
 
@@ -44,6 +45,8 @@ and rebuilds the model on every change. It translates DOM intents into queue mut
 - `open`/`close`/`toggle` refresh and drive the panel, then notify the player bar so the toggle's
   `aria-pressed`/`aria-expanded` stay in sync.
 - `handleClear` calls `clearUpcoming()` and toasts `Queue cleared` only when something was removed.
+- `handleSaveQueue` hands the full queue (in play order) to the composition root, which opens the
+  playlist name prompt and creates a playlist. The header button is disabled when the queue is empty.
 - `handlePlayEntry` calls `jumpTo` and starts the current track; `handleRemoveEntry` calls `remove`
   (the queue refuses the current entry) and toasts `Removed from queue`.
 - `handleReorderEntry` maps an upcoming insertion slot to a `queue.move` destination with
@@ -57,7 +60,8 @@ and rebuilds the model on every change. It translates DOM intents into queue mut
 
 The panel is an `<aside id="queue-panel">` inside `main.content`. It is positioned absolutely over the
 content and Now Playing areas but remains under the player bar; the lyric source menu stays above it.
-It contains a header (context label, count/duration summary, Clear, close) and one scroll container.
+It contains a header (context label, count/duration summary, Save as playlist…, Clear, close) and one
+scroll container.
 Rows render through the shared `VirtualList` with the fixed 56 px row height, so a 2000+ entry queue
 keeps a bounded DOM. On queue updates while open, `VirtualList.setItems(rows, { preserveScroll: true })`
 keeps the current scroll offset; the current entry is scrolled into view only when the panel opens.

@@ -1,10 +1,8 @@
 import type { Track } from '../../../shared/types'
 import type { TrackItem } from '../../library/query'
 import type { MenuPosition } from '../../ui/contextMenu'
-import { createFavoriteButton } from '../../ui/favoriteButton'
-import { attachMenuTrigger } from '../../ui/menuTrigger'
 import { VirtualList } from '../../ui/virtualList'
-import { createCover, formatTime, smallCoverUrl } from '../format'
+import { createTrackRow } from './trackRow'
 
 export interface TracksListOptions {
   scroll: HTMLElement
@@ -64,66 +62,37 @@ export class TracksList {
   }
 
   private createRow(item: TrackItem, index: number): HTMLElement {
-    const wrapper = document.createElement('div')
-    wrapper.className = 'track-row-wrap'
-
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.className = 'track-row'
-
-    if (this.options.getCurrentTrackId() === item.track.id) {
-      button.classList.add('playing')
-      button.setAttribute('aria-current', 'true')
-    }
-
-    const thumb = createCover(
-      smallCoverUrl(item.album.coverUrl),
-      `${item.album.title} cover`,
-      'track-thumb'
-    )
-
-    const title = document.createElement('span')
-    title.className = 'track-row-title'
-    title.textContent = item.track.title
-
-    const artist = document.createElement('span')
-    artist.className = 'track-row-artist'
-    artist.textContent = item.track.artist
-
-    const album = document.createElement('span')
-    album.className = 'track-row-album'
-    album.textContent = item.album.title
-
-    const duration = document.createElement('span')
-    duration.className = 'track-row-duration'
-    duration.textContent = formatTime(item.track.duration)
-
-    button.append(thumb, title, artist, album)
-    const meta = this.options.metaFor?.(item) ?? null
-    if (meta) {
-      const metaElement = document.createElement('span')
-      metaElement.className = 'track-row-meta'
-      metaElement.textContent = meta
-      button.append(metaElement)
-    }
-    button.append(duration)
     const play = (): void => this.options.onPlayTrack(index)
-    button.addEventListener('click', play)
-    const onMenu = this.options.onOpenTrackMenu
-    if (onMenu) {
-      attachMenuTrigger(button, (position) => onMenu(item, index, play, position))
-    }
+    const favorite =
+      this.options.isFavorite && this.options.onToggleFavorite
+        ? {
+            trackId: item.track.id,
+            isFavorite: this.options.isFavorite(item.track.id),
+            onToggle: this.options.onToggleFavorite
+          }
+        : undefined
 
-    wrapper.append(button)
-    if (this.options.isFavorite && this.options.onToggleFavorite) {
-      wrapper.append(
-        createFavoriteButton(
-          item.track.id,
-          this.options.isFavorite(item.track.id),
-          this.options.onToggleFavorite
-        )
-      )
-    }
-    return wrapper
+    return createTrackRow(
+      {
+        title: item.track.title,
+        artist: item.track.artist,
+        album: item.album.title,
+        durationSec: item.track.duration,
+        coverUrl: item.album.coverUrl,
+        coverAlt: `${item.album.title} cover`,
+        playing: this.options.getCurrentTrackId() === item.track.id,
+        missing: false,
+        rowNumber: null,
+        meta: this.options.metaFor?.(item) ?? null
+      },
+      {
+        onActivate: play,
+        onPlay: play,
+        onOpenMenu: this.options.onOpenTrackMenu
+          ? (position) => this.options.onOpenTrackMenu?.(item, index, play, position)
+          : undefined,
+        favorite
+      }
+    )
   }
 }

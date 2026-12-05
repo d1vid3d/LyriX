@@ -21,6 +21,7 @@ export interface AppElements {
   tracksView: HTMLElement
   favoritesView: HTMLElement
   artistDetailView: HTMLElement
+  playlistDetailView: HTMLElement
   albumGrid: HTMLDivElement
   emptyState: HTMLParagraphElement
 
@@ -66,6 +67,19 @@ export interface AppElements {
   artistShuffleButton: HTMLButtonElement
   artistAlbumGrid: HTMLDivElement
 
+  playlistCoverImage: HTMLImageElement
+  playlistNameButton: HTMLButtonElement
+  playlistNameInput: HTMLInputElement
+  playlistSummary: HTMLParagraphElement
+  playlistStatus: HTMLParagraphElement
+  playlistWhyButton: HTMLButtonElement
+  playlistPlayButton: HTMLButtonElement
+  playlistShuffleButton: HTMLButtonElement
+  playlistMoreButton: HTMLButtonElement
+  playlistReadOnly: HTMLParagraphElement
+  playlistScroll: HTMLDivElement
+  playlistEmpty: HTMLParagraphElement
+
   shuffleButton: HTMLButtonElement
   previousButton: HTMLButtonElement
   playPauseButton: HTMLButtonElement
@@ -100,6 +114,7 @@ export interface AppElements {
   queueContextLabel: HTMLElement
   queueSummaryLabel: HTMLElement
   queueClearButton: HTMLButtonElement
+  queueSaveButton: HTMLButtonElement
   queueCloseButton: HTMLButtonElement
   toastRegion: HTMLDivElement
 }
@@ -135,6 +150,7 @@ export function getAppElements(): AppElements {
     tracksView: getElement<HTMLElement>('tracks-view'),
     favoritesView: getElement<HTMLElement>('favorites-view'),
     artistDetailView: getElement<HTMLElement>('artist-detail-view'),
+    playlistDetailView: getElement<HTMLElement>('playlist-view'),
     albumGrid: getElement<HTMLDivElement>('album-grid'),
     emptyState: getElement<HTMLParagraphElement>('empty-state'),
 
@@ -180,6 +196,19 @@ export function getAppElements(): AppElements {
     artistShuffleButton: getElement<HTMLButtonElement>('artist-shuffle'),
     artistAlbumGrid: getElement<HTMLDivElement>('artist-album-grid'),
 
+    playlistCoverImage: getElement<HTMLImageElement>('playlist-cover'),
+    playlistNameButton: getElement<HTMLButtonElement>('playlist-name'),
+    playlistNameInput: getElement<HTMLInputElement>('playlist-name-input'),
+    playlistSummary: getElement<HTMLParagraphElement>('playlist-summary'),
+    playlistStatus: getElement<HTMLParagraphElement>('playlist-status'),
+    playlistWhyButton: getElement<HTMLButtonElement>('playlist-why'),
+    playlistPlayButton: getElement<HTMLButtonElement>('playlist-play'),
+    playlistShuffleButton: getElement<HTMLButtonElement>('playlist-shuffle'),
+    playlistMoreButton: getElement<HTMLButtonElement>('playlist-more'),
+    playlistReadOnly: getElement<HTMLParagraphElement>('playlist-readonly'),
+    playlistScroll: getElement<HTMLDivElement>('playlist-scroll'),
+    playlistEmpty: getElement<HTMLParagraphElement>('playlist-empty'),
+
     shuffleButton: getElement<HTMLButtonElement>('shuffle'),
     previousButton: getElement<HTMLButtonElement>('previous'),
     playPauseButton: getElement<HTMLButtonElement>('play-pause'),
@@ -214,6 +243,7 @@ export function getAppElements(): AppElements {
     queueContextLabel: getElement<HTMLElement>('queue-context'),
     queueSummaryLabel: getElement<HTMLElement>('queue-summary'),
     queueClearButton: getElement<HTMLButtonElement>('queue-clear'),
+    queueSaveButton: getElement<HTMLButtonElement>('queue-save'),
     queueCloseButton: getElement<HTMLButtonElement>('queue-close'),
     toastRegion: getElement<HTMLDivElement>('toast-region')
   }

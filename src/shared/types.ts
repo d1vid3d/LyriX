@@ -1,4 +1,16 @@
 import type { LyricPreference, LyricSources } from './lyrics/sources'
+import type {
+  PlaylistAddTracksInput,
+  PlaylistCreateInput,
+  PlaylistDetailView,
+  PlaylistExportResult,
+  PlaylistImportResult,
+  PlaylistMoveItemInput,
+  PlaylistRemoveItemsInput,
+  PlaylistSummary,
+  PlaylistsMutationResult,
+  PlaylistCreateResult
+} from './playlists'
 
 export interface Track {
   id: string
@@ -52,7 +64,7 @@ export type RepeatMode = 'off' | 'all' | 'one'
 
 /** The library slice a queue was built from (serialized with the session). */
 export interface QueueContext {
-  kind: 'album' | 'artist' | 'tracks' | 'search' | 'favorites' | 'recent' | 'other'
+  kind: 'album' | 'artist' | 'tracks' | 'search' | 'favorites' | 'recent' | 'playlist' | 'other'
   label: string
 }
 
@@ -199,6 +211,17 @@ export interface LibraryApi {
   getFavorites(): Promise<FavoritesState>
   setFavorite(trackIds: string[], favorite: boolean): Promise<FavoritesSetResult>
   removeMissingFavorites(): Promise<FavoritesSetResult>
+  getPlaylists(): Promise<PlaylistSummary[]>
+  getPlaylist(id: string): Promise<PlaylistDetailView | null>
+  createPlaylist(input: PlaylistCreateInput): Promise<PlaylistCreateResult>
+  renamePlaylist(id: string, name: string): Promise<PlaylistsMutationResult>
+  deletePlaylist(id: string): Promise<PlaylistsMutationResult>
+  addPlaylistTracks(input: PlaylistAddTracksInput): Promise<PlaylistsMutationResult>
+  removePlaylistItems(input: PlaylistRemoveItemsInput): Promise<PlaylistsMutationResult>
+  movePlaylistItem(input: PlaylistMoveItemInput): Promise<PlaylistsMutationResult>
+  removePlaylistMissing(id: string): Promise<PlaylistsMutationResult>
+  exportPlaylist(id: string): Promise<PlaylistExportResult>
+  importPlaylist(): Promise<PlaylistImportResult>
   getHistory(options?: { limit?: number }): Promise<HistoryState>
   recordPlay(trackId: string): Promise<{ ok: boolean }>
   setHistoryRecording(enabled: boolean): Promise<HistorySetResult>
@@ -213,5 +236,6 @@ export interface LibraryApi {
   onMediaKey(listener: (action: MediaKeyAction) => void): () => void
   onLyrixDataStatus(listener: (status: LyrixDataStatus) => void): () => void
   onFavoritesChanged(listener: (state: FavoritesState) => void): () => void
+  onPlaylistsChanged(listener: (summaries: PlaylistSummary[]) => void): () => void
   onHistoryChanged(listener: (state: HistoryState) => void): () => void
 }

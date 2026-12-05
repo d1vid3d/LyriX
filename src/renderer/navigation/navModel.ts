@@ -22,7 +22,8 @@ export interface NavRouteState {
 export interface NavItemModel {
   id: string
   label: string
-  viewId: LibraryView
+  viewId: LibraryView | null
+  detail: DetailRef | null
   icon: NavIconKey
   active: boolean
   ariaCurrent: 'page' | null
@@ -30,10 +31,18 @@ export interface NavItemModel {
   shortcutLabel: string | null
 }
 
+export interface NavSectionActionModel {
+  id: string
+  label: string
+  title: string
+}
+
 export interface NavSectionModel {
   id: string
   label: string
   items: NavItemModel[]
+  actions: readonly NavSectionActionModel[]
+  emptyText: string | null
 }
 
 export interface NavModel {
@@ -81,18 +90,27 @@ export function buildNavModel(options: BuildNavModelOptions): NavModel {
   const detailParent = options.route.detail
     ? (getDetailKind(options.route.detail.kind)?.parentView ?? null)
     : null
-  const activeView = detailParent ?? options.route.view
+  const activeView = detailParent ?? (options.route.detail ? null : options.route.view)
+  const currentDetail = options.route.detail
 
   const buildItem = (item: NavItemDefinition): NavItemModel => {
-    const active = item.viewId === activeView
+    const active = item.detail
+      ? sameDetail(item.detail, currentDetail)
+      : item.viewId !== null && item.viewId === activeView
     return {
       id: item.id,
       label: item.label,
       viewId: item.viewId,
+      detail: item.detail ?? null,
       icon: item.icon,
       active,
       ariaCurrent: active ? 'page' : null,
-      badge: badgeValue(item.badge, options.badges),
+      badge:
+        item.badgeCount !== undefined
+          ? item.badgeCount > 0
+            ? Math.floor(item.badgeCount)
+            : null
+          : badgeValue(item.badge, options.badges),
       shortcutLabel: labels.get(navShortcutId(item.id)) ?? null
     }
   }
@@ -101,9 +119,16 @@ export function buildNavModel(options: BuildNavModelOptions): NavModel {
     sections: sections.map((section) => ({
       id: section.id,
       label: section.label,
-      items: section.items.map(buildItem)
+      items: section.items.map(buildItem),
+      actions: section.actions ?? [],
+      emptyText: section.emptyText ?? null
     })),
     footerItems: footerItems.map(buildItem),
     collapsed: options.collapsed
   }
+}
+
+function sameDetail(a: DetailRef | null, b: DetailRef | null): boolean {
+  if (!a || !b) return false
+  return a.kind === b.kind && a.id === b.id
 }

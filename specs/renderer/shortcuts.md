@@ -74,12 +74,15 @@ shortcuts keep working while typing.
 | Toggle Now Playing | Ctrl/Cmd+L | View |
 | Toggle translation | T (Now Playing open and translation available) | View |
 | Toggle current track favorite | F | Favorites |
+| Add current track to a playlist | Ctrl/Cmd+Shift+P | Playlists |
 | Show keyboard shortcuts | ? | Help |
 
 The table is declared once and can later be layered with user overrides; no customization UI exists.
 The navigation registry appends generated `Ctrl/Cmd+1…N` definitions (`nav.<itemId>`, labels such
 as "Go to Albums") before the table is used for matching and for the help overlay, so a new sidebar
-item also gets a shortcut and a help row without editing the shortcut table.
+item also gets a shortcut and a help row without editing the shortcut table. Playlist dialogs are
+registered as Escape layers (`playlistNameDialog` 54, `playlistImportResult` 52, `playlistPicker`
+51) below the context menu and data disclaimer.
 
 ## Controller (`shortcutController.ts`)
 

@@ -15,16 +15,18 @@ that is intentionally out of scope.
 
 ## Non-goals (current scope)
 
-Gapless playback, crossfade, queue undo, queue multi-select, saving the queue as a playlist,
-context-menu submenus, dragging tracks from the library into the queue, user-configurable shortcut
-overrides, a settings view, mute, tray/mini-player, system-wide shortcuts other than media keys,
-per-track position memory, autoplay on launch, playlists, album-level favorites,
-LyrixData playlists, per-entry history removal, statistics pages, scrobbling, history
-compaction/rotation, merging history across devices, multi-library switching, shared-drive locking, a
-portable scan index, fuzzy search, search history, filters, artist images, multi-artist splitting,
-genres, grid/artist virtualization, online lyric or translation lookup, singer-specific styling,
-translation editing, swapping original/translation, side-by-side translation layout, word-level
-translation timing, per-language fonts, translation keyboard shortcuts, TTML, tag editing, packaging.
+Gapless playback, crossfade, queue undo, queue multi-select, context-menu submenus, dragging tracks
+from the library into the queue, user-configurable shortcut overrides, a settings view, mute,
+tray/mini-player, system-wide shortcuts other than media keys, per-track position memory, autoplay on
+launch, smart/auto playlists, playlist folders, playlist sharing, custom playlist covers, multi-select
+inside a playlist, playlist undo, dragging library tracks directly into a playlist, duplicate
+detection in playlists, a playlists overview page, album-level favorites, per-entry history removal,
+statistics pages, scrobbling, history compaction/rotation, merging history across devices,
+multi-library switching, shared-drive locking, a portable scan index, fuzzy search, search history,
+filters, artist images, multi-artist splitting, genres, grid/artist virtualization, online lyric or
+translation lookup, singer-specific styling, translation editing, swapping original/translation,
+side-by-side translation layout, word-level translation timing, per-language fonts, translation
+keyboard shortcuts, TTML, tag editing, packaging.
 
 ## Limitations
 

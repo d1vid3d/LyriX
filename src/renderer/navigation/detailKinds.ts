@@ -3,23 +3,26 @@ import type { ArtistItem, LibraryView } from '../library/query'
 import type { DetailRef } from './navigationHistory'
 
 /** AppElements keys that can host a detail section. Add a key here for a new detail kind. */
-export type DetailSectionKey = 'detailView' | 'artistDetailView'
+export type DetailSectionKey = 'detailView' | 'artistDetailView' | 'playlistDetailView'
 
 /** Read-only data a detail kind uses to decide whether its id still exists. */
 export interface DetailLookupContext {
   albums: readonly Album[]
   artists: readonly ArtistItem[]
+  playlistIds: ReadonlySet<string>
 }
 
 /** Rendering is delegated so this registry stays free of DOM and controller imports. */
 export interface DetailRenderHandlers {
   album(id: string): boolean
   artist(id: string): boolean
+  playlist(id: string): boolean
 }
 
 export interface DetailKindDefinition {
   kind: string
-  parentView: LibraryView
+  /** Null when the item is active by detail id instead of a library view (playlists). */
+  parentView: LibraryView | null
   label: string
   detailSection: DetailSectionKey
   findId(context: DetailLookupContext, id: string): boolean
@@ -47,6 +50,14 @@ export const DETAIL_KINDS: Readonly<Record<string, DetailKindDefinition>> = {
     detailSection: 'artistDetailView',
     findId: (context, id) => context.artists.some((artist) => artist.name === id),
     render: (id, handlers) => handlers.artist(id)
+  },
+  playlist: {
+    kind: 'playlist',
+    parentView: null,
+    label: 'Playlist',
+    detailSection: 'playlistDetailView',
+    findId: (context, id) => context.playlistIds.has(id),
+    render: (id, handlers) => handlers.playlist(id)
   }
 }
 

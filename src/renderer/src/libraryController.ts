@@ -36,6 +36,7 @@ export interface LibraryDeps {
   refreshLyrics(): void
   getFavorites(): FavoritesQueryInput
   getHistory(): HistoryQueryInput
+  getPlaylistIds?(): ReadonlySet<string>
   refreshFavorites?(): void
   refreshHistory?(): void
   onSnapshotApplied?(): void
@@ -234,7 +235,8 @@ export class LibraryController {
   private detailExists(detail: DetailRef): boolean {
     return detailKindExists(detail.kind, detail.id, {
       albums: this.albums,
-      artists: this.libraryIndex.items.artists
+      artists: this.libraryIndex.items.artists,
+      playlistIds: this.deps.getPlaylistIds?.() ?? new Set()
     })
   }
 }

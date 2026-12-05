@@ -18,9 +18,10 @@ and components named below.
 - **Header** — Back, Forward, Open Folder, Rescan, status, scan progress, sort select, search, and a
   `?` keyboard-shortcuts button. The segmented view switcher is gone.
 - **Sidebar** — collapsible `<aside>` with a toggle and a `<nav aria-label="Library navigation">`
-  rendered from the navigation registry: Library (Albums, Artists, Tracks) and Collections
-  (Favorites, Recently played), with optional badges and tooltips. Footer items render below the
-  sections when registered.
+  rendered from the navigation registry: Library (Albums, Artists, Tracks), Collections
+  (Favorites, Recently played), and a dynamic Playlists section. Playlist items carry a track-count
+  badge and context menu; the section header exposes New and Import actions and shows “No playlists
+  yet” when empty.
 - **Albums view** — album grid + empty state.
 - **Artists view** — artist list + empty state.
 - **Tracks view** — virtualized track list + empty state.
@@ -32,11 +33,13 @@ and components named below.
 - **Album detail** — cover, title/artist/year, Play and Shuffle, ordered track list (no inline
   Back button; header Back/Forward handle history).
 - **Artist detail** — artist name/counts, Play and Shuffle, album grid (no inline Back button).
+- **Playlist detail** — cover, inline-editable name, summary/status, Play/Shuffle/More, a virtualized
+  playlist list with drag/remove/missing variants, and read-only state.
 - **Now Playing** — close button, large cover, title, link-style artist and album buttons,
   translation quick toggle, lyric source chip + popover (including the Translation section), lyric
   status/scroller.
-- **Queue panel** — slide-over inside the content area with context/summary header, Clear/close,
-  Now playing/Next up/History sections, and a virtualized entry list.
+- **Queue panel** — slide-over inside the content area with context/summary header, Save as
+  playlist…, Clear/close, Now playing/Next up/History sections, and a virtualized entry list.
 - **Player bar** — clickable current-track title (opens Now Playing), link-style artist button,
   Shuffle/Previous/Play/Pause/Next/Repeat/Queue, time, seek, duration, volume.
 - **Toast region** — bottom-center live region above the player bar, outside the shell grid.
@@ -46,6 +49,9 @@ and components named below.
   state), and Close; focus-trapped and layer-closed.
 - **Clear-history confirmation** — modal `role="dialog"` with Cancel/Confirm; Escape or the backdrop
   cancels.
+- **Playlist dialogs** — shared-shell modals for the add-to-playlist picker (filter, New playlist
+  inline row, arrow keys), the queue-save name prompt, and the import result (unmatched list, Open
+  playlist). All are focus-trapped and Escape/layer-closed.
 - **Audio element** — hidden `<audio id="audio">`.
 
 Element ids are looked up once by `getAppElements()`; see
@@ -74,6 +80,7 @@ listener; component-local keys are listed separately. The full table and matchin
 | `Ctrl/Cmd+L` | Toggle Now Playing. |
 | `T` | Toggle translation when Now Playing is open and the toggle is available. |
 | `F` | Toggle the current track's favorite (plain key, typing-guarded). |
+| `Ctrl/Cmd+Shift+P` | Add the current track to a playlist. |
 | `?` (Shift+/) | Open the keyboard-shortcuts overlay. |
 | `Escape` | Close the highest-priority open layer: context menu, data disclaimer, clear-history confirmation, shortcuts overlay, lyric source menu, queue panel, Now Playing, then clear search if focused/non-empty. |
 | `Tab` in the shortcuts overlay | Cycle focus inside the dialog; Escape or the backdrop closes it. |
@@ -99,6 +106,10 @@ listener; component-local keys are listed separately. The full table and matchin
 | `ArrowUp`/`ArrowDown` in the queue panel | Move entry focus; `Home`/`End` jump to the ends. |
 | `Alt+ArrowUp`/`Alt+ArrowDown` on a Next up row | Move the entry one slot. |
 | Drag a Next up row's handle | Reorder with an insertion indicator and edge auto-scroll; `Escape` cancels. |
+| `Alt+ArrowUp`/`Alt+ArrowDown` on a playlist row | Move the row one slot (disabled while filtering or read-only). |
+| Drag a playlist row's handle | Reorder with an insertion indicator; `Escape` cancels. |
+| Double-click/Enter on a playlist row | Play that row from the visible list. |
+| `Delete`/`Backspace` on a playlist row | Remove it from the playlist. |
 
 ## Accessibility details
 
@@ -106,6 +117,11 @@ listener; component-local keys are listed separately. The full table and matchin
   and shortcut, and `aria-current="page"` only on the active destination. Detail views keep their
   parent item current. The collapse toggle uses `aria-expanded` plus a state-driven label/title.
 - Header Back/Forward buttons are disabled at the history edges and expose shortcut tooltips.
+- Playlist sidebar items use `aria-current="page"` when their detail is open; the section actions
+  and row menus are real buttons/menu items. Playlist row drag handles are decorative and the row
+  button carries keyboard reorder/remove behavior.
+- Playlist dialogs use `role="dialog"`, `aria-modal="true"`, a labelled title, a Tab focus trap, and
+  return focus. The picker list uses `role="listbox"` rows and arrow-key focus.
 - The player-bar artist and Now Playing artist/album links are separate keyboard-focusable
   `.link-button` buttons; they never nest inside another button.
 - Shuffle and Repeat use `aria-pressed` with state-driven `aria-label`/`title`; Repeat also exposes

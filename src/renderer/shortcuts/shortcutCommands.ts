@@ -15,6 +15,7 @@ export type ShortcutCommandId =
   | 'toggleNowPlaying'
   | 'toggleTranslation'
   | 'toggleCurrentFavorite'
+  | 'addToPlaylist'
   | 'showShortcuts'
 
 export interface ShortcutCommandDeps {
@@ -33,6 +34,7 @@ export interface ShortcutCommandDeps {
   translationAvailable(): boolean
   toggleTranslation(): void
   toggleCurrentFavorite(): void
+  addToPlaylist(): void
   openShortcuts(): void
 }
 
@@ -62,6 +64,7 @@ export function createShortcutCommands(
       if (deps.translationAvailable()) deps.toggleTranslation()
     },
     toggleCurrentFavorite: () => deps.toggleCurrentFavorite(),
+    addToPlaylist: () => deps.addToPlaylist(),
     showShortcuts: () => deps.openShortcuts()
   }
 }

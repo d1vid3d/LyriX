@@ -20,12 +20,14 @@ export interface QueuePanelElements {
   context: HTMLElement
   summary: HTMLElement
   clearButton: HTMLButtonElement
+  saveButton: HTMLButtonElement
   closeButton: HTMLButtonElement
 }
 
 export interface QueuePanelCallbacks {
   onClose(): void
   onClear(): void
+  onSaveQueue(): void
   onToggleHistory(): void
   onPlayEntry(entryId: string): void
   onRemoveEntry(entryId: string): void
@@ -86,6 +88,7 @@ export class QueuePanel {
 
     elements.closeButton.addEventListener('click', () => this.callbacks.onClose())
     elements.clearButton.addEventListener('click', () => this.callbacks.onClear())
+    elements.saveButton.addEventListener('click', () => this.callbacks.onSaveQueue())
   }
 
   update(model: QueuePanelModel): void {
@@ -154,6 +157,7 @@ export class QueuePanel {
     this.elements.context.textContent = model.contextLabel
     this.elements.summary.textContent = model.summaryLabel
     this.elements.clearButton.disabled = model.clearDisabled
+    this.elements.saveButton.disabled = model.empty
   }
 
   private scrollToCurrent(): void {

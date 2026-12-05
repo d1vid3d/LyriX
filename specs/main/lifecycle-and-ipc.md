@@ -71,7 +71,8 @@ normalization and file formats by [persistence.md](../persistence.md).
 
 ## IPC handlers (`src/main/ipc.ts`)
 
-`registerIpc(store, scan, choices, session, lyrixData, favorites)` registers the existing channels.
+`registerIpc(store, scan, choices, session, lyrixData, favorites, history, playlists)` registers the
+existing channels.
 `library:get-state` starts the
 one-time startup refresh only when a last folder exists, after the renderer has had a chance to
 subscribe.
@@ -93,7 +94,14 @@ subscribe.
 | `history:get` | `{ limit?: unknown }` | `HistoryState` (limit clamped) |
 | `history:record` | `trackId: unknown` | `{ ok: boolean }` |
 | `history:set-recording` | `enabled: unknown` | `{ ok: true, state } \| { ok: false, reason }` |
-| `history:clear` | — | same result shape |
+| `history:clear` | - | same result shape |
+| `playlists:list` | - | `PlaylistSummary[]` |
+| `playlists:get` | playlist id | `PlaylistDetailView \| null` |
+| `playlists:create` | `{ name, trackIds? }` | `{ ok: true, playlistId } \| failure` |
+| `playlists:rename` / `delete` / `remove-missing` | validated id/name | mutation result |
+| `playlists:add-tracks` / `remove-items` / `move-item` | validated ids and index | mutation result |
+| `playlists:export` | playlist id | `{ exported, skipped, fileName } \| canceled \| failure` |
+| `playlists:import` | - | `{ playlistId, imported, total, unmatched } \| canceled \| failure` |
 | `lyrics:get-sources` | `trackId: unknown` | `LyricSources \| null` |
 | `lyrics:set-choice` | `trackId: unknown`, `sourceId: string \| null` | `void` |
 | `lyrics:set-translation-choice` | `trackId: unknown`, `sourceId: string \| null` | `void` |
@@ -151,6 +159,10 @@ The preload exposes exactly one global, `window.library`, typed by `LibraryApi`:
 | `recordPlay(trackId)` | `history:record` | Main stamps the time and appends only when opted in. |
 | `setHistoryRecording(enabled)` | `history:set-recording` | The only history call that may create LyrixData. |
 | `clearHistory()` | `history:clear` | Atomically empties history.jsonl. |
+| `getPlaylists()` / `getPlaylist(id)` | `playlists:list` / `get` | Renderer-safe summaries/details, no paths. |
+| `createPlaylist` / `renamePlaylist` / `deletePlaylist` | `playlists:create` / `rename` / `delete` | Validates names/ids and returns playlist ids or a failure reason. |
+| `addPlaylistTracks` / `removePlaylistItems` / `movePlaylistItem` / `removePlaylistMissing` | matching channels | Id/item-id-only mutations. |
+| `exportPlaylist(id)` / `importPlaylist()` | `playlists:export` / `import` | Native dialogs live in main; only counts/ids cross. |
 | `getSettings()` | `settings:get` | Returns normalized settings. |
 | `saveVolume(volume)` | `settings:set-volume` | Main clamps the value. |
 | `saveUiState(state)` | `settings:set-ui` | Main normalizes the value. |

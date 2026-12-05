@@ -53,7 +53,7 @@ async function main(runner, ctx) {
   runner.equal(
     'sidebar groups sections',
     JSON.stringify(sidebarState.sections),
-    JSON.stringify(['Library', 'Collections'])
+    JSON.stringify(['Library', 'Collections', 'Playlists'])
   )
 
   await clickSelector(cdp, '#sidebar-toggle')
@@ -213,7 +213,7 @@ async function main(runner, ctx) {
   runner.equal(
     'queue row menu lists every row action',
     queueMenu.labels.join('|'),
-    'Play now|Play next|Move to top of Next up|Move to bottom|Remove|Add to Favorites|Go to album|Go to artist|Show in file manager'
+    'Play now|Play next|Move to top of Next up|Move to bottom|Remove|Add to Favorites|Add to playlist…|Go to album|Go to artist|Show in file manager'
   )
   runner.check(
     'current queue row disables move and remove actions',
@@ -380,7 +380,7 @@ async function main(runner, ctx) {
   runner.check(
     'track menu offers playback, navigation, and reveal',
     trackMenuLabels.join('|') ===
-      'Play|Play next|Add to queue|Add to Favorites|Go to album|Go to artist|Show in file manager',
+      'Play|Play next|Add to queue|Add to playlist…|Add to Favorites|Go to album|Go to artist|Show in file manager',
     trackMenuLabels.join('|')
   )
   await pressKey(cdp, 'Escape')
@@ -410,7 +410,7 @@ async function main(runner, ctx) {
   runner.check(
     'album menu offers queue, navigation, and reveal actions',
     albumMenuLabels.join('|') ===
-      'Play|Shuffle|Play next (20 tracks)|Add to queue (20 tracks)|Go to artist|Show in file manager',
+      'Play|Shuffle|Play next (20 tracks)|Add to queue (20 tracks)|Add to playlist… (20 tracks)|Go to artist|Show in file manager',
     albumMenuLabels.join('|')
   )
 
@@ -952,6 +952,10 @@ async function main(runner, ctx) {
   )
   await pressKey(cdp, 'Escape')
 
+  await cdp.evaluate(`(() => {
+    const audio = document.querySelector('#audio')
+    if (!audio.paused) document.querySelector('#play-pause').click()
+  })()`)
   await clickSelector(cdp, '#recent-clear')
   await cdp.waitFor(
     'clear history asks for confirmation',
@@ -976,6 +980,123 @@ async function main(runner, ctx) {
   await cdp.waitFor(
     'record history turns off again',
     `document.querySelector('#recent-record').getAttribute('aria-pressed') === 'false'`
+  )
+
+  runner.step('playlists: add, rename, play, save queue, delete')
+  await rightClickSelector(cdp, '#now-playing')
+  await cdp.waitFor(
+    'current track menu opens for playlist',
+    `document.querySelector('.context-menu')?.hidden === false`
+  )
+  runner.check(
+    'current track menu offers Add to playlist',
+    await clickMenuItem(cdp, 'Add to playlist…')
+  )
+  await cdp.waitFor(
+    'playlist picker opens',
+    `document.querySelector('#playlist-picker')?.hidden === false`
+  )
+  await clickSelector(cdp, '[data-picker-row="new-playlist"]')
+  await cdp.waitFor(
+    'picker asks for a new playlist name inline',
+    `document.querySelector('#playlist-picker .playlist-picker__create')?.hidden === false`
+  )
+  await cdp.evaluate(`(() => {
+    const input = document.querySelector('#playlist-picker .playlist-picker__create-input')
+    input.value = 'Smoke Mix'
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+  })()`)
+  await cdp.waitFor(
+    'new playlist appears in the sidebar',
+    `[...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')].some((item) => item.textContent.includes('Smoke Mix'))`
+  )
+  const playlistFiles = await fs.readdir(join(musicRoot, 'LyrixData', 'playlists')).catch(() => [])
+  runner.check(
+    'playlist file uses a 32-hex id',
+    playlistFiles.length === 1 && /^[0-9a-f]{32}\.json$/.test(playlistFiles[0]),
+    playlistFiles.join(',')
+  )
+
+  await cdp.evaluate(`(() => {
+    const item = [...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')]
+      .find((candidate) => candidate.textContent.includes('Smoke Mix'))
+    item?.click()
+  })()`)
+  await cdp.waitFor(
+    'playlist detail opens',
+    `document.querySelector('#playlist-view').hidden === false &&
+      document.querySelector('#playlist-name').textContent === 'Smoke Mix'`
+  )
+  const playlistSummary = await cdp.evaluate(
+    `document.querySelector('#playlist-summary')?.textContent ?? ''`
+  )
+  runner.check(
+    'playlist summary counts the added track',
+    playlistSummary.startsWith('1 track · '),
+    playlistSummary
+  )
+
+  await clickSelector(cdp, '#playlist-name')
+  await cdp.waitFor(
+    'playlist name enters inline edit',
+    `document.querySelector('#playlist-name-input').hidden === false`
+  )
+  await cdp.evaluate(`(() => {
+    const input = document.querySelector('#playlist-name-input')
+    input.value = 'Smoke Mix Renamed'
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+  })()`)
+  await cdp.waitFor(
+    'playlist rename commits',
+    `document.querySelector('#playlist-name').textContent === 'Smoke Mix Renamed'`
+  )
+
+  await clickSelector(cdp, '#playlist-play')
+  await cdp.waitFor(
+    'playlist play starts the track',
+    `document.querySelector('#now-title').textContent === ${JSON.stringify(historyTrackTitle)} &&
+      document.querySelector('#audio').paused === false`
+  )
+
+  await clickSelector(cdp, '#playlist-more')
+  await cdp.waitFor(
+    'playlist More menu opens',
+    `document.querySelector('.context-menu')?.hidden === false`
+  )
+  runner.check('playlist More offers delete', await clickMenuItem(cdp, 'Delete playlist'))
+  await cdp.waitFor(
+    'delete playlist asks for confirmation',
+    `document.querySelector('#confirm-dialog').hidden === false`
+  )
+  await clickSelector(cdp, '.confirm-dialog__confirm')
+  await cdp.waitFor(
+    'deleted playlist disappears and view falls back',
+    `document.querySelector('#playlist-view').hidden === true &&
+      ![...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')].some((item) => item.textContent.includes('Smoke Mix'))`
+  )
+
+  await pressKey(cdp, 'q')
+  await cdp.waitFor(
+    'queue opens for save as playlist',
+    `document.querySelector('#queue-panel').hidden === false`
+  )
+  await clickSelector(cdp, '#queue-save')
+  await cdp.waitFor(
+    'save queue asks for a playlist name',
+    `document.querySelector('#playlist-name-dialog').hidden === false`
+  )
+  await cdp.evaluate(
+    `document.querySelector('#playlist-name-dialog .playlist-name-dialog__input').value = 'Queue Mix'`
+  )
+  await clickSelector(cdp, '.playlist-name-dialog__submit')
+  await cdp.waitFor(
+    'saved queue playlist appears in the sidebar',
+    `[...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')].some((item) => item.textContent.includes('Queue Mix'))`
+  )
+  await clickSelector(cdp, '#queue-close')
+  await cdp.waitFor(
+    'queue panel closes after saving the playlist',
+    `document.querySelector('#queue-panel').hidden === true`
   )
 
   runner.step('keyboard shortcut registry, overlay, and Escape layers')

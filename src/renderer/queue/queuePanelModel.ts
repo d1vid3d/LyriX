@@ -88,6 +88,8 @@ export function queueContextLabel(context: QueueContext | null): string {
       return 'Favorites'
     case 'recent':
       return 'Recently played'
+    case 'playlist':
+      return `Playlist · ${context.label}`
     default:
       return context.label || 'Queue'
   }

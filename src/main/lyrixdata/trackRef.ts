@@ -33,7 +33,7 @@ export type TrackRefResolution =
 
 const DURATION_TOLERANCE_SEC = 1
 
-function normalizeFingerprintText(value: string): string {
+export function normalizeFingerprintText(value: string): string {
   return value
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -41,6 +41,8 @@ function normalizeFingerprintText(value: string): string {
     .trim()
     .replace(/\s+/g, ' ')
 }
+
+export { DURATION_TOLERANCE_SEC }
 
 export function fingerprintKey(fingerprint: TrackFingerprint): string {
   return [

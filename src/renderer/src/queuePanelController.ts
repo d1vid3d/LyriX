@@ -14,6 +14,7 @@ export interface QueuePanelControllerDeps {
   /** Loads and plays the queue's current entry. */
   startCurrentTrack(): void
   toast(message: string): void
+  onSaveQueue(): void
   openRowMenu(row: QueuePanelEntryRow, position: MenuPosition): void
   onStateChange(): void
 }
@@ -62,6 +63,10 @@ export class QueuePanelController {
     if (this.deps.queue.clearUpcoming() > 0) {
       this.deps.toast(TOAST_MESSAGES.queueCleared)
     }
+  }
+
+  handleSaveQueue(): void {
+    this.deps.onSaveQueue()
   }
 
   handlePlayEntry(entryId: string): void {

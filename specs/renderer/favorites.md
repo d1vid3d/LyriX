@@ -44,8 +44,7 @@ shown:
 - unavailable / newer-version: matching blocked variants with a `Why?` action.
 
 `buildDataDisclaimerModel(reason)` owns the exact dialog messages. The read-only message includes the
-feature registry (`LYRIXDATA_FEATURES`, currently `["Favorites", "Play history"]`; playlists append
-later).
+feature registry (`LYRIXDATA_FEATURES`, currently `["Favorites", "Play history", "Playlists"]`).
 The disclaimer is a modal `role="dialog"` with `aria-modal="true"`, a Retry button that shows
 `Retrying…` and is disabled while in flight, and Close. It traps focus, closes on the backdrop or
 Escape (via the layer stack at priority 55), returns focus to the opener, and on a successful retry

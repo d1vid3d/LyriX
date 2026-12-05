@@ -49,6 +49,13 @@ export function moveDestinationForSlot(
   return base + adjusted
 }
 
+/** Destination for Alt+Arrow moves inside a simple ordered list. */
+export function reorderTarget(index: number, count: number, delta: -1 | 1): number | null {
+  const target = index + delta
+  if (index < 0 || target < 0 || target >= count) return null
+  return target
+}
+
 /** Destination for Alt+Arrow moves; only entries after the current one may move. */
 export function keyboardMoveTarget(
   entryIndex: number,

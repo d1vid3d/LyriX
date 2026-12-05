@@ -26,6 +26,7 @@ Everything lives in `<library>/LyrixData/` (case-insensitive directory name):
 | `library.json` | `{ version, libraryId, createdAt, writtenBy }`; `libraryId` is a random UUID kept stable. |
 | `favorites.json` | `{ version, items: [{ ref, addedAt }], writtenBy }`. |
 | `history.jsonl` | Append-only play log; see [main/history.md](history.md). |
+| `playlists/<playlistId>.json` | One file per playlist; see [main/playlists.md](playlists.md). |
 
 Every file has a numeric schema version and a `writtenBy` stamp
 `{ app: 'LyriX', appVersion, machineId, at }`. `machineId` is a random UUID created once in
@@ -72,6 +73,9 @@ creating anything. `LyrixDataStatus` is
 writable, libraryId, message }`. A symlinked `LyrixData` folder is refused as `read-only`.
 
 - `ensureCreated()` creates the folder, `README.txt`, and `library.json` on the first write only.
+- Playlist sub-path list/read/write/delete operations validate `playlists/<32 lowercase hex>.json`,
+  refuse a symlinked/non-directory playlists folder, share the write queue/generation guard, and
+  create the directory lazily. Details: [main/playlists.md](playlists.md).
 - `appendLine(file, line)` appends one complete line without creating the folder; `readTail` reads a
   bounded suffix; `clearLineFile` atomically replaces a line file with empty content. The library
   flag helpers read/write `historyRecording` while preserving unknown fields.

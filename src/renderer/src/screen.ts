@@ -1,4 +1,5 @@
 import type { Album, Track } from '../../shared/types'
+import type { PlaylistDetailView } from '../../shared/playlists'
 import { queryLibrary } from '../library/query'
 import type { ArtistItem, LibraryIndex, LibraryView, TrackItem } from '../library/query'
 import type { MenuPosition } from '../ui/contextMenu'
@@ -16,6 +17,13 @@ import type { FavoritesControllerState } from '../favorites/favoritesController'
 import type { FavoritesStatusModel } from '../favorites/favoritesStatusModel'
 import type { HistoryControllerState } from '../history/historyController'
 import type { HistoryEmptyModel, HistoryStatusModel } from '../history/historyStatusModel'
+import type { PlaylistList } from '../playlists/playlistList'
+import { buildPlaylistViewModel } from '../playlists/playlistViewModel'
+import type { PlaylistRowItem } from '../playlists/playlistViewModel'
+import type { PlaylistStatusModel } from '../playlists/playlistStatusModel'
+import { playlistSummaryText } from '../playlists/playlistStatusModel'
+import type { PlaylistView } from '../playlists/playlistView'
+import { formatTime } from './format'
 
 export interface NavigationReader {
   getActiveView(): LibraryView
@@ -33,6 +41,8 @@ export interface ScreenDeps {
   favoritesView: FavoritesView
   recentList: TracksList
   recentView: RecentView
+  playlistList: PlaylistList
+  playlistView: PlaylistView
   getFavoritesState(): FavoritesControllerState
   getFavoritesStatus(): FavoritesStatusModel
   getHistoryState(): HistoryControllerState
@@ -57,6 +67,20 @@ export interface ScreenDeps {
   onOpenArtistMenu(artist: ArtistItem, position: MenuPosition): void
   onOpenTrackRowMenu(item: TrackItem, index: number, play: () => void, position: MenuPosition): void
   onOpenAlbumTrackMenu(album: Album, track: Track, play: () => void, position: MenuPosition): void
+  onOpenPlaylistItemMenu?(item: PlaylistRowItem, position: MenuPosition, play: () => void): void
+  getPlaylistDetail?(id: string): PlaylistDetailView | null
+  loadPlaylistDetail?(id: string): Promise<PlaylistDetailView | null>
+  getPlaylistStatus?(): PlaylistStatusModel
+  onPlayPlaylist?(id: string): void
+  onShufflePlaylist?(id: string): void
+  onPlayPlaylistItem?(id: string, item: PlaylistRowItem): void
+  onRenamePlaylist?(id: string, name: string): void
+  onDeletePlaylist?(id: string): void
+  onExportPlaylist?(id: string): void
+  onRemoveMissingPlaylist?(id: string): void
+  onRemovePlaylistItem?(id: string, item: PlaylistRowItem): void
+  onMovePlaylistItem?(id: string, itemId: string, toIndex: number): void
+  onMissingDetail?(detail: DetailRef): void
   syncViewControls(): void
   syncSidebar?(): void
 }
@@ -94,9 +118,11 @@ export class ScreenController {
       this.deps.navigation.showSection(this.deps.elements[definition.detailSection])
       const found = definition.render(detail.id, {
         album: (id) => this.renderAlbumDetail(id),
-        artist: (name) => this.renderArtistDetail(name)
+        artist: (name) => this.renderArtistDetail(name),
+        playlist: (id) => this.renderPlaylistDetail(id, false)
       })
       if (!found) {
+        this.deps.onMissingDetail?.(detail)
         this.deps.navigation.popRoute()
         this.refresh()
       }
@@ -213,6 +239,67 @@ export class ScreenController {
     this.deps.tracksList.refreshHighlight()
     this.deps.favoritesList.refreshHighlight()
     this.deps.recentList.refreshHighlight()
+  }
+
+  /** Re-renders only the playlist detail after an optimistic reorder/remove, keeping scroll. */
+  refreshPlaylistView(preserveScroll = true): void {
+    const detail = this.deps.navigation.getDetail()
+    if (detail?.kind !== 'playlist') return
+    this.renderPlaylistDetail(detail.id, preserveScroll)
+  }
+
+  private renderPlaylistDetail(id: string, preserveScroll: boolean): boolean {
+    const detail = this.deps.getPlaylistDetail?.(id) ?? null
+    if (!detail) {
+      const load = this.deps.loadPlaylistDetail
+      if (load) {
+        void load(id).then((loaded) => {
+          const current = this.deps.navigation.getDetail()
+          if (current?.kind !== 'playlist' || current.id !== id) return
+          if (loaded) this.refresh()
+          else {
+            this.deps.onMissingDetail?.({ kind: 'playlist', id })
+            this.deps.navigation.popRoute()
+            this.refresh()
+          }
+        })
+      } else {
+        this.deps.onMissingDetail?.({ kind: 'playlist', id })
+        this.deps.navigation.popRoute()
+        this.refresh()
+      }
+      return true
+    }
+
+    const viewModel = buildPlaylistViewModel(
+      detail,
+      (trackId) => this.findTrackSource(trackId),
+      this.deps.getAppliedSearch()
+    )
+    const status = this.deps.getPlaylistStatus?.() ?? {
+      text: '',
+      tone: 'muted' as const,
+      showWhy: false,
+      whyReason: null
+    }
+
+    this.deps.playlistView.render({
+      detail,
+      status,
+      summaryText: playlistSummaryText(viewModel.trackCount, formatTime(viewModel.durationSec)),
+      coverUrl: viewModel.coverUrl,
+      hasPlayable: viewModel.playableRows.length > 0
+    })
+    this.deps.playlistList.render(viewModel.rows, preserveScroll)
+    return true
+  }
+
+  private findTrackSource(trackId: string): { track: Track; album: Album } | null {
+    for (const album of this.deps.getAlbums()) {
+      const track = album.tracks.find((item) => item.id === trackId)
+      if (track) return { track, album }
+    }
+    return null
   }
 
   private renderAlbumDetail(albumId: string): boolean {

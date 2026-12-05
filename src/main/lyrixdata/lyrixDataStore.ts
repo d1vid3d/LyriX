@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import type { LyrixDataStatus } from '../../shared/types'
+import type { PlaylistFile } from '../../shared/playlists'
+import { isValidPlaylistId } from '../../shared/playlists'
 import type { FsAdapter, FsFailureReason } from './fsAdapter'
 import { classifyFsError, isNotFound } from './fsAdapter'
 import {
@@ -18,6 +20,7 @@ import {
   LYRIXDATA_DIR_NAME,
   README_CONTENT
 } from './paths'
+import { PLAYLIST_FILE_VERSION, validatePlaylistFile } from './playlistsFormat'
 import { VersionedStore } from './versionedStore'
 
 export interface LyrixDataStoreOptions {
@@ -30,6 +33,9 @@ export interface LyrixDataStoreOptions {
 export type FavoritesFileWriteResult =
   { ok: true } | { ok: false; reason: FsFailureReason | 'newer-version' }
 
+export type PlaylistFileWriteResult =
+  { ok: true } | { ok: false; reason: FsFailureReason | 'newer-version' | 'not-found' }
+
 export type LineWriteResult =
   | { ok: true }
   | { ok: false; reason: FsFailureReason | 'newer-version' | 'not-created' | 'invalid' }
@@ -38,6 +44,15 @@ export interface HistoryRecordingRead {
   enabled: boolean
   newerVersion: boolean
 }
+
+export interface PlaylistFileRead {
+  value: PlaylistFile | null
+  newerVersion: boolean
+  /** True when a playlist file exists but neither it nor its .bak could be parsed. */
+  unreadable: boolean
+}
+
+const PLAYLISTS_DIR_NAME = 'playlists'
 
 const README_NAME = 'README.txt'
 const LIBRARY_NAME = 'library.json'
@@ -215,6 +230,11 @@ export class LyrixDataStore {
     return this.options.machineId
   }
 
+  /** WrittenBy stamp for a file owned by this store. */
+  makeWrittenBy(): ReturnType<typeof makeWrittenBy> {
+    return makeWrittenBy(this.options.appVersion, this.options.machineId)
+  }
+
   /** Reads the optional library.json flag; a missing flag uses DEFAULT_HISTORY_RECORDING. */
   async getHistoryRecording(): Promise<HistoryRecordingRead> {
     const store = this.libraryStore
@@ -379,6 +399,108 @@ export class LyrixDataStore {
     })
   }
 
+  /** Lists playlist file ids from the directory without creating anything. */
+  async listPlaylistIds(): Promise<string[]> {
+    const dirPath = this.dirPath
+    if (!dirPath) return []
+
+    const state = await this.playlistsDirState()
+    if (state !== 'ok') return []
+
+    try {
+      const entries = await this.options.fs.readdir(join(dirPath, PLAYLISTS_DIR_NAME))
+      return entries
+        .filter((entry) => !entry.isDirectory() && entry.name.toLowerCase().endsWith('.json'))
+        .map((entry) => entry.name.slice(0, -'.json'.length))
+        .filter((id) => isValidPlaylistId(id))
+    } catch (error) {
+      if (isNotFound(error)) return []
+      return []
+    }
+  }
+
+  async readPlaylistFile(id: string): Promise<PlaylistFileRead> {
+    const store = this.playlistStore(id)
+    if (!store) return { value: null, newerVersion: false, unreadable: false }
+    if ((await this.playlistsDirState()) === 'unsafe') {
+      return { value: null, newerVersion: false, unreadable: false }
+    }
+
+    const read = await store.read()
+    if (read.value) return { ...read, unreadable: false }
+
+    // Distinguish a missing file from an unreadable one for the list's skipped counter.
+    let exists: boolean
+    try {
+      exists = (await this.options.fs.stat(store.filePath)).isFile()
+    } catch {
+      exists = false
+    }
+    return { value: null, newerVersion: read.newerVersion, unreadable: exists }
+  }
+
+  async writePlaylistFile(id: string, file: PlaylistFile): Promise<PlaylistFileWriteResult> {
+    if (!isValidPlaylistId(id)) return { ok: false, reason: 'unavailable' }
+
+    const created = await this.ensureCreated()
+    if (!created) return this.failureFromStatus()
+
+    const generation = this.generation
+    return this.enqueue(async () => {
+      if (generation !== this.generation) return { ok: false, reason: 'unavailable' }
+
+      const store = this.playlistStore(id)
+      if (!store) return { ok: false, reason: 'unavailable' }
+      if ((await this.playlistsDirState()) === 'unsafe') {
+        return { ok: false, reason: 'read-only' }
+      }
+
+      const result = await store.write(file)
+      if (generation !== this.generation) return { ok: false, reason: 'unavailable' }
+      if (!result.ok) {
+        this.failWrite(result.reason, result.message)
+        return { ok: false, reason: result.reason }
+      }
+      return { ok: true }
+    })
+  }
+
+  /** Deletes a playlist file and its backup. The playlists directory itself is left in place. */
+  async deletePlaylistFile(id: string): Promise<PlaylistFileWriteResult> {
+    if (!isValidPlaylistId(id)) return { ok: false, reason: 'unavailable' }
+    if (this.status.state === 'read-only') return { ok: false, reason: 'read-only' }
+    if (this.status.state === 'newer-version') return { ok: false, reason: 'newer-version' }
+    if (this.status.state === 'unavailable') return { ok: false, reason: 'unavailable' }
+
+    const store = this.playlistStore(id)
+    if (!store) return { ok: false, reason: 'unavailable' }
+    if ((await this.playlistsDirState()) === 'unsafe') {
+      return { ok: false, reason: 'read-only' }
+    }
+    try {
+      if (!(await this.exists(store.filePath))) return { ok: false, reason: 'not-found' }
+    } catch (error) {
+      const reason = classifyFsError(error)
+      this.failWrite(reason, error instanceof Error ? error.message : String(error))
+      return { ok: false, reason }
+    }
+
+    const generation = this.generation
+    return this.enqueue(async () => {
+      if (generation !== this.generation) return { ok: false, reason: 'unavailable' }
+      try {
+        await this.options.fs.rm(store.filePath, { force: true })
+        await this.options.fs.rm(store.backupPath, { force: true })
+        return { ok: true }
+      } catch (error) {
+        if (generation !== this.generation) return { ok: false, reason: 'unavailable' }
+        const reason = classifyFsError(error)
+        this.failWrite(reason, error instanceof Error ? error.message : String(error))
+        return { ok: false, reason }
+      }
+    })
+  }
+
   /** Clears a cached failure/re-detects and retries the first-write creation. */
   async retry(): Promise<LyrixDataStatus> {
     const root = this.root
@@ -486,6 +608,30 @@ export class LyrixDataStore {
       fs: this.options.fs,
       validate: validateFavoritesFile
     })
+  }
+
+  private playlistStore(id: string): VersionedStore<PlaylistFile> | null {
+    const dirPath = this.dirPath
+    if (!dirPath || !isValidPlaylistId(id)) return null
+    return new VersionedStore<PlaylistFile>({
+      filePath: join(dirPath, PLAYLISTS_DIR_NAME, `${id}.json`),
+      currentVersion: PLAYLIST_FILE_VERSION,
+      fs: this.options.fs,
+      validate: validatePlaylistFile
+    })
+  }
+
+  private async playlistsDirState(): Promise<'ok' | 'missing' | 'unsafe'> {
+    const dirPath = this.dirPath
+    if (!dirPath) return 'missing'
+
+    try {
+      const stats = await this.options.fs.lstat(join(dirPath, PLAYLISTS_DIR_NAME))
+      if (stats.isSymbolicLink() || !stats.isDirectory()) return 'unsafe'
+      return 'ok'
+    } catch (error) {
+      return isNotFound(error) ? 'missing' : 'unsafe'
+    }
   }
 
   private enqueue<T>(operation: () => Promise<T>): Promise<T> {

@@ -105,6 +105,12 @@ export const DEFAULT_SHORTCUTS: readonly ShortcutDefinition[] = [
     keys: [{ key: 'f' }]
   },
   {
+    id: 'addToPlaylist',
+    label: 'Add current track to a playlist',
+    category: 'Playlists',
+    keys: [{ key: 'p', mod: true, shift: true }]
+  },
+  {
     id: 'showShortcuts',
     label: 'Show keyboard shortcuts',
     category: 'Help',

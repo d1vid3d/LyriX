@@ -17,6 +17,7 @@ export interface ToolbarDeps {
   leaveNowPlaying(): void
   showCurrentSection(): void
   renderLibraryView(view: LibraryView): void
+  refreshDetail?(): void
   saveUiState(): void
 }
 
@@ -113,6 +114,7 @@ export class ToolbarController {
 
     this.appliedSearch = search
     this.deps.renderLibraryView(this.deps.getActiveView())
+    this.deps.refreshDetail?.()
 
     if (wasNowPlaying) this.deps.showCurrentSection()
   }

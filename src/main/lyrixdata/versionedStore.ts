@@ -38,7 +38,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * go through a temp file, and keep the previous file as `.bak`.
  */
 export class VersionedStore<T extends VersionedValue> {
-  private readonly filePath: string
+  readonly filePath: string
   private readonly currentVersion: number
   private readonly fs: FsAdapter
   private readonly validate: (value: unknown) => value is T
