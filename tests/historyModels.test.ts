@@ -61,13 +61,13 @@ describe('history status and empty models', () => {
 
   it('builds the off/empty action and recorded-empty states', () => {
     expect(buildHistoryEmptyModel(recording(), false)).toEqual({
-      text: "History isn't being recorded for this library. Start recording",
+      text: "History isn't being recorded for this library.",
       startAction: true
     })
     expect(
       buildHistoryEmptyModel(recording({ enabled: true, status: 'recording' }), false)
     ).toEqual({
-      text: 'Nothing played yet.',
+      text: 'Play a track to start building the list.',
       startAction: false
     })
     expect(buildHistoryEmptyModel(recording({ enabled: true }), true)).toBeNull()

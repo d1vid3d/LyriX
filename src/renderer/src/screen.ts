@@ -55,6 +55,8 @@ export interface ScreenDeps {
   getSort(view: LibraryView): string
   emptyMessage(): string
   getCurrentTrackId(): string | null
+  isFavorite(trackId: string): boolean
+  onToggleFavorite(trackId: string): void
   onOpenAlbum(albumId: string): void
   onOpenArtist(artistName: string): void
   onPlayTrack(index: number): void
@@ -320,6 +322,8 @@ export class ScreenController {
         shuffleButton: this.deps.elements.albumShuffleButton,
         trackList: this.deps.elements.trackList,
         getCurrentTrackId: () => this.deps.getCurrentTrackId(),
+        isFavorite: (trackId) => this.deps.isFavorite(trackId),
+        onToggleFavorite: (trackId) => this.deps.onToggleFavorite(trackId),
         onPlayTrack: (albumItem, track) => this.deps.onPlayAlbumTrack(albumItem, track),
         onOpenTrackMenu: (albumItem, track, play, position) =>
           this.deps.onOpenAlbumTrackMenu(albumItem, track, play, position),

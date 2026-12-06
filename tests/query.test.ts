@@ -378,11 +378,11 @@ describe('view headings and search copy', () => {
       title: 'Recently played'
     })
 
-    expect(getSearchPlaceholder('albums')).toBe('Search album…')
-    expect(getSearchPlaceholder('artists')).toBe('Search artist…')
-    expect(getSearchPlaceholder('tracks')).toBe('Search track…')
-    expect(getSearchPlaceholder('favorites')).toBe('Search favorite…')
-    expect(getSearchPlaceholder('recent')).toBe('Search recently played…')
+    expect(getSearchPlaceholder('albums')).toBe('Search albums…')
+    expect(getSearchPlaceholder('artists')).toBe('Search artists…')
+    expect(getSearchPlaceholder('tracks')).toBe('Search tracks…')
+    expect(getSearchPlaceholder('favorites')).toBe('Search favorites…')
+    expect(getSearchPlaceholder('recent')).toBe('Search recent…')
     expect(getSearchLabel('recent')).toBe('Search recently played')
   })
 })

@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../src/appVersion'
 import { buildAppMenuModel } from '../menus/appMenuModel'
 import type { AppMenuCommand, AppMenuItem } from '../menus/appMenuModel'
 import { ContextMenu } from './contextMenu'
@@ -5,6 +6,7 @@ import { ContextMenu } from './contextMenu'
 export interface AppMenuDeps {
   trigger: HTMLButtonElement
   getState(): { canOpenFolder: boolean; canRescan: boolean }
+  getFolderName(): string | null
   isMac: boolean
   onSelect(command: AppMenuCommand): void
   /** Called before the menu opens so other floating menus can close themselves. */
@@ -20,6 +22,7 @@ export class AppMenu {
     this.deps = deps
     this.menu = new ContextMenu<AppMenuItem>({
       label: 'Application menu',
+      className: 'context-menu--app',
       onSelect: (item) => {
         if (item.command) deps.onSelect(item.command)
       },
@@ -44,13 +47,15 @@ export class AppMenu {
 
   private open(): void {
     const state = this.deps.getState()
+    const folderName = this.deps.getFolderName()
     const items = buildAppMenuModel({ ...state, isMac: this.deps.isMac })
     this.deps.trigger.setAttribute('aria-expanded', 'true')
     this.menu.show(
       items,
-      { anchor: this.deps.trigger },
+      { x: 10, y: 38 },
       {
         keepOpenOnOriginPointerDown: true,
+        footer: [APP_VERSION, 'local-first', ...(folderName ? [folderName] : [])],
         onClose: () => this.deps.trigger.setAttribute('aria-expanded', 'false')
       }
     )

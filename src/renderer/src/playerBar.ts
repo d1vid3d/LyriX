@@ -4,6 +4,7 @@ import { createFavoriteButton, updateFavoriteButton } from '../ui/favoriteButton
 import { artistNamesForTrack, renderArtistLinks } from './artistLinks'
 import type { AppElements } from './dom'
 import { formatTime, setCoverImage, smallCoverUrl } from './format'
+import { syncRangeFill } from './rangeFill'
 
 export interface PlayerBarDeps {
   elements: AppElements
@@ -43,6 +44,13 @@ export class PlayerBar {
       const album = this.deps.getAlbumForTrack(track)
       if (album) this.deps.onOpenAlbum(album.id)
     })
+    deps.elements.volumeSlider.addEventListener('input', () => {
+      syncRangeFill(deps.elements.volumeSlider)
+    })
+  }
+
+  syncVolumeFill(): void {
+    syncRangeFill(this.deps.elements.volumeSlider)
   }
 
   updateControls(): void {
@@ -87,10 +95,13 @@ export class PlayerBar {
     durationLabel.textContent = formatTime(duration)
     seekBar.max = String(duration)
     seekBar.disabled = false
+    syncRangeFill(seekBar)
   }
 
   syncTime(time: number): void {
-    this.deps.elements.seekBar.value = String(time)
+    const { seekBar } = this.deps.elements
+    seekBar.value = String(time)
+    syncRangeFill(seekBar)
     this.deps.elements.currentTimeLabel.textContent = formatTime(time)
   }
 
@@ -99,6 +110,7 @@ export class PlayerBar {
     seekBar.value = '0'
     seekBar.max = '0'
     seekBar.disabled = true
+    syncRangeFill(seekBar)
     currentTimeLabel.textContent = '0:00'
     durationLabel.textContent = '0:00'
   }

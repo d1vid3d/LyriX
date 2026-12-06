@@ -17,7 +17,7 @@ const DEFAULTS: Settings = {
   volume: 1,
   lastView: 'albums',
   sortByView: {},
-  sidebarWidth: 224,
+  sidebarWidth: 246,
   sidebarCollapsed: false,
   lyricPreference: 'sidecar',
   translationEnabled: false,
@@ -86,7 +86,7 @@ describe('loadSettings', () => {
       volume: 1,
       lastView: 'albums',
       sortByView: { tracks: 'title' },
-      sidebarWidth: 224,
+      sidebarWidth: 246,
       sidebarCollapsed: false,
       lyricPreference: 'sidecar',
       translationEnabled: false,
@@ -118,8 +118,8 @@ describe('loadSettings', () => {
     [20, 64],
     [999, 360],
     [180.6, 181],
-    [Number.NaN, 224],
-    [undefined, 224]
+    [Number.NaN, 246],
+    [undefined, 246]
   ] as Array<[unknown, number]>)('normalizes sidebarWidth %j to %j', (value, expected) => {
     expect(normalizeSidebarWidth(value)).toBe(expected)
   })
@@ -131,7 +131,7 @@ describe('loadSettings', () => {
 
     await writeJson({ sidebarCollapsed: false })
     const open = await loadSettings(settingsPath())
-    expect(open).toMatchObject({ sidebarWidth: 224, sidebarCollapsed: false })
+    expect(open).toMatchObject({ sidebarWidth: 246, sidebarCollapsed: false })
   })
 
   it('persists a dragged width and keeps the collapsed flag compatible', async () => {
@@ -294,7 +294,7 @@ describe('saveSettings', () => {
       volume: 0,
       lastView: 'albums',
       sortByView: { artists: 'name' },
-      sidebarWidth: 224,
+      sidebarWidth: 246,
       sidebarCollapsed: false,
       lyricPreference: 'sidecar',
       translationEnabled: false,

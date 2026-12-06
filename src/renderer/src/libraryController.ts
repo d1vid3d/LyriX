@@ -139,7 +139,8 @@ export class LibraryController {
       if (!this.libraryEventReceived) this.applySnapshot(snapshot)
     } catch (error) {
       console.error('[renderer] Could not load library', error)
-      this.deps.elements.statusLabel.textContent = 'Could not load the library.'
+      this.deps.elements.statusFolderLabel.textContent = 'Could not load the library.'
+      this.deps.elements.statusStatsLabel.textContent = ''
     }
   }
 
@@ -174,7 +175,8 @@ export class LibraryController {
       this.applySnapshot(snapshot)
     } catch (error) {
       console.error('[renderer] Open folder failed', error)
-      this.deps.elements.statusLabel.textContent = 'Could not open that folder.'
+      this.deps.elements.statusFolderLabel.textContent = 'Could not open that folder.'
+      this.deps.elements.statusStatsLabel.textContent = ''
       this.setScanning(false)
     }
   }
@@ -189,7 +191,8 @@ export class LibraryController {
       else this.setScanning(false)
     } catch (error) {
       console.error('[renderer] Rescan failed', error)
-      this.deps.elements.statusLabel.textContent = 'Could not rescan that folder.'
+      this.deps.elements.statusFolderLabel.textContent = 'Could not rescan that folder.'
+      this.deps.elements.statusStatsLabel.textContent = ''
       this.setScanning(false)
     }
   }
@@ -228,14 +231,16 @@ export class LibraryController {
     const { elements } = this.deps
 
     if (!this.folderName) {
-      elements.statusLabel.textContent = 'No folder selected'
+      elements.statusFolderLabel.textContent = 'No folder selected'
+      elements.statusStatsLabel.textContent = ''
       return
     }
 
     const trackCount = this.albums.reduce((count, album) => count + album.tracks.length, 0)
     const albumLabel = this.albums.length === 1 ? '1 album' : `${this.albums.length} albums`
     const trackLabel = trackCount === 1 ? '1 track' : `${trackCount} tracks`
-    elements.statusLabel.textContent = `${this.folderName} · ${albumLabel} · ${trackLabel}`
+    elements.statusFolderLabel.textContent = this.folderName
+    elements.statusStatsLabel.textContent = ` · ${albumLabel} · ${trackLabel}`
   }
 
   private detailExists(detail: DetailRef): boolean {

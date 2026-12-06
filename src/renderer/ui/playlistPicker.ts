@@ -61,7 +61,7 @@ export class PlaylistPicker {
     this.createInput.setAttribute('aria-label', 'New playlist name')
     this.createButton = document.createElement('button')
     this.createButton.type = 'button'
-    this.createButton.className = 'playlist-picker__create-button'
+    this.createButton.className = 'playlist-picker__create-button action-primary'
     this.createButton.textContent = 'Create'
     this.createButton.addEventListener('click', () => this.commitCreate())
     this.createInput.addEventListener('keydown', (event) => {

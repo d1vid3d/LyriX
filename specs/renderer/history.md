@@ -43,8 +43,8 @@ The tracker's `onCounted` is wired directly to `historyController.record`.
 
 `buildHistoryEmptyModel(recording, hasItems)`:
 
-- not enabled: "History isn't being recorded for this library. Start recording" + Start action.
-- enabled but empty: "Nothing played yet."
+- not enabled: "History isn't being recorded for this library." + Start action.
+- enabled but empty: "Play a track to start building the list."
 
 `formatRelativePlayedAt(at, nowMs, locale?)` returns `Just now`, `N min ago`, `Today HH:MM`,
 `Yesterday`, or a locale date. `formatHistoryMeta` prepends `N play(s) ·`.
@@ -57,9 +57,9 @@ uses the normal matcher. `buildLibraryIndex(albums, favorites?, history?)` takes
 the registry stays DOM-free.
 
 `RecentView` renders the status/action toolbar (`Play`, `Shuffle`, Record-history toggle, Clear
-history, optional
-`Why?`, status line), a virtualized `TracksList` with its optional meta slot (`N plays · relative`),
-the empty state, and a Start-recording button. Play/Shuffle queue the visible list with the new
+history, optional `Why?`, status line), a virtualized `TracksList` with its optional meta slot
+(`N plays · relative`), and a structured empty state (`HISTORY` eyebrow, title, body, Start recording,
+and the mono version/local-first/folder strip). Play/Shuffle queue the visible list with the new
 `{ kind: 'recent', label: 'Recently played' }` context. The playing-row highlight refreshes on every
 track change, including when playback starts from the Recent view itself. Clear history opens the
 confirmation modal; Escape/backdrop cancel.

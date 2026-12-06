@@ -20,7 +20,7 @@ albums.
 | `LibraryCache` | `version`, `folder`, `tracks: Record<absolutePath, CachedTrack>`. |
 | `UiState` | `lastView`, `sortByView`. |
 | `Settings` | `UiState` + `lastFolder`, `volume`, `sidebarWidth`, `sidebarCollapsed`, `lyricPreference`, `translationEnabled`, `translationLanguage`, `shuffle`, `repeat`. |
-| `Sidebar width constants` | `SIDEBAR_MIN_WIDTH` (64), `SIDEBAR_DEFAULT_WIDTH` (224), `SIDEBAR_MAX_WIDTH` (360), shared by settings normalization and the renderer. |
+| `Sidebar width constants` | `SIDEBAR_MIN_WIDTH` (64), `SIDEBAR_DEFAULT_WIDTH` (246), `SIDEBAR_MAX_WIDTH` (360), shared by settings normalization and the renderer. |
 | `ArtistSplitPolicy` | Data-driven credit rule: `enabled`, `separators`, `keepPrefixes`, `keepSuffixes`; defaults live in `src/shared/artistNames.ts` and main selects the active policy. |
 | `RepeatMode` | `"off"`, `"all"`, or `"one"` (shared by settings and the renderer queue). |
 | `QueueContext` | `kind` (`album`/`artist`/`tracks`/`search`/`favorites`/`recent`/`playlist`/`other`) and `label`; shared because the session serializes it. |

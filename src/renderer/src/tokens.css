@@ -1,0 +1,121 @@
+@font-face {
+  font-family: 'Geist';
+  src: url('../assets/fonts/Geist-Variable.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('../assets/fonts/GeistMono-Variable.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Typography */
+  --font-ui: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-size-9: 9px;
+  --font-size-10: 10px;
+  --font-size-11: 11px;
+  --font-size-12: 12px;
+  --font-size-13: 13px;
+  --font-size-14: 14px;
+  --font-size-19: 19px;
+  --font-size-20: 20px;
+  --font-size-22: 22px;
+  --font-size-24: 24px;
+  --font-size-28: 28px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --leading-ui: 1.5;
+  --leading-title: 1.15;
+  --tracking-title: -0.01em;
+  --tracking-tag: 0.08em;
+
+  /* Surfaces */
+  --canvas: #040506;
+  --ink: #090a0c;
+  --obsidian: #121316;
+  --graphite: #1b1c1e;
+
+  --panel-stack: rgba(0, 0, 0, 0.45) 0px 10px 40px 0px;
+  --lift-stack: rgba(0, 0, 0, 0.03) 0px 7px 3px 0px, rgba(0, 0, 0, 0.25) 0px 4px 4px 0px;
+
+  /* Text */
+  --white: #ffffff;
+  --mist: #e6e6e6;
+  --ash: #9c9c9d;
+  --smoke: #6a6b6c;
+  --slate: #2f3031;
+  --iron: #454647;
+  --steel: #606060;
+
+  /* Lines */
+  --hairline: #1a1c1e;
+  --border: #363739;
+  --row-divider: rgba(255, 255, 255, 0.04);
+
+  /* Accent */
+  --coral: #ff4040;
+  --coral-hush: #452324;
+
+  /* Status */
+  --color-info: #56c2ff;
+  --color-success: #59d499;
+  --color-warning: #d29922;
+  --color-error: #ff4040;
+
+  /* Derived tint surfaces */
+  --well-03: rgba(255, 255, 255, 0.03);
+  --well-05: rgba(255, 255, 255, 0.05);
+  --well-06: rgba(255, 255, 255, 0.06);
+  --well-08: rgba(255, 255, 255, 0.08);
+  --well-09: rgba(255, 255, 255, 0.09);
+  --selection: rgba(255, 64, 64, 0.3);
+  --scrim: rgba(4, 5, 6, 0.5);
+  --translation-dim: #3c3e40;
+  --mask-solid: #000000;
+
+  /* Radii */
+  --radius-6: 6px;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-20: 20px;
+  --radius-pill: 9999px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --gutter: 10px;
+
+  /* Layers */
+  --z-overlay: 60;
+  --z-queue: 65;
+  --z-popover: 70;
+  --z-app-menu: 75;
+  --z-modal: 80;
+  --z-tooltip: 90;
+  --z-toast: 90;
+
+  /* Shell */
+  --app-bar-height: 34px;
+  --sidebar-width: 246px;
+  --sidebar-min-width: 64px;
+  --sidebar-max-width: 360px;
+  --player-height: 78px;
+  --queue-width: 336px;
+  --queue-bottom: calc(var(--player-height) + 20px);
+}

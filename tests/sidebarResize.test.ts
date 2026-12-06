@@ -24,7 +24,7 @@ describe('sidebar width model', () => {
     expect(isCompactSidebar(64)).toBe(true)
     expect(isCompactSidebar(SIDEBAR_COMPACT_WIDTH - 1)).toBe(true)
     expect(isCompactSidebar(SIDEBAR_COMPACT_WIDTH)).toBe(false)
-    expect(isCompactSidebar(224)).toBe(false)
+    expect(isCompactSidebar(246)).toBe(false)
   })
 
   it('snaps released widths below the compact threshold to the rail', () => {

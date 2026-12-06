@@ -1,24 +1,7 @@
-:root {
-  --shortcut-overlay-z-index: 35;
-  --shortcut-overlay-backdrop: rgba(0, 0, 0, 0.55);
-  --shortcut-overlay-width: min(640px, 92vw);
-  --shortcut-overlay-max-height: 82vh;
-  --shortcut-overlay-padding: 18px 20px;
-  --shortcut-overlay-radius: 12px;
-  --shortcut-overlay-background: var(--panel);
-  --shortcut-overlay-border: var(--border);
-  --shortcut-overlay-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  --shortcut-overlay-muted: var(--muted);
-  --shortcut-overlay-key-background: #2a2a30;
-  --shortcut-overlay-key-border: #3a3a42;
-  --shortcut-overlay-key-radius: 4px;
-  --shortcut-overlay-key-padding: 2px 6px;
-}
-
 .shortcut-overlay {
   position: fixed;
   inset: 0;
-  z-index: var(--shortcut-overlay-z-index);
+  z-index: var(--z-modal);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -31,20 +14,23 @@
 .shortcut-overlay__backdrop {
   position: absolute;
   inset: 0;
-  background: var(--shortcut-overlay-backdrop);
+  background: var(--scrim);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .shortcut-overlay__dialog {
   position: relative;
   display: flex;
   flex-direction: column;
-  width: var(--shortcut-overlay-width);
-  max-height: var(--shortcut-overlay-max-height);
-  padding: var(--shortcut-overlay-padding);
-  border: 1px solid var(--shortcut-overlay-border);
-  border-radius: var(--shortcut-overlay-radius);
-  background: var(--shortcut-overlay-background);
-  box-shadow: var(--shortcut-overlay-shadow);
+  width: min(560px, 92vw);
+  max-height: 74vh;
+  padding: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-16);
+  background: var(--ink);
+  box-shadow: var(--panel-stack);
   outline: none;
 }
 
@@ -55,30 +41,38 @@
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 10px;
-  border-bottom: 1px solid var(--shortcut-overlay-border);
 }
 
 .shortcut-overlay__title {
   margin: 0;
-  font-size: 16px;
-  font-weight: 600;
+  color: var(--white);
+  font-size: var(--font-size-20);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.01em;
 }
 
 .shortcut-overlay__close {
-  width: 30px;
-  padding: 4px 0;
-  border: 1px solid var(--shortcut-overlay-border);
-  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--shortcut-overlay-muted);
-  font-size: 16px;
-  line-height: 1;
+  color: var(--ash);
   cursor: pointer;
 }
 
 .shortcut-overlay__close:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text);
+  background: var(--obsidian);
+  color: var(--white);
+}
+
+.shortcut-overlay__close .icon {
+  width: 16px;
+  height: 16px;
 }
 
 .shortcut-overlay__body {
@@ -92,11 +86,13 @@
 
 .shortcut-overlay__group-title {
   margin: 0 0 6px;
-  color: var(--shortcut-overlay-muted);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  color: var(--smoke);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-10);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-tag);
   text-transform: uppercase;
+  user-select: none;
 }
 
 .shortcut-overlay__list {
@@ -108,23 +104,32 @@
 
 .shortcut-overlay__label {
   margin: 0;
-  font-size: 13px;
+  color: var(--mist);
+  font-size: var(--font-size-13);
 }
 
 .shortcut-overlay__chords {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
   margin: 0;
-  color: var(--shortcut-overlay-muted);
-  font-size: 11px;
+  color: var(--smoke);
+  font-size: var(--font-size-11);
   text-align: right;
   white-space: nowrap;
 }
 
 .shortcut-overlay__chords kbd {
-  padding: var(--shortcut-overlay-key-padding);
-  border: 1px solid var(--shortcut-overlay-key-border);
-  border-radius: var(--shortcut-overlay-key-radius);
-  background: var(--shortcut-overlay-key-background);
-  color: var(--text);
-  font-family: inherit;
-  font-size: 11px;
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-6);
+  background: var(--obsidian);
+  color: var(--mist);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-11);
+  line-height: 1.4;
+  white-space: nowrap;
 }

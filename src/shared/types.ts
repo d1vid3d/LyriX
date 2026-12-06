@@ -15,7 +15,7 @@ import type {
 
 /** Sidebar rail geometry shared by the renderer and settings normalization. */
 export const SIDEBAR_MIN_WIDTH = 64
-export const SIDEBAR_DEFAULT_WIDTH = 224
+export const SIDEBAR_DEFAULT_WIDTH = 246
 export const SIDEBAR_MAX_WIDTH = 360
 
 export interface Track {

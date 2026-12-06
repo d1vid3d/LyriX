@@ -1,9 +1,11 @@
 import type { HistoryRecordingState } from '../../../shared/types'
 import type { HistoryEmptyModel, HistoryStatusModel } from '../../history/historyStatusModel'
 import type { AppElements } from '../dom'
+import { APP_VERSION } from '../appVersion'
 
 export interface RecentViewDeps {
   elements: AppElements
+  getFolderName(): string | null
   onWhy(): void
   onPlay(): void
   onShuffle(): void
@@ -44,9 +46,34 @@ export class RecentView {
       ? 'Recording history'
       : 'Record history'
     elements.recentStartButton.hidden = empty === null || !empty.startAction
+    this.renderMeta(empty !== null)
   }
 
   destroy(): void {
     // Buttons live for the page lifetime; the composition root owns cleanup.
+  }
+
+  private renderMeta(visible: boolean): void {
+    const meta = this.deps.elements.recentEmptyMeta
+    if (!visible) {
+      meta.replaceChildren()
+      return
+    }
+
+    const parts = [APP_VERSION, 'local-first']
+    const folderName = this.deps.getFolderName()
+    if (folderName) parts.push(folderName)
+
+    const children: Node[] = []
+    parts.forEach((part, index) => {
+      if (index > 0) {
+        const separator = document.createElement('span')
+        separator.className = 'recent-empty__meta-separator'
+        separator.textContent = '|'
+        children.push(separator)
+      }
+      children.push(document.createTextNode(part))
+    })
+    meta.replaceChildren(...children)
   }
 }

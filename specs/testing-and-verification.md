@@ -17,11 +17,11 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run format:check` | Passes (Prettier, code and configuration only). |
 | `npm run lint` | Passes (ESLint flat config, including type-aware TypeScript rules). |
 | `npm run typecheck` | Passes (main/preload and renderer projects). |
-| `npm test` | 760 tests pass across 74 files. |
+| `npm test` | 762 tests pass across 75 files. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
-| `npm run test:e2e` | Passes; 196 smoke checks plus 9 multi-artist checks (Tier 1). |
+| `npm run test:e2e` | Passes; 195 smoke checks plus 9 multi-artist checks (Tier 1). |
 | `npm run test:e2e:full` | Passes; 161 checks (Tier 2 regression). |
-| `npm run test:e2e:visual` | Passes; 29 checks (Tier 3 visual). |
+| `npm run test:e2e:visual` | Passes; 31 checks (Tier 3 visual). |
 | `npm run dev` | Starts electron-vite and Electron. |
 
 ## Strategy
@@ -148,7 +148,7 @@ Three tiers drive the built app through raw Chrome DevTools Protocol (CDP). They
 | --- | --- | --- | --- |
 | 1 - smoke | `npm run test:e2e` | Scan, album open, playback, shuffle/repeat controls, queue panel/drag/context menus + icon-only header actions + Escape priority, album-card menu Go to artist, favorites not-created/ready states, first-write LyrixData files, Favorites view/empty state, heart removal, F shortcut, queue hearts, history off/opt-in, counted play append, Recent view/meta, immediate Recent highlight on playback, recent queue context, Clear confirmation, shortcuts overlay + Escape layering, Media Session metadata/state, line/word/plain lyrics, missing lyrics, line seek, live track changes, Now Playing open/close, search/view/scroll preservation, console cleanliness. | Required on every change. |
 | 2 — full | `npm run test:e2e:full` | Startup and cached settings, library metadata, transport wiring, volume persistence, rescan, relaunch, views/search/sort, virtualization with 600 tracks, renderer health. | Opt-in for risky refactors and broad regression coverage. |
-| 3 — visual | `npm run test:e2e:visual` | Word-flash highlighting plus player-bar button colors, sizes, icons, shuffle/repeat active states, and active/upcoming lyric states. | Optional after CSS/UI changes. |
+| 3 — visual | `npm run test:e2e:visual` | Word-flash highlighting, active-line sharpness/coral marker, player-bar button colors/sizes/icons, neutral shuffle/repeat states, and the mist play button. | Optional after CSS/UI changes. |
 
 Each script runs `npm run build` first. The harness layout is:
 
@@ -172,12 +172,11 @@ Each script runs `npm run build` first. The harness layout is:
   drag-region bar; per-view checks verify the Library eyebrow, Library title, and
   search placeholder, the sort menu's radio state, rescan and keyboard shortcuts through the
   application menu, and Settings/About opening as centered floating dialogs with focus/backdrop and
-  closing through Escape or their close button. Player-bar checks assert the new three-column layout:
-  queue toggle in the right block, exactly five centered transport buttons, the time/seek/duration
-  progress row, the 64px cover, the 420px card cap with a content-sized short card, and the heart +
-  chevron action group at the card edge. Responsive checks at 900/760/620px assert the bar stays one
-  96px row, volume hides first, the right block hides at 760px, and the card/center never overlap or
-  overflow. The Now Playing checks toggle the overlay from the card/chevron, verify the header owns
+  closing through Escape or their close button. Player-bar checks assert the floating three-region
+  layout: queue toggle in the right block, exactly five centered transport buttons, the
+  time/seek/duration progress row, the 44px cover, and the heart + chevron action group beside the
+  track text. Responsive checks at 900/760/620px assert the bar stays one 78px row, volume hides
+  first, the right block hides at 760px, and the card/center never overlap or overflow. The Now Playing checks toggle the overlay from the card/chevron, verify the header owns
   Close + Translation + source controls on one row, confirm the duplicate heart is gone, and verify
   the track title opens the album instead.
 - `tests/e2e/artists.mjs` - Tier 1 companion. Seeds `library-cache.json` with patched multi-artist

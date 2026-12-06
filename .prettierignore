@@ -1,6 +1,9 @@
 # Documentation stays hand-formatted; only code and configuration are formatted.
 *.md
 
+# Design-reference prototypes are hand-authored and ignored by git.
+analysis/
+
 # Generated output, dependencies, and agent tooling.
 .opencode/
 .vite/

@@ -1,5 +1,6 @@
 import type { MenuPosition } from '../../ui/contextMenu'
 import { createFavoriteButton } from '../../ui/favoriteButton'
+import { createIcon } from '../../ui/icons'
 import { attachMenuTrigger } from '../../ui/menuTrigger'
 import { createCover, formatTime, smallCoverUrl } from '../format'
 
@@ -165,7 +166,7 @@ export function createTrackRow(data: TrackRowData, actions: TrackRowActions): HT
     const remove = document.createElement('button')
     remove.type = 'button'
     remove.className = 'playlist-row-remove'
-    remove.textContent = '×'
+    remove.append(createIcon('close', 'playlist-row-remove-icon'))
     remove.setAttribute('aria-label', `Remove ${data.title} from playlist`)
     remove.title = 'Remove from playlist'
     remove.addEventListener('click', (event) => {

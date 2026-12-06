@@ -24,6 +24,7 @@ export class SortMenu {
     this.deps = deps
     this.menu = new ContextMenu<SortMenuItem>({
       label: 'Sort options',
+      className: 'context-menu--sort',
       onSelect: (item) => this.onSelect?.(item.sortKey),
       onOpen: () => deps.onOpen?.()
     })
@@ -47,6 +48,7 @@ export class SortMenu {
       items,
       { anchor },
       {
+        align: 'end',
         keepOpenOnOriginPointerDown: true,
         onClose: () => this.deps.onClose?.()
       }

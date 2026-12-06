@@ -267,7 +267,7 @@ export const VIEWS: ViewDefinitions = {
   albums: {
     label: 'Albums',
     eyebrow: 'Library',
-    searchPlaceholder: 'Search album…',
+    searchPlaceholder: 'Search albums…',
     defaultSort: 'title',
     sorts: {
       title: { label: 'Title', compare: compareAlbumTitle },
@@ -279,7 +279,7 @@ export const VIEWS: ViewDefinitions = {
   artists: {
     label: 'Artists',
     eyebrow: 'Library',
-    searchPlaceholder: 'Search artist…',
+    searchPlaceholder: 'Search artists…',
     defaultSort: 'name',
     sorts: {
       name: { label: 'Name', compare: (a, b) => compareText(a.name, b.name) },
@@ -293,7 +293,7 @@ export const VIEWS: ViewDefinitions = {
   tracks: {
     label: 'Tracks',
     eyebrow: 'Library',
-    searchPlaceholder: 'Search track…',
+    searchPlaceholder: 'Search tracks…',
     defaultSort: 'title',
     sorts: {
       title: { label: 'Title', compare: compareTrackTitle },
@@ -305,7 +305,7 @@ export const VIEWS: ViewDefinitions = {
   favorites: {
     label: 'Favorites',
     eyebrow: 'Library',
-    searchPlaceholder: 'Search favorite…',
+    searchPlaceholder: 'Search favorites…',
     defaultSort: 'recent',
     sorts: {
       recent: { label: 'Recently added', compare: compareFavoriteRecent },
@@ -318,7 +318,7 @@ export const VIEWS: ViewDefinitions = {
   recent: {
     label: 'Recently played',
     eyebrow: 'Library',
-    searchPlaceholder: 'Search recently played…',
+    searchPlaceholder: 'Search recent…',
     defaultSort: 'last',
     sorts: {
       last: { label: 'Last played', compare: compareRecentLastPlayed },

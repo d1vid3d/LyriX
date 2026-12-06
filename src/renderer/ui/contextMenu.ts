@@ -21,6 +21,10 @@ export interface MenuShowOptions {
   scrollTarget?: HTMLElement | null
   /** Keep the menu open when its own anchor is pressed, so the trigger click can toggle it. */
   keepOpenOnOriginPointerDown?: boolean
+  /** Align an anchored panel to the anchor's right edge instead of its left edge. */
+  align?: 'start' | 'end'
+  /** Optional non-interactive metadata strip rendered under the items. */
+  footer?: readonly string[]
 }
 
 export interface ContextMenuOptions<Item extends MenuItem> {
@@ -29,6 +33,8 @@ export interface ContextMenuOptions<Item extends MenuItem> {
   onOpen?(): void
   /** Accessible name for the floating menu. */
   label?: string
+  /** Optional variant class (app menu, sort dropdown, …). */
+  className?: string
 }
 
 const EDGE_PADDING = 8
@@ -52,7 +58,9 @@ export class ContextMenu<Item extends MenuItem = MenuItem> {
     this.options = options
 
     this.element = document.createElement('div')
-    this.element.className = 'context-menu'
+    this.element.className = options.className
+      ? `context-menu ${options.className}`
+      : 'context-menu'
     this.element.setAttribute('role', 'menu')
     this.element.setAttribute('aria-label', options.label ?? 'Context menu')
     this.element.hidden = true
@@ -77,11 +85,15 @@ export class ContextMenu<Item extends MenuItem = MenuItem> {
           ? document.activeElement
           : null
 
-    this.element.replaceChildren(...this.buildItems(items))
+    const children = this.buildItems(items)
+    if (options.footer && options.footer.length > 0) {
+      children.push(this.buildFooter(options.footer))
+    }
+    this.element.replaceChildren(...children)
     this.element.hidden = false
     this.openState = true
 
-    this.positionAt(position)
+    this.positionAt(position, options.align)
     this.bindTransientListeners(position, options)
     this.focusEdge('first')
     this.element.classList.add('context-menu--open')
@@ -170,7 +182,22 @@ export class ContextMenu<Item extends MenuItem = MenuItem> {
     })
   }
 
-  private positionAt(position: MenuPosition): void {
+  private buildFooter(parts: readonly string[]): HTMLElement {
+    const footer = document.createElement('div')
+    footer.className = 'context-menu__footer'
+    parts.forEach((part, index) => {
+      if (index > 0) {
+        const separator = document.createElement('span')
+        separator.className = 'context-menu__footer-separator'
+        separator.textContent = '|'
+        footer.append(separator)
+      }
+      footer.append(document.createTextNode(part))
+    })
+    return footer
+  }
+
+  private positionAt(position: MenuPosition, align?: 'start' | 'end'): void {
     this.element.style.setProperty('--context-menu-x', '0px')
     this.element.style.setProperty('--context-menu-y', '0px')
 
@@ -180,7 +207,7 @@ export class ContextMenu<Item extends MenuItem = MenuItem> {
 
     if ('anchor' in position) {
       const anchor = position.anchor.getBoundingClientRect()
-      left = anchor.left
+      left = align === 'end' ? anchor.right - rect.width : anchor.left
       top = anchor.bottom + ANCHOR_GAP
       if (top + rect.height > window.innerHeight - EDGE_PADDING) {
         top = anchor.top - rect.height - ANCHOR_GAP

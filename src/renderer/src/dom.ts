@@ -3,6 +3,8 @@ export interface AppElements {
 
   appMenuButton: HTMLButtonElement
   statusLabel: HTMLSpanElement
+  statusFolderLabel: HTMLSpanElement
+  statusStatsLabel: HTMLSpanElement
   progressLabel: HTMLSpanElement
   backButton: HTMLButtonElement
   forwardButton: HTMLButtonElement
@@ -47,7 +49,9 @@ export interface AppElements {
 
   recentView: HTMLElement
   recentScroll: HTMLDivElement
-  recentEmpty: HTMLParagraphElement
+  recentEmpty: HTMLDivElement
+  recentEmptyBody: HTMLParagraphElement
+  recentEmptyMeta: HTMLParagraphElement
   recentStatus: HTMLParagraphElement
   recentWhyButton: HTMLButtonElement
   recentPlayButton: HTMLButtonElement
@@ -136,6 +140,8 @@ export function getAppElements(): AppElements {
 
     appMenuButton: getElement<HTMLButtonElement>('app-menu-button'),
     statusLabel: getElement<HTMLSpanElement>('status'),
+    statusFolderLabel: getElement<HTMLSpanElement>('status-folder'),
+    statusStatsLabel: getElement<HTMLSpanElement>('status-stats'),
     progressLabel: getElement<HTMLSpanElement>('scan-progress'),
     backButton: getElement<HTMLButtonElement>('nav-back'),
     forwardButton: getElement<HTMLButtonElement>('nav-forward'),
@@ -180,7 +186,9 @@ export function getAppElements(): AppElements {
 
     recentView: getElement<HTMLElement>('recent-view'),
     recentScroll: getElement<HTMLDivElement>('recent-scroll'),
-    recentEmpty: getElement<HTMLParagraphElement>('recent-empty'),
+    recentEmpty: getElement<HTMLDivElement>('recent-empty'),
+    recentEmptyBody: getElement<HTMLParagraphElement>('recent-empty-body'),
+    recentEmptyMeta: getElement<HTMLParagraphElement>('recent-empty-meta'),
     recentStatus: getElement<HTMLParagraphElement>('recent-status'),
     recentWhyButton: getElement<HTMLButtonElement>('recent-why'),
     recentPlayButton: getElement<HTMLButtonElement>('recent-play'),

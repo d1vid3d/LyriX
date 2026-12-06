@@ -1,4 +1,5 @@
 import type { DataDisclaimerModel } from '../favorites/dataDisclaimerModel'
+import { createIcon } from './icons'
 
 export interface DataDisclaimerOptions {
   onRetry(): Promise<boolean>
@@ -44,7 +45,7 @@ export class DataDisclaimer {
     const close = document.createElement('button')
     close.type = 'button'
     close.className = 'data-disclaimer__close'
-    close.textContent = '×'
+    close.append(createIcon('close'))
     close.setAttribute('aria-label', 'Close')
     close.addEventListener('click', () => this.close())
     header.append(this.title, close)

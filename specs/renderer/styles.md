@@ -1,15 +1,11 @@
 # Styles and Visual Rules
 
-**Purpose:** theme variables and the presentation rules for the app shell, lyric view, Now Playing,
-source menu, and translation controls.
+**Purpose:** the design tokens, typography, icon system, and presentation rules for the app shell,
+library views, player, Now Playing, overlays, and dialogs.
 
-**Owning source paths:** `src/renderer/src/style.css`, `src/renderer/assets/`,
-`src/renderer/styles/lyrics.css`,
-`src/renderer/styles/lyricSourceMenu.css`, `src/renderer/styles/contextMenu.css`,
-`src/renderer/styles/queuePanel.css`, `src/renderer/styles/toast.css`,
-`src/renderer/styles/shortcutOverlay.css`, `src/renderer/styles/favorites.css`,
-`src/renderer/styles/dataDisclaimer.css`, `src/renderer/styles/history.css`,
-`src/renderer/styles/confirmDialog.css`, `src/renderer/styles/appPageDialog.css`.
+**Owning source paths:** `src/renderer/src/tokens.css`, `src/renderer/src/style.css`,
+`src/renderer/assets/fonts/`, `src/renderer/assets/icons/`, and the component sheets in
+`src/renderer/styles/`.
 
 **Last verified:** 2026-12-06 against LyriX 0.1.0.
 
@@ -20,238 +16,169 @@ source menu, and translation controls.
 [renderer/shortcuts.md](shortcuts.md), [renderer/favorites.md](favorites.md),
 [renderer/history.md](history.md), [renderer/ui-map.md](ui-map.md).
 
-## App shell and layout (`src/renderer/src/style.css`)
+## Design tokens (`src/renderer/src/tokens.css`)
 
-Theme variables (`--bg`, `--panel`, `--border`, `--text`, `--muted`, `--accent`), app bar,
-Library header, views, album grid, artist rows, track lists, detail views, floating dialogs,
-player bar, and scrollbars.
+`tokens.css` is imported before every component sheet. It contains the self-hosted `@font-face`
+declarations and all shared values:
 
-App bar: `--app-bar-height` is 48px (matched by the main-process title-bar overlay), with
-`--app-bar-gap`, `--app-bar-padding`, `--app-bar-search-width`,
-`--app-bar-search-min-width`, `--app-bar-search-height`, `--app-bar-search-font-size`, and
-`--app-bar-menu-size` for the layout. The bar is a three-column grid with equal side columns, so the
-search is centered in the window; the native caption buttons overlay the empty right column. The bar
-is the drag region (`-webkit-app-region: drag`); buttons/inputs are `no-drag`. macOS adds left/right
-traffic-light padding. The search wrapper is a positioned pill with a decorative magnifier icon.
-The app name, regular hyphen separator, and folder/count data are one muted 12px info style (same
-font, size, weight, and color); the name is not styled as branding.
+- Surfaces: `--canvas` `#040506`, `--ink` `#090a0c`, `--obsidian` `#121316`, `--graphite` `#1b1c1e`.
+- Text: `--white` `#ffffff`, `--mist` `#e6e6e6`, `--ash` `#9c9c9d`, `--smoke` `#6a6b6c`,
+  `--slate` `#2f3031`, plus the primary-button `--iron` `#454647` and disabled-input `--steel`
+  `#606060`.
+- Lines: `--hairline` `#1a1c1e`, `--border` `#363739` (small panels, kbd, input focus), and
+  `--row-divider` `rgba(255, 255, 255, 0.04)`.
+- Accent: `--coral` `#ff4040`, `--coral-hush` `#452324`. The coral allowlist is the logo, hearts,
+  seek fill, active lyric marker, dropdown/radio selection, text selection, and the native window
+  close hover. The queue's now-playing row title is the one app-specific exception required by the
+  queue contract.
+- Status: `--color-info`, `--color-success`, `--color-warning`, `--color-error` (reserved; error
+  doubles as coral).
+- Depth: `--panel-stack` (`rgba(0,0,0,0.45) 0 10px 40px`) for every floating panel and
+  `--lift-stack` for the primary action and play button only.
+- Radius: 6, 8, 12, 16, 20, and pill values. Spacing, type sizes/weights, and the z-ladder
+  (`60/65/70/75/80/90`) live here too.
+- Tint wells (`--well-03` through `--well-09`), `--selection`, `--scrim`, `--translation-dim`,
+  `--mask-solid`, and the shell sizes (`--app-bar-height: 34px`, `--player-height: 78px`,
+  `--sidebar-width: 246px`, `--queue-width: 336px`).
 
-Library header: `--collection-header-padding`, `--collection-eyebrow-size`,
-`--collection-eyebrow-spacing`, `--collection-title-size`, and `--sort-button-size` size the shared
-heading above list views. The eyebrow is the sidebar section label (`Library` or `Collection`), the
-title is the view heading, and the icon-only sort button sits at the right. The header is hidden for
-detail views and Now Playing. Favorites/Recently played keep only their status/action toolbar below
-it.
+Component CSS must consume these tokens; no component sheet contains a literal hex or rgb color.
 
-Sidebar geometry variables: `--sidebar-width` (live, default 224px), `--sidebar-min-width` (64px),
-`--sidebar-max-width` (360px), and the 6 px resizer column. The resizer draws a 1 px resting line and
-an accent line on hover, focus, and drag (`body.is-resizing-sidebar`); it uses `cursor: col-resize`
-and disables selection while dragging. The sidebar top row is space-between: brand mark/wordmark on
-the left, Back/Forward on the right. Expanded nav rows hide their `.sidebar__icon` and show text only;
-playlist cover thumbnails remain. Compact rails (below 184px) hide the whole top row (brand and
-Back/Forward), drop labels/headings/badges, and restore the nav icons. Rail rows are uniform 48 px
-squares: 24 px nav icons, or a 48 px playlist cover that fills the rail width with rounded corners
-and no extra padding. Below 900px the CSS forces the same rail and hides the resizer.
+## Typography
 
-Track lists: `--track-list-header-height`, `--track-list-header-font-size`,
-`--track-list-header-spacing`, `--track-list-header-action-width`, `--track-row-grid`, and
-`--track-row-grid-meta` define the sticky Title/Artist/Album header and the shared row grid.
-Tracks/Favorites use five columns (cover, title, artist, album, duration); Recently played adds the
-meta column. The header includes a trailing spacer matching the favorite button so its columns align
-with the rows.
+- `--font-ui` is Geist (400/500/600) for all proportional text. `--font-mono` is Geist Mono
+  (300/400/500) for numbers, durations, counts, versions, timestamps, eyebrows, badges, kbd chips,
+  and technical identifiers.
+- Both fonts are self-hosted variable woff2 assets under `assets/fonts/` with OFL licenses. There is
+  no font CDN or system-font fallback in the design.
+- The base body is 14px/1.5 with `-webkit-font-smoothing: antialiased`.
 
-Player bar layout: `--player-height` is 96px at every supported width and
-`--player-card-max-width` is 420px. The footer is a three-column grid with equal flexible side
-columns and a center column of `clamp(240px, 36vw, 500px)`. The left block is a padded track card
-that hugs its content up to 420px and is left-aligned, with a 64px cover, centered title/artist text,
-and a favorite heart + expand chevron at the right edge; short credits keep them next to the text,
-long credits ellipsize. The chevron is a 16px muted stroke icon, brightens with the card hover/focus
-state, and rotates 180° while Now Playing is open. The middle stacks the five transport buttons over
-`current-time / seek / duration`; the right holds the volume slider and queue toggle. At ≤900px the
-volume hides; at ≤760px the right block hides and the grid becomes `card | center`, with
-`overflow: hidden` clipping the outer edges below the minimum window width. The bar never stacks.
+## Icons
 
-## Lyric and Now Playing presentation (`src/renderer/styles/lyrics.css`)
+- The Untitled UI free pack is vendored as an inline symbol sprite in `index.html` and consumed with
+  `<use href="#ui-…">`.
+- Icons use a 24px viewBox, 2px stroke, round caps/joins, `fill: none`, `stroke: currentColor` (line
+  icons), and `fill: currentColor` for the filled transport glyphs. The free pack has no plain pause
+  glyph, so the pause symbol is a two-bar glyph in the same style.
+- Named icons cover the logo, nav, search, sort, queue actions, transport, hearts, close/remove, and
+  playlist actions. The logo path is inline and tinted with the coral token.
 
-All lyric and Now Playing presentation. Variables:
+## Base rules (`style.css`)
 
-Now Playing layout: `.now-playing-view` is a column with a fixed header row and a flexible body.
-The header is `space-between` (Close left, `.now-playing-toolbar` with Translation + lyric source
-right) and sits above the body. The body is a flex row with the 280px cover/meta column and the
-lyric column; below 820px it stacks. There is no favorite heart in this screen.
+- The canvas owns the page background; body text is white; panels use ink.
+- `::selection` uses the coral tint; scrollbars are 8px with a graphite thumb and slate hover.
+- `:focus-visible` uses a 1px neutral border outline, never the coral accent.
+- The titlebar, eyebrows, table headers, and covers disable user selection.
+- There are no keyframe animations; hover/motion is limited to the documented 0.12/0.15/0.2/0.25/0.3
+  transitions.
 
-Settings/About floating windows reuse the modal conventions from the shortcut overlay: a fixed
-full-viewport layer with a dim backdrop and a centered dialog. Variables at the top of
-`styles/appPageDialog.css` cover the z-index, backdrop, width, padding, radius, background, border,
-shadow, muted text, eyebrow, and description line height. The dialog has a header/title/close row and
-a scrollable body with the Lyrix eyebrow and placeholder description.
+## Shell and app bar
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `--lyric-font-size` | `20px` | Base lyric size. |
-| `--lyric-font-size-current` | `23px` | Current-line size. |
-| `--lyric-color-upcoming` | `#70707a` | Dim future lines/words. |
-| `--lyric-color-past` | `#55555d` | Past/ended lines. |
-| `--lyric-color-active` | `#f1f1f4` | Bright current-line text. |
-| `--lyric-color-sung` | `var(--accent)` | Sung words and fill. |
-| `--lyric-line-gap` | `14px` | Space between lines. |
-| `--lyric-translation-font-size` | `calc(var(--lyric-font-size) * 0.8)` | Translation size under each line. |
-| `--lyric-translation-color-upcoming` | `#5a5a63` | Dim future translations. |
-| `--lyric-translation-color-past` | `#45454c` | Past/ended translations. |
-| `--lyric-translation-color-active` | `#c9c9d2` | Current/overlapping translations. |
-| `--lyric-translation-gap` | `4px` | Space between a line and its translation. |
-| `--lyric-transition` | color/opacity/font-size/transform 180 ms ease | Line transitions. |
-| `--lyric-transition-fast` | color 120 ms linear | Segment transitions. |
+- `.app-shell` is a grid with a 34px titlebar, a `sidebar / 10px resizer / main` row, and a floating
+  player row. The sidebar and main panels have 10px outer gutters and 16px radius. All panels use
+  `--panel-stack`; no large panel has a border.
+- The titlebar is 34px of canvas with a 28px hamburger, an 11px mono path strip, and an absolutely
+  centered 300×24 search well. The well is a tinted 8px-radius surface with a 12px search icon and a
+  bare 12px input; focus brightens the well without adding a border. At ≤1200px the album/track
+  stats segment hides, at ≤1000px the well narrows to 220px, and at ≤900px the path hides.
+- The path strip keeps the app name, regular hyphen, folder, and counts in one mono/smoke style.
+- Sidebar: a 16px-radius ink panel with 20/22px top padding, 18px coral logo, 14/600 wordmark, 26px
+  history buttons, mono section tags, 13/500 nav rows, and mono 10px counts. Expanded library rows
+  are text-only; playlist cover thumbnails remain. The compact rail hides the top row and restores
+  24px icons and 48px playlist covers.
+- The resizer is a transparent 10px gutter. A slate line appears only on hover/focus/drag; the
+  large-panel border rule is not violated at rest.
 
-## Source menu and translation toggle (`src/renderer/styles/lyricSourceMenu.css`)
+## Library views
 
-Source chip and popover presentation. It defines its own variables at the top, all derived from the
-theme where possible: `--lsm-font-size`, `--lsm-small-font-size`, `--lsm-background`, `--lsm-border`,
-`--lsm-text`, `--lsm-muted`, `--lsm-accent`, `--lsm-warning`, `--lsm-hover`, `--lsm-badge-background`,
-`--lsm-radius`, `--lsm-radius-small`, `--lsm-radius-pill`, `--lsm-shadow`, `--lsm-padding`,
-`--lsm-row-padding`, `--lsm-gap`, `--lsm-popover-min-width`, `--lsm-popover-max-width`,
-`--lsm-popover-max-height`, `--lsm-z-index`, and `--lsm-disabled-opacity`.
+- Shared header: `LIBRARY` mono eyebrow, 24/600 title, 34px round sort trigger. The view padding is
+  24px 32px 48px. Favorites and Recently played keep their status/action row below the title; the
+  sort trigger remains on the title row, so those views use a two-row header rather than moving the
+  app's existing sort control.
+- Albums use an `auto-fill, minmax(176px, 1fr)` grid with 8px gaps. Cards are transparent at rest,
+  use obsidian hover, have 8px padding, 16px radius, 12px-radius covers, 13/600 titles, and a 12px
+  smoke `Artist · Year` line (the artist span keeps the plain artist text; the year is a separate
+  sibling).
+- Artists use borderless rows with 12px padding, obsidian hover, 14/600 name, and 12px smoke right
+  meta.
+- Tracks/Favorites use the virtual list as a bare table: a sticky 30px header with mono 10px
+  Title/Artist/Album labels, 36px covers, 13px titles, 12px ash artist/album cells, mono 11px
+  durations, and a reserved 40px heart column. Recently played adds the mono meta column before the
+  duration. Header padding and row padding align exactly.
+- Favorites and Recently played show their status line and actions on the second header row. The
+  Recently played empty state is a structured block: `HISTORY` eyebrow, 20/500 “Nothing played yet”,
+  a 14px smoke body, the primary Start recording action, and the mono `v… | local-first | <folder>`
+  strip.
+- Album detail uses a 200px cover, 24/600 title, inline `Artist · Year` line, Play/Shuffle actions,
+  and a 40/1fr/auto/32 tracklist grid with mono numbers and durations. The app keeps its existing
+  no-inline-back-control structure; sidebar history owns Back/Forward.
+- Playlist detail reuses the cover/heading/action language, a mono summary line, the shared track
+  rows with drag/remove variants, and a centered empty state.
 
-Menu visual rules:
+## Player bar (`style.css`)
 
-- The trigger is a quiet pill above the lyric scroller; the `Auto` tag is a small muted pill.
-- The popover is right-aligned under the chip, has a border/shadow, scrolls when taller than
-  `--lsm-popover-max-height`, and stays above the lyric area via `--lsm-z-index`.
-- Rows are comfortable padded radio rows; badges are small muted pills; the `In use` pill uses the
-  accent color; warning badges use `--lsm-warning`.
-- Disabled rows use `--lsm-disabled-opacity` and no hover/cursor affordance.
-- The Translation section reuses the preference-title styling, adds a small switch control
-  (`--lsm-switch-*`), a muted hint line, and the same row/badge visuals as sources. Language badges
-  are muted; alignment warnings reuse `--lsm-warning`.
-- The quick translation pill reuses the trigger padding/border/radius variables and uses the accent
-  color for its pressed (`aria-pressed="true"`) state.
-- Focus-visible outlines use the accent color on the chip, rows, preference options, translation
-  switch/rows, quick toggle, and Reload.
+- The player is a floating 78px ink panel with 16px radius, no border, and 16px inner padding. It has
+  a flexible left region, a 42% center region, and a flexible right region.
+- Left: 44px cover, 13/600 title, 12px ash artist, favorite heart, and 34px round expand/collapse
+  chevron. The title underlines on hover; the actions sit beside the text.
+- Center: five transport buttons (34px shuffle/prev/next/repeat, 38px play/pause) above the time /
+  seek / duration row. Times are mono 10px smoke in 38px columns.
+- Right: 110px volume pill and 34px queue toggle.
+- Seek and volume remain real range inputs for behavior, but are rendered as 4px pills: a
+  `--fill` percentage paints the coral seek fill or ash volume fill over a `rgba(255,255,255,0.08)`
+  track; the unfilled track brightens on hover. No native slider styling is exposed.
 
-## Context menu (`src/renderer/styles/contextMenu.css`)
+## Now Playing and lyrics (`styles/lyrics.css`)
 
-Floating menu presentation. Variables at the top: `--context-menu-x`, `--context-menu-y`,
-`--context-menu-z-index`, `--context-menu-min-width`, `--context-menu-max-width`,
-`--context-menu-padding`, `--context-menu-gap`, `--context-menu-radius`, `--context-menu-item-radius`,
-`--context-menu-item-padding`, `--context-menu-font-size`, `--context-menu-hint-size`,
-`--context-menu-background`, `--context-menu-border`, `--context-menu-hover`, `--context-menu-text`,
-`--context-menu-muted`, and `--context-menu-shadow`.
+- Header: ghost Close on the left; Translation and lyric-source ghost buttons on the right. The
+  header owns the controls and has no favorite heart. The source popover is positioned under its
+  trigger.
+- Body: 300px left column / 1fr lyrics column with a 56px gap. The art is 300px at 20px radius;
+  title 22/600, artist 14 ash, album 12 smoke.
+- Lyrics: 19px/500 smoke lines with 2.5px blur; hover peeks at `--ash` and 1px blur; the current
+  line is 28px/600 white and sharp with a coral 2px left marker. Translations are 12px dim text,
+  blurred with their line and ash when active. The lyric scroller reserves the marker gutter and
+  applies the vertical edge-fade mask.
+- Timed word lyrics keep the existing karaoke classes: current-line unsung words are white, sung
+  words use mist, and the active segment uses a left-to-right text-fill gradient between mist and
+  white. Plain documents are static, sharp, and non-seekable.
 
-The menu is `position: fixed` at the `--context-menu-x/y` custom properties (set by JS), sits above
-the queue panel and source menu, and animates in with a short fade/slide. Items are full-width
-buttons with hover and accent focus-visible states; disabled items dim and lose the pointer cursor;
-hints are small muted text; separators are 1 px inset lines. Items with `checked` reserve a
-`--context-menu-check-width` slot and use `--context-menu-check-color` for the check glyph; they are
-`menuitemradio` rows in the sort menu. Closing a menu clears its rendered items.
+## Lyric source menu (`styles/lyricSourceMenu.css`)
 
-## Queue panel (`src/renderer/styles/queuePanel.css`)
+- The trigger and quick translation toggle are ghost buttons, not outlined pills.
+- The popover is a 330px borderless ink panel at z 70 with a `--panel-stack` shadow, 20px padding,
+  and a scrollable max height.
+- Rows are 8px-radius, transparent until hover (border + obsidian), with a 14px radio, white label,
+  mono 11px detail, graphite badges, coral checked dot, and underlined In use text. Preference
+  options are 12px segmented buttons; the active state uses the 0.09 tint. The translation switch is
+  a small 6px-radius control; on is mist with an ink knob.
+- All focus rings are neutral.
 
-Slide-over presentation. Variables at the top: `--queue-panel-width`, `--queue-panel-z-index`,
-`--queue-panel-background`, `--queue-panel-border`, `--queue-panel-radius`, `--queue-panel-shadow`,
-`--queue-panel-header-padding`, `--queue-panel-row-height`, `--queue-panel-row-padding`,
-`--queue-panel-row-gap`, `--queue-panel-cover-size`, `--queue-panel-muted`,
-`--queue-panel-current-background`, `--queue-panel-hover`, `--queue-panel-insert-color`,
-`--queue-panel-insert-height`, and `--queue-panel-insert-top`, `--queue-panel-row-shift`,
-`--queue-panel-drag-x`, `--queue-panel-drag-y`, `--queue-panel-drag-width`,
-`--queue-panel-drag-transition`, `--queue-panel-ghost-background`,
-`--queue-panel-ghost-z-index`, `--queue-panel-action-size`, and `--queue-panel-action-icon-size`.
-The panel is absolutely positioned on the right edge of the content area, above the views and Now
-Playing but below the player bar and the lyric source menu. The header is fixed; the row area scrolls.
-Header actions are three 28 px icon-only buttons (floppy save, trash clear, X close) with accessible
-labels/tooltips and a shared hover/disabled treatment. Entry rows use a grid of drag handle / small
-cover / title+artist / duration / remove. The current row
-uses an accent left bar and tinted background; history rows dim. Section rows are uppercase muted
-labels with a count and optional chevron. The insertion indicator is a 2 px accent line positioned by
-`--queue-panel-insert-top`.
+## Queue drawer (`styles/queuePanel.css`)
 
-While dragging (`.queue-panel--dragging`), upcoming entry rows transition `transform` over
-`--queue-panel-drag-transition` and are individually shifted by `--queue-panel-row-shift` to open the
-drop hole; the source row (`.queue-entry--source`) is transparent but keeps its space. The floating
-clone (`.queue-drag-ghost`) is fixed at `--queue-panel-drag-x/y` with `--queue-panel-drag-width`, sits
-in a higher layer, and is non-interactive. Dragging also sets a grabbing cursor on the body.
+- Fixed at `top: 42px; right: 10px; bottom: 98px`, 336px wide, z 65, 16px radius, ink fill, no border.
+- Header: 14/600 context title, mono 10px summary, and 28px round save (floppy), clear (eraser), and
+  close (X) buttons.
+- The scroll area uses 56px virtual rows. Entries show a 16px grip, 36px cover, 12/600 title, 11px
+  ash artist, mono 11px duration, 22px heart, and 12px remove X. The current row is flat obsidian
+  with a coral title; history rows are at 0.45 opacity.
+- Section labels use the proportional 12/500 smoke style with `· count`, not mono uppercase.
+- Drag insertion is a 2px mist line; the drag ghost reuses the panel stack and radius.
 
-## Toasts (`src/renderer/styles/toast.css`)
+## Menus and overlays
 
-Variables: `--toast-bottom`, `--toast-z-index`, `--toast-padding`, `--toast-radius`,
-`--toast-background`, `--toast-border`, `--toast-shadow`, and `--toast-font-size`. The region is fixed
-bottom-center above the player bar, centered with a transform, and non-interactive. The single toast
-is a small dark pill with a border/shadow, truncates long text, and fades/slides in when shown. There
-is no toast stack.
+- App menu: fixed at 10/38, 250px wide, z 75, 8px padding, 16px radius, no border. Items are 8px/10px
+  rows with 13/500 mist text, obsidian hover, kbd-styled shortcut chips, hairline separators, and a
+  mono version/folder strip.
+- Sort menu: right-aligned to its trigger, min-width 150px, z 70. Checked rows use a coral ✓ and
+  white/600 text.
+- Generic right-click menus use the same ink panel and item styling at z 70.
+- Shortcuts modal: the only bordered panel; 560px wide, 74vh max, blurred `--scrim` backdrop, 20/600
+  title, grouped mono eyebrows and kbd chips, z 80.
+- Settings/About, data-disclaimer, confirmation, and playlist dialogs are borderless ink panels on
+  a `--scrim` backdrop at z 60. Toasts are graphite pills above the player; no dialog or toast has
+  the large-panel border.
 
-## Shortcuts overlay (`src/renderer/styles/shortcutOverlay.css`)
+## Verification
 
-Variables at the top: `--shortcut-overlay-z-index`, `--shortcut-overlay-backdrop`,
-`--shortcut-overlay-width`, `--shortcut-overlay-max-height`, `--shortcut-overlay-padding`,
-`--shortcut-overlay-radius`, `--shortcut-overlay-background`, `--shortcut-overlay-border`,
-`--shortcut-overlay-shadow`, `--shortcut-overlay-muted`, `--shortcut-overlay-key-background`,
-`--shortcut-overlay-key-border`, `--shortcut-overlay-key-radius`, and
-`--shortcut-overlay-key-padding`.
-
-The root is a fixed full-viewport layer with a dim backdrop and a centered dialog. The body scrolls
-inside the dialog; category headings are uppercase muted labels; each row is a two-column
-label/chords grid with `kbd` chips for the generated chord labels.
-
-## Favorites (`src/renderer/styles/favorites.css`)
-
-Variables at the top: `--favorite-size`, `--favorite-icon-size`, `--favorite-color`,
-`--favorite-color-on`, `--favorites-header-padding`, `--favorites-missing-border`, and
-`--favorites-missing-muted`.
-
-The heart is a borderless 28 px button; its inline SVG uses `currentColor`, fills only for
-`aria-pressed="true"`, and keeps a focus-visible ring. Tracks-view rows use a flex wrapper with the
-row button and heart as siblings; album-detail list items and queue rows place the heart next to the
-row. The Favorites view is a column with a fixed status/action toolbar (the shared Library header
-owns the title), a scrolling virtual list, an empty state, and a bordered missing section with a
-disclosure toggle.
-
-## Data disclaimer (`src/renderer/styles/dataDisclaimer.css`)
-
-Variables: `--data-disclaimer-z-index`, `--data-disclaimer-backdrop`, `--data-disclaimer-width`,
-`--data-disclaimer-padding`, `--data-disclaimer-radius`, `--data-disclaimer-background`,
-`--data-disclaimer-border`, `--data-disclaimer-shadow`, `--data-disclaimer-muted`, and
-`--data-disclaimer-warning`. The modal mirrors the shortcuts overlay: dim backdrop, centered dialog,
-header/close, message, warning-toned feature list, and right-aligned Retry/Close actions.
-
-## Recently played and confirmation (`history.css`, `confirmDialog.css`)
-
-`history.css` variables: `--recent-header-padding`, `--recent-muted`, `--recent-warning`,
-`--recent-error`, `--recent-meta-size`. It styles the Recent status/action toolbar (the shared
-Library header owns the title), the Record-history pressed state, the Clear button, the
-Start-recording action, and the optional `.track-row-meta` slot.
-
-`confirmDialog.css` variables: `--confirm-dialog-z-index`, `--confirm-dialog-backdrop`,
-`--confirm-dialog-width`, `--confirm-dialog-padding`, `--confirm-dialog-radius`,
-`--confirm-dialog-background`, `--confirm-dialog-border`, `--confirm-dialog-shadow`. It mirrors the
-disclaimer modal with a danger-toned Confirm button.
-
-## Lyric visual rules
-
-- Upcoming lines are dim; past lines are dimmer; the current line is full opacity, slightly larger,
-  and shifted right.
-- Ended primary lines are dimmed.
-- The current line's unsung words use `--lyric-color-active`, so the whole line reads as highlighted
-  while the accent fill sweeps through it.
-- Sung segments use `--lyric-color-sung`.
-- The active segment uses `background-clip: text` with a left-to-right gradient: sung color up to
-  `--progress`, active color after it. `-webkit-text-fill-color: transparent` reveals the gradient;
-  `color` stays opaque so leaving the active state never flashes dark.
-- `.lyric-translation` is a block under the line text, smaller, wrapping normally. It follows the
-  line state through ancestor classes: the current line is bright, other overlapping active lines
-  are slightly dimmer, and past/upcoming/ended translations stay dim. It inherits the line's
-  movement/scale and transitions through the DOM hierarchy.
-- Plain documents are static: no highlight, no seek cursor.
-- Now Playing uses a 280 px cover column beside the lyrics; at ≤ 820 px it stacks the cover/meta above
-  the lyrics.
-- The bottom-bar track target gets hover/focus styling and a pointer cursor.
-- Shuffle and Repeat share `.control-button`; their pressed state (`aria-pressed="true"`) uses the
-  accent border/text color. `.repeat-one-badge` is an absolutely positioned accent "1" shown only for
-  `data-repeat="one"`. Detail-view Play/Shuffle buttons reuse the header button styling.
-
-For lyric presentation, JavaScript never sets inline visual styles except the `--progress` custom
-property. Floating menu positions, the queue insertion indicator, drag ghost position, and row shift
-distances likewise use CSS custom properties (`--context-menu-x/y`, `--queue-panel-insert-top`,
-`--queue-panel-drag-x/y/width`, `--queue-panel-row-shift`). (The virtual list and layout code still
-set structural inline styles such as position, height, and transform.)
-
-Class names, `data-*` attributes, and ARIA roles are owned by [renderer/lyric-view.md](lyric-view.md),
-[renderer/lyric-source-menu.md](lyric-source-menu.md), and [renderer/ui-map.md](ui-map.md).
+The computed-style and visual checks are owned by
+[testing-and-verification.md](../testing-and-verification.md).

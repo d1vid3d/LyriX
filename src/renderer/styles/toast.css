@@ -1,19 +1,8 @@
-:root {
-  --toast-bottom: 84px;
-  --toast-z-index: 50;
-  --toast-padding: 8px 14px;
-  --toast-radius: 6px;
-  --toast-background: #26262a;
-  --toast-border: var(--border);
-  --toast-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-  --toast-font-size: 12px;
-}
-
 .toast-region {
   position: fixed;
-  bottom: var(--toast-bottom);
+  bottom: calc(var(--player-height) + 20px);
   left: 50%;
-  z-index: var(--toast-z-index);
+  z-index: var(--z-toast);
   display: flex;
   justify-content: center;
   max-width: min(90vw, 520px);
@@ -22,30 +11,14 @@
 }
 
 .toast {
-  padding: var(--toast-padding);
-  border: 1px solid var(--toast-border);
-  border-radius: var(--toast-radius);
-  background: var(--toast-background);
-  box-shadow: var(--toast-shadow);
-  color: var(--text);
-  font-size: var(--toast-font-size);
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--radius-8);
+  background: var(--graphite);
+  box-shadow: var(--panel-stack);
+  color: var(--mist);
+  font-size: var(--font-size-12);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.toast--visible {
-  animation: toast-in 120ms ease-out;
-}
-
-@keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }

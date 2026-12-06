@@ -40,12 +40,12 @@ focuses it, or recreates it when needed.
 ### Custom title bar
 
 The window is frameless in the app-bar sense: `titleBarStyle: 'hidden'` with `titleBarOverlay` on
-Windows/Linux keeps the native minimize/maximize/close controls over a 48 px overlay, and macOS uses
-`hiddenInset` traffic lights. The renderer's `.app-bar` is the drag region and a three-column grid:
-the menu/title starts left, the search is centered, and the native controls overlay the empty right
-column. Its interactive children are `no-drag`. The overlay height/colors are the `APP_BAR_*`
-constants in `window.ts` and must stay in sync with `--app-bar-height`/the app-bar theme in
-`src/renderer/src/style.css`. On Windows/Linux the default application menu is removed so no second
+Windows/Linux keeps the native minimize/maximize/close controls over a 34px overlay, and macOS uses
+`hiddenInset` traffic lights. The renderer's `.app-bar` is the drag region: the menu/title starts
+left, the search is absolutely centered, and the native controls overlay the right side. Its
+interactive children are `no-drag`. The overlay height/colors are the `APP_BAR_*` constants in
+`window.ts` and must stay in sync with `--app-bar-height`/the app-bar theme in
+`src/renderer/src/tokens.css`. On Windows/Linux the default application menu is removed so no second
 menu bar or native reload/open accelerator competes with the app's own shortcuts; macOS keeps its
 application menu.
 

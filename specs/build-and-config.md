@@ -37,15 +37,16 @@ level.
 
 UNVERIFIED/POSSIBLY STALE: the original §5 script table listed only the first seven scripts above.
 `package.json` also defines `package` and `make`, and `forge.config.js` configures an asar package
-with a Squirrel maker for Windows. The original §18 claim that there is “no packaging/distribution
+with a Squirrel maker for Windows and copies the Geist OFL and Untitled UI license files to
+`resources/`. The original §18 claim that there is “no packaging/distribution
 configuration” is therefore stale; see [known-limitations.md](known-limitations.md).
 
 ## Linting
 
 `eslint.config.mjs` uses the flat config format with `@eslint/js`,
 `typescript-eslint`, and `globals`. `npm run lint` lints the repository and fails on errors or
-warnings; generated output (`build/`, `out/`, `.vite/`, `graphify-out/`) and binary E2E fixtures
-are ignored.
+warnings; generated output (`build/`, `out/`, `.vite/`, `graphify-out/`), binary E2E fixtures, and
+the ignored `analysis/` reference prototypes are ignored.
 
 - `src/**/*.ts` and `electron.vite.config.ts` run the typescript-eslint
   `recommendedTypeChecked` rules using the `tsconfig.node.json` and `tsconfig.web.json`
@@ -72,7 +73,7 @@ existing style: no semicolons, single quotes, 100-column lines, no trailing comm
 
 `.prettierignore` scopes formatting to code and configuration. It excludes Markdown (`*.md`),
 generated output (`build/`, `out/`, `.vite/`, `graphify-out/`), dependencies, agent tooling
-(`.opencode/`), the lockfile, and binary E2E fixtures. `specs/`, `README.md`, and `AGENTS.md` stay
+(`.opencode/`), the lockfile, binary E2E fixtures, and the ignored `analysis/` reference prototypes. `specs/`, `README.md`, and `AGENTS.md` stay
 hand-formatted.
 
 ## Continuous integration
@@ -90,8 +91,8 @@ runner. Packaging and installer generation are separate from the verification wo
 
 - `tsconfig.node.json` — ES2022, `moduleResolution: Bundler`, Node + electron-vite types; includes
   `src/main/**`, `src/preload/**`, `src/shared/**`, and the Vite config.
-- `tsconfig.web.json` — ES2022 + DOM libs, Vite client types; includes `src/renderer/**/*.ts`,
-  `src/preload/*.d.ts`, `src/shared/**`.
+- `tsconfig.web.json` - ES2022 + DOM libs, Vite client types, JSON modules (for the build-time app
+  version); includes `src/renderer/**/*.ts`, `src/preload/*.d.ts`, `src/shared/**`.
 - `tsconfig.json` — solution file with project references.
 - Strict mode, `isolatedModules`, `verbatimModuleSyntax`, and `skipLibCheck` are enabled.
 

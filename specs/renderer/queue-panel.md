@@ -59,10 +59,11 @@ and rebuilds the model on every change. It translates DOM intents into queue mut
 
 ## Panel DOM (`src/renderer/ui/queuePanel.ts`)
 
-The panel is an `<aside id="queue-panel">` inside `main.content`. It is positioned absolutely over the
-content and Now Playing areas but remains under the player bar; the lyric source menu stays above it.
-It contains a header (context label, count/duration summary, floppy save, trash clear, and X close
-icon buttons) and one scroll container.
+The panel is an `<aside id="queue-panel">` inside `main.content`. It is fixed at 42px from the top,
+10px from the right, and 98px from the bottom (the 78px player bar plus its 10px gutters), so it
+overlays the content and Now Playing areas while staying above the player bar; the lyric source menu
+stays above it. It contains a header (context label, count/duration summary, floppy save, eraser
+clear, and X close icon buttons) and one scroll container.
 Rows render through the shared `VirtualList` with the fixed 56 px row height, so a 2000+ entry queue
 keeps a bounded DOM. On queue updates while open, `VirtualList.setItems(rows, { preserveScroll: true })`
 keeps the current scroll offset; the current entry is scrolled into view only when the panel opens.

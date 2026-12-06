@@ -35,7 +35,7 @@ export class PlaylistImportResultDialog {
     actions.className = 'playlist-import-result__actions'
     const close = document.createElement('button')
     close.type = 'button'
-    close.className = 'playlist-import-result__close'
+    close.className = 'playlist-import-result__dismiss'
     close.textContent = 'Close'
     close.addEventListener('click', () => this.shell.close())
     this.openButton = document.createElement('button')

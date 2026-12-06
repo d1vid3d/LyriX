@@ -1,3 +1,4 @@
+import './tokens.css'
 import './style.css'
 import '../styles/lyrics.css'
 import '../styles/lyricSourceMenu.css'
@@ -301,6 +302,7 @@ const favoritesView = new FavoritesView({
 const recentList = new TracksList({
   scroll: elements.recentScroll,
   empty: elements.recentEmpty,
+  emptyBody: elements.recentEmptyBody,
   rowHeight: TRACK_ROW_HEIGHT,
   emptyMessage: () =>
     buildHistoryEmptyModel(historyController.getState().recording, false)?.text ??
@@ -319,6 +321,7 @@ const recentList = new TracksList({
 
 const recentView = new RecentView({
   elements,
+  getFolderName: () => library?.getFolderName() ?? null,
   onWhy: () => {
     const status = buildHistoryStatusModel(historyController.getState().recording)
     if (status.whyReason) {
@@ -445,7 +448,8 @@ transport = new TransportController({
   getSearchText: () => toolbar.getAppliedSearch(),
   setLyricsTrack: (trackId) => lyricsController.setTrack(trackId),
   setStatus: (text) => {
-    elements.statusLabel.textContent = text
+    elements.statusFolderLabel.textContent = text
+    elements.statusStatsLabel.textContent = ''
   },
   saveVolume: (volume) => void window.library.saveVolume(volume),
   savePlaybackSettings: (settings) => {
@@ -539,6 +543,8 @@ screen = new ScreenController({
   getSort: (view) => toolbar.getSort(view),
   emptyMessage: () => library.emptyMessage(),
   getCurrentTrackId: () => transport.getCurrentTrack()?.id ?? null,
+  isFavorite: (trackId) => favoritesController.isFavorite(trackId),
+  onToggleFavorite: (trackId) => void favoritesController.toggle(trackId),
   onOpenAlbum: (albumId) => navigation.openAlbum(albumId),
   onOpenArtist: (artistName) => navigation.openArtist(artistName),
   onPlayTrack: (index) => transport.playVisibleTrack(index),
@@ -628,6 +634,7 @@ library = new LibraryController({
   applySettings: (settings) => {
     engine.setVolume(settings.volume)
     elements.volumeSlider.value = String(settings.volume)
+    playerBar.syncVolumeFill()
     queue.setShuffle(settings.shuffle)
     queue.setRepeat(settings.repeat)
     sidebarWidth = settings.sidebarWidth
@@ -666,6 +673,7 @@ appMenu = new AppMenu({
     canOpenFolder: library.canOpenFolder(),
     canRescan: library.canRescan()
   }),
+  getFolderName: () => library.getFolderName(),
   onOpen: () => closeFloatingMenus(),
   onSelect: (command) => {
     switch (command) {

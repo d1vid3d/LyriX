@@ -16,16 +16,17 @@ and components named below.
 
 - **Shell** — `.app-shell` CSS grid with `header`, `sidebar`, `resizer`, `main`, and `player` areas.
 - **App bar** — application-menu trigger, `Lyrix - <folder> · N albums · N tracks` info text
-  (same font/size/color for the name, hyphen, and data) plus scan progress, and the centered scoped
-  search box. The bar is the window drag region; the native caption buttons overlay the empty right
-  column. Back/Forward live in the sidebar; the segmented view switcher is gone.
+  (same font/size/color for the name, hyphen, and data; folder and counts are separate spans so the
+  stats can collapse) plus scan progress, and the centered scoped search box. The bar is the window
+  drag region; the native caption buttons overlay the right side. Back/Forward live in the sidebar;
+  the segmented view switcher is gone.
 - **Library header** — shared `LIBRARY` + view title heading with the icon-only sort
   menu, shown only for Albums, Artists, Tracks, Favorites, and Recently played.
 - **Sidebar** — draggable `<aside>` with a brand row (logo mark + “Lyrix” wordmark and Back/Forward)
   and a `<nav aria-label="Library navigation">` rendered from the navigation registry: one Library
   section (Albums, Artists, Tracks, Favorites, Recently played) and a dynamic Playlists section.
   Expanded rows are text-only (playlist covers stay visible); the compact rail restores the nav
-  icons. A 6 px separator drags the width from the 64 px rail to 360 px; below 184 px the row labels
+  icons. A 10px transparent separator drags the width from the 64px rail to 360px; below 184px the row labels
   and the whole top row (brand + Back/Forward) hide, and each rail row becomes a 48 px square
   with a 24 px icon or a 48 px playlist cover. Playlist items carry a square
   thumbnail (custom cover, else first-track album art, else the playlist icon), a track-count
@@ -41,10 +42,10 @@ and components named below.
   missing-favorites section.
 - **Recently played view** - status/action toolbar (the shared Library header owns the title),
   Record-history toggle, Clear history, Play/Shuffle, a virtualized history list with the same
-  column header plus a play-count/relative-time meta column, and off/empty states with a
-  Start-recording action.
-- **Album detail** — cover, title/artist/year, Play and Shuffle, ordered track list (no inline
-  Back button; sidebar Back/Forward handle history).
+  column header plus a play-count/relative-time meta column, and a structured empty state
+  (`HISTORY` eyebrow, title, body, Start recording, mono version/folder strip).
+- **Album detail** — cover, title/artist/year, Play and Shuffle, ordered track list with per-row
+  hearts (no inline Back button; sidebar Back/Forward handle history).
 - **Artist detail** — artist name/counts, Play and Shuffle, album grid (no inline Back button).
 - **Playlist detail** - cover button with a Change cover overlay, inline-editable name,
   summary/status, Play/Shuffle/More, a virtualized playlist list with drag/remove/missing variants,
@@ -55,16 +56,13 @@ and components named below.
 - **Settings / About floating windows** — shared `ModalShell` dialogs with a backdrop, header title,
   close button, Lyrix eyebrow, and placeholder description. They float over the current library
   view without changing navigation or the active sidebar item.
-- **Queue panel** — slide-over inside the content area with context/summary header, icon-only floppy
-  save / trash clear / X close actions, Now playing/Next up/History sections, and a virtualized entry
-  list.
-- **Player bar** - three-column footer: 64px cover with centered title/artist and a heart + expand
-  chevron at the right edge, on the left; five transport buttons centered above
-  current-time/seek/duration; volume and the queue toggle on the right. The card toggles Now
-  Playing, the track title opens the album, and the chevron is the keyboard toggle. The card hugs its
-  content up to 420px and stays left-aligned; short credits keep the actions beside the text, long
-  credits ellipsize. The bar stays one row: volume hides at ≤900px, and the right block hides at
-  ≤760px so the card reclaims the space.
+- **Queue panel** — fixed slide-over with context/summary header, icon-only floppy save / eraser
+  clear / X close actions, Now playing/Next up/History sections, and a virtualized entry list.
+- **Player bar** - floating three-region footer: 44px cover with title/artist and a heart + expand
+  chevron beside it on the left; five transport buttons centered above
+  current-time/seek/duration; 110px volume and the queue toggle on the right. The card toggles Now
+  Playing, the track title opens the album, and the chevron is the keyboard toggle. The bar stays one
+  row: volume hides at ≤900px, and the right block hides at ≤760px so the card reclaims the space.
 - **Toast region** — bottom-center live region above the player bar, outside the shell grid.
 - **Shortcuts overlay** — modal `role="dialog"` generated from the shortcut registry, appended to
   `<body>` with a backdrop, category groups, focus trap, and a close button.
@@ -204,7 +202,7 @@ listener; component-local keys are listed separately. The full table and matchin
   `disabled` + `aria-disabled="true"`.
 - The translation quick toggle uses `aria-pressed`, a model-driven `title`, and an accessible label.
 - Translation elements set `lang` only when the selected option's variant is a valid language tag.
-- Focus-visible outlines use the accent color.
+- Focus-visible outlines use the neutral border color.
 - Status/progress elements use `role="status"`.
 
 The behavior behind these attributes is owned by

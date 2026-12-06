@@ -8,6 +8,8 @@ import { createTrackRow } from './trackRow'
 export interface TracksListOptions {
   scroll: HTMLElement
   empty: HTMLElement
+  /** Optional child that receives the empty message when the empty state is structured. */
+  emptyBody?: HTMLElement
   rowHeight: number
   emptyMessage(): string
   getCurrentTrackId(): string | null
@@ -45,7 +47,9 @@ export class TracksList {
     if (items.length === 0) {
       this.options.scroll.hidden = true
       this.options.empty.hidden = false
-      this.options.empty.textContent = this.options.emptyMessage()
+      const message = this.options.emptyMessage()
+      if (this.options.emptyBody) this.options.emptyBody.textContent = message
+      else this.options.empty.textContent = message
       this.virtualList.setItems([])
       return
     }

@@ -100,6 +100,7 @@ async function wordFlash(runner, tempRoot) {
     'first segment active',
     `document.querySelectorAll('#lyric-lines .lyric-line')[0].querySelectorAll('.lyric-seg')[0].classList.contains('lyric-seg--active')`
   )
+  await delay(300)
 
   const lineColors = await cdp.evaluate(`(() => {
       const lines = document.querySelectorAll('#lyric-lines .lyric-line')
@@ -112,19 +113,31 @@ async function wordFlash(runner, tempRoot) {
         activeSeg: colorOf(segments[0]),
         upcomingInCurrent: colorOf(segments[1]),
         upcomingClass: segments[1].className,
-        upcomingInLaterLine: colorOf(line1.querySelectorAll('.lyric-seg')[0])
+        upcomingInLaterLine: colorOf(line1.querySelectorAll('.lyric-seg')[0]),
+        activeFilter: getComputedStyle(line0).filter,
+        laterFilter: getComputedStyle(line1).filter,
+        markerWidth: getComputedStyle(line0).borderLeftWidth,
+        markerColor: getComputedStyle(line0).borderLeftColor
       }
     })()`)
   runner.check('first line is current', lineColors.current)
   runner.check(
+    'active lyric line is sharp with the coral marker',
+    lineColors.activeFilter === 'blur(0px)' &&
+      lineColors.laterFilter === 'blur(2.5px)' &&
+      lineColors.markerWidth === '2px' &&
+      /^rgba?\(255, 64, 64(?:, 1)?\)$/.test(lineColors.markerColor),
+    JSON.stringify(lineColors)
+  )
+  runner.check(
     'unsung words in the current line use the bright active color',
     lineColors.upcomingClass.includes('lyric-seg--upcoming') &&
-      lineColors.upcomingInCurrent === 'rgb(241, 241, 244)',
+      lineColors.upcomingInCurrent === 'rgb(255, 255, 255)',
     lineColors.upcomingInCurrent
   )
   runner.check(
     'unsung words in later lines stay dim',
-    lineColors.upcomingInLaterLine === 'rgb(112, 112, 122)',
+    lineColors.upcomingInLaterLine === 'rgb(106, 107, 108)',
     lineColors.upcomingInLaterLine
   )
 
@@ -252,14 +265,17 @@ async function playerButtons(runner, tempRoot) {
     idle.playPause.iconCount === 2 && idle.playPause.visibleIconCount === 1
   )
   runner.check(
-    'buttons are square 36px',
-    [idle.previous, idle.playPause, idle.next].every(
-      (button) => button.width === 36 && button.height === 36
-    )
+    'transport buttons use the new 34/38px geometry',
+    idle.previous.width === 34 &&
+      idle.previous.height === 34 &&
+      idle.next.width === 34 &&
+      idle.next.height === 34 &&
+      idle.playPause.width === 38 &&
+      idle.playPause.height === 38
   )
   runner.check(
-    'play button uses accent background',
-    idle.playPause.background === 'rgb(110, 168, 254)',
+    'disabled play button has no fill',
+    idle.playPause.disabled && idle.playPause.background === 'rgba(0, 0, 0, 0)',
     idle.playPause.background
   )
   runner.check(
@@ -271,12 +287,12 @@ async function playerButtons(runner, tempRoot) {
     idle.shuffle.pressed === 'false' &&
       idle.shuffle.label === 'Shuffle: off' &&
       idle.shuffle.visibleIconCount === 1 &&
-      idle.shuffle.width === 36 &&
+      idle.shuffle.width === 34 &&
       idle.repeat.pressed === 'false' &&
       idle.repeat.repeat === 'off' &&
       idle.repeat.label === 'Repeat: off' &&
       idle.repeat.visibleIconCount === 1 &&
-      idle.repeat.width === 36 &&
+      idle.repeat.width === 34 &&
       !idle.repeat.badgeVisible,
     JSON.stringify({ shuffle: idle.shuffle, repeat: idle.repeat })
   )
@@ -295,6 +311,7 @@ async function playerButtons(runner, tempRoot) {
     'playing state',
     `document.querySelector('#play-pause')?.dataset.playing === 'true'`
   )
+  await delay(400)
 
   const playing = await cdp.evaluate(buttonStateScript())
   runner.check(
@@ -303,6 +320,11 @@ async function playerButtons(runner, tempRoot) {
   )
   runner.check('pause icon visible while playing', playing.playPause.visibleIconCount === 1)
   runner.check('previous enabled while playing', !playing.previous.disabled)
+  runner.check(
+    'enabled play button uses the neutral mist fill',
+    playing.playPause.background === 'rgb(230, 230, 230)',
+    playing.playPause.background
+  )
 
   const rect = await cdp.evaluate(`(() => {
       const box = document.querySelector('.player').getBoundingClientRect()
@@ -321,20 +343,23 @@ async function playerButtons(runner, tempRoot) {
   await clickSelector(cdp, '#repeat')
   await cdp.waitFor('repeat one', `document.querySelector('#repeat')?.dataset.repeat === 'one'`)
 
+  await delay(200)
   const activeControls = await cdp.evaluate(buttonStateScript())
   runner.check(
-    'shuffle active state uses accent color',
+    'shuffle active state uses the neutral white state',
     activeControls.shuffle.pressed === 'true' &&
       activeControls.shuffle.label === 'Shuffle: on' &&
-      activeControls.shuffle.color === 'rgb(110, 168, 254)',
+      activeControls.shuffle.color === 'rgb(255, 255, 255)' &&
+      activeControls.shuffle.background === 'rgb(18, 19, 22)',
     JSON.stringify(activeControls.shuffle)
   )
   runner.check(
-    'repeat one shows badge and accent color',
+    'repeat one shows badge and neutral active state',
     activeControls.repeat.pressed === 'true' &&
       activeControls.repeat.label === 'Repeat: one' &&
       activeControls.repeat.badgeVisible &&
-      activeControls.repeat.color === 'rgb(110, 168, 254)',
+      activeControls.repeat.color === 'rgb(255, 255, 255)' &&
+      activeControls.repeat.background === 'rgb(18, 19, 22)',
     JSON.stringify(activeControls.repeat)
   )
 

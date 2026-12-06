@@ -10,6 +10,7 @@ import {
 } from '../queue/dragReorder'
 import { smallCoverUrl } from '../src/format'
 import { createFavoriteButton } from './favoriteButton'
+import { createIcon } from './icons'
 import type { MenuPosition } from './contextMenu'
 import { attachMenuTrigger } from './menuTrigger'
 import { VirtualList } from './virtualList'
@@ -324,7 +325,7 @@ export class QueuePanel {
     const remove = document.createElement('button')
     remove.type = 'button'
     remove.className = 'queue-entry-remove'
-    remove.textContent = '×'
+    remove.append(createIcon('close', 'queue-entry-remove-icon'))
     if (row.canRemove) {
       remove.setAttribute('aria-label', `Remove ${row.track.title} from queue`)
       remove.title = 'Remove from queue'

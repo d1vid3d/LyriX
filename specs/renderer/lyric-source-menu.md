@@ -97,8 +97,7 @@ events, focus, and open/close state.
   `aria-pressed`, disabled state, `title`, and accessible label from the model.
 - It knows nothing about the controller and reports the next pressed state on click.
 - It sits next to the lyric source chip in the Now Playing top header row (same row as Close), above
-  the cover/lyric body; the pressed state uses the
-  accent color.
+  the cover/lyric body; the pressed state is a neutral mist-on-obsidian fill.
 
 Visual rules for the chip, popover, rows, badges, translation section, and quick toggle are owned by
 [renderer/styles.md](styles.md). The keyboard map and accessibility summary are in

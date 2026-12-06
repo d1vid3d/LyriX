@@ -79,12 +79,12 @@ export function buildHistoryEmptyModel(
 
   if (!recording.enabled) {
     return {
-      text: "History isn't being recorded for this library. Start recording",
+      text: "History isn't being recorded for this library.",
       startAction: true
     }
   }
 
-  return { text: 'Nothing played yet.', startAction: false }
+  return { text: 'Play a track to start building the list.', startAction: false }
 }
 
 export function blockedHistoryMessage(reason: HistoryBlockedReason): string {

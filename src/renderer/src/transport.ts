@@ -18,6 +18,7 @@ import {
 } from '../player/transportDecisions'
 import type { AppElements } from './dom'
 import { formatTime } from './format'
+import { syncRangeFill } from './rangeFill'
 
 export interface TransportDeps {
   elements: AppElements
@@ -325,6 +326,7 @@ export class TransportController {
 
     elements.volumeSlider.addEventListener('input', () => {
       engine.setVolume(Number(elements.volumeSlider.value))
+      syncRangeFill(elements.volumeSlider)
     })
 
     elements.volumeSlider.addEventListener('change', () => {
@@ -424,6 +426,7 @@ export class TransportController {
     const next = Math.min(1, Math.max(0, (Number.isFinite(current) ? current : 1) + delta))
     engine.setVolume(next)
     elements.volumeSlider.value = String(next)
+    syncRangeFill(elements.volumeSlider)
     this.deps.saveVolume(next)
   }
 

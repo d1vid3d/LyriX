@@ -1,17 +1,7 @@
-const HEART_PATH =
-  'M12 20.7s-7-4.4-9.2-8.3C.9 9.6 2 6.1 5.1 5.1c1.9-.6 3.9.2 6.7 2.8 2.8-2.6 4.8-3.4 6.7-2.8 3.1 1 4.2 4.5 2.3 7.3-2.2 3.9-9.2 8.3-9.2 8.3z'
+import { createIcon } from './icons'
 
 function heartSvg(): SVGSVGElement {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-  svg.setAttribute('viewBox', '0 0 24 24')
-  svg.setAttribute('aria-hidden', 'true')
-  svg.setAttribute('focusable', 'false')
-  svg.classList.add('favorite-button__icon')
-
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-  path.setAttribute('d', HEART_PATH)
-  svg.append(path)
-  return svg
+  return createIcon('heart', 'favorite-button__icon')
 }
 
 export function updateFavoriteButton(button: HTMLButtonElement, isFavorite: boolean): void {

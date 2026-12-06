@@ -76,7 +76,7 @@ Defaults:
 
 - `lastFolder: null`
 - `volume: 1`
-- `sidebarWidth: 224` (clamped 64–360)
+- `sidebarWidth: 246` (clamped 64–360)
 - `sidebarCollapsed: false` (kept in sync as `sidebarWidth <= 64` for older builds)
 - `lastView: 'albums'`
 - `sortByView: {}`
@@ -90,7 +90,7 @@ Normalization rules:
 
 - `clampVolume` keeps `[0, 1]` and replaces non-finite values with `1`.
 - `normalizeSidebarWidth` clamps `[64, 360]` and rounds; a missing width derives from the legacy
-  `sidebarCollapsed` boolean (64 or 224).
+  `sidebarCollapsed` boolean (64 or 246).
 - `normalizeSidebarCollapsed` returns true only for the boolean `true`.
 - `normalizeUiState` keeps only string view names and non-empty string sort values.
 - `normalizeTranslationLanguage` accepts only `/^[A-Za-z0-9_-]{1,32}$/`; anything else becomes `null`.

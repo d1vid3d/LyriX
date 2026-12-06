@@ -1,5 +1,6 @@
 import { buildShortcutOverlayModel } from '../shortcuts/overlayModel'
 import type { ShortcutDefinition } from '../shortcuts/shortcutRegistry'
+import { createIcon } from './icons'
 
 /** Modal keyboard-shortcut reference generated from the registry. */
 export class ShortcutOverlay {
@@ -42,7 +43,7 @@ export class ShortcutOverlay {
     this.closeButton = document.createElement('button')
     this.closeButton.type = 'button'
     this.closeButton.className = 'shortcut-overlay__close'
-    this.closeButton.textContent = '×'
+    this.closeButton.append(createIcon('close'))
     this.closeButton.setAttribute('aria-label', 'Close keyboard shortcuts')
     this.closeButton.title = 'Close'
     this.closeButton.addEventListener('click', () => this.close())

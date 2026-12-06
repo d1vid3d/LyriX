@@ -2,7 +2,8 @@ module.exports = {
   packagerConfig: {
     asar: true,
     appBundleId: 'com.lyrix.app',
-    executableName: 'LyriX'
+    executableName: 'LyriX',
+    extraResource: ['src/renderer/assets/fonts/OFL.txt', 'src/renderer/assets/icons/LICENSE']
   },
   rebuildConfig: {},
   makers: [

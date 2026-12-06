@@ -130,7 +130,8 @@ npm run test:e2e:visual # CSS/visual CDP suite
 | `src/renderer/src/shellFeatures.ts` | Wires shortcut commands/layers, session tracking and Media Session with injected dependencies. |
 | `src/renderer/src/contextMenus.ts` | Builds every context menu from library/queue state. |
 | `src/renderer/src/main.ts` | View routing, rendering, search/sort, queue/transport wiring, context-menu/action/toast wiring, shortcut/session/media wiring, scanning UI and UI-state persistence. |
-| `src/renderer/src/style.css` | Dark theme and application layout. |
+| `src/renderer/src/tokens.css` | Self-hosted Geist fonts, color/type/radius/layer tokens, and shell sizes. |
+| `src/renderer/src/style.css` | Application layout and shared controls using the design tokens. |
 | `src/shared/types.ts` | Types shared by main, preload and renderer (no runtime code). |
 | `src/shared/lyrics/types.ts` | Lyric format, document, line, segment, metadata and parse-option types. |
 | `src/shared/lyrics/sources.ts` | Lyric source types plus the pure main-source and translation selectors. |
@@ -224,7 +225,7 @@ the icons back. Sort order is remembered per view, and the active view and sorts
 `userData/settings.json`; the search text never is.
 
 The app bar's centered search box is scoped to the active view and its placeholder follows the tab (`Search
-album…`, `Search track…`, and so on). Search is debounced by 150 ms and matched against precomputed
+albums…`, `Search tracks…`, and so on). Search is debounced by 150 ms and matched against precomputed
 text: track title, artist and album for tracks; album title, album artist and track titles for
 albums; artist name and album titles for artists. Matching ignores case, surrounding whitespace,
 diacritics and repeated spaces, and every query word must be present. **Ctrl+F** or **/** focuses the
@@ -294,8 +295,8 @@ that have text for the active key, and toggles only changed line/segment classes
 with smooth scrolling; manual wheel/touch/drag pauses centering for four seconds. Clicking a timed
 line seeks to its start without changing play/pause. Plain documents are static and not clickable.
 
-Clicking the cover/title in the bottom bar opens Now Playing in the main content area; the player bar
-stays visible. The close button or **Escape** restores the previous view without re-rendering it, so
+Clicking the 44px cover or title in the floating bottom bar opens Now Playing in the main content
+area; the player bar stays visible. The close button or **Escape** restores the previous view without re-rendering it, so
 search text and scroll positions survive. The view updates live as tracks change, shows
 “Loading lyrics…” / “No lyrics found”, and stacks the cover above the lyrics on narrow windows. All
 lyric styling lives in `src/renderer/styles/lyrics.css`; JavaScript only sets classes and the
@@ -359,11 +360,12 @@ and restored on the next launch.
 ## Queue panel, context menus and toasts
 
 The **Queue** button in the player bar (or **Q** when no text input has focus) opens a slide-over
-showing the queue context and total time, a **Clear** action, the current entry, **Next up**, and a
+showing the queue context and total time, save/clear/close icon actions, the current entry, **Next
+up**, and a
 collapsed **History** section. The list is virtualized, so very long queues stay smooth. Double-click
 or press **Enter** on a row to play it; use a row's remove button, **Delete** or **Backspace** to drop
 an upcoming entry. Drag a **Next up** row by its handle (or press **Alt+Up/Down**) to reorder it; an
-accent line shows where it will land, dragging near an edge scrolls, and **Escape** cancels. The
+mist insertion line shows where it will land, dragging near an edge scrolls, and **Escape** cancels. The
 current entry cannot be removed or moved. **Escape** closes an open menu first, then the queue panel,
 then Now Playing, then clears search.
 

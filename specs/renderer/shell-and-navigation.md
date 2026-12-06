@@ -34,12 +34,13 @@ The app is one CSS-grid shell (`.app-shell`) with five named areas:
 | `main` | `<main class="content">` | Library header, library views, detail views, Now Playing, and the queue panel. |
 | `player` | `<footer class="player">` | Player bar, transport, seek/volume. |
 
-Shell sizes are variables only: `--sidebar-width` (live, default 224px), `--sidebar-min-width`
-(64px), `--sidebar-max-width` (360px), `--app-bar-height` (48px), and `--player-height` (96px at
+Shell sizes are variables only: `--sidebar-width` (live, default 246px), `--sidebar-min-width`
+(64px), `--sidebar-max-width` (360px), `--app-bar-height` (34px), and `--player-height` (78px at
 every supported width). The grid uses `header`, `sidebar`, `resizer`, `main`, and `player` areas with
-`sidebar / 6px resizer / main` columns. The app bar is the window drag region and is a three-column
-grid: the menu/title starts on the left, the search is centered in the equal middle column, and the
-native caption buttons overlay the empty right column. Its buttons and search are `no-drag`. The
+`sidebar / 10px resizer / main` columns. The app bar is the window drag region: the menu/title starts
+on the left, the search is absolutely centered, and the native caption buttons overlay the right
+side. Its buttons and search are `no-drag`. The folder/count stats segment collapses at 1200px; the
+path hides at 900px. The
 main area is a column: a shared Library header followed by exactly one visible view. `SidebarResizer` owns the live width: pointer drag,
 `←/→` steps, `Home`/`End`, and double-click/Enter toggle between the 64px rail and the last open
 width. Crossing below 184px collapses instantly to the 64px rail while the drag continues; dragging

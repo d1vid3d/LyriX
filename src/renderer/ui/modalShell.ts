@@ -1,3 +1,5 @@
+import { createIcon } from './icons'
+
 /** Shared modal shell for the playlist dialogs. Escape is owned by the layer stack, not the shell. */
 export class ModalShell {
   readonly root: HTMLDivElement
@@ -34,7 +36,7 @@ export class ModalShell {
     const close = document.createElement('button')
     close.type = 'button'
     close.className = `${options.className}__close`
-    close.textContent = '×'
+    close.append(createIcon('close'))
     close.setAttribute('aria-label', 'Close')
     close.addEventListener('click', () => this.close())
 

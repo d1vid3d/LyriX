@@ -103,7 +103,8 @@ async function main(runner, ctx) {
   )
 
   const sidebarChrome = await cdp.evaluate(`(() => ({
-    brandSrc: document.querySelector('#sidebar .sidebar__brand-mark')?.getAttribute('src') ?? '',
+    brandSymbol: document.querySelector('#sidebar .sidebar__brand-mark use')?.getAttribute('href') ?? '',
+    brandTag: document.querySelector('#sidebar .sidebar__brand-mark')?.tagName ?? '',
     wordmark: document.querySelector('#sidebar .sidebar__brand-text')?.textContent ?? '',
     backInSidebar: Boolean(document.querySelector('#sidebar #nav-back')),
     forwardInSidebar: Boolean(document.querySelector('#sidebar #nav-forward')),
@@ -112,8 +113,8 @@ async function main(runner, ctx) {
   }))()`)
   runner.check(
     'sidebar shows the app mark and wordmark',
-    (sidebarChrome.brandSrc.includes('lyrix-mark') ||
-      sidebarChrome.brandSrc.startsWith('data:image/svg+xml')) &&
+    sidebarChrome.brandSymbol === '#ui-logo' &&
+      sidebarChrome.brandTag.toLowerCase() === 'svg' &&
       sidebarChrome.wordmark === 'Lyrix',
     JSON.stringify(sidebarChrome)
   )
@@ -122,7 +123,7 @@ async function main(runner, ctx) {
     sidebarChrome.backInSidebar && sidebarChrome.forwardInSidebar && !sidebarChrome.navInHeader,
     JSON.stringify(sidebarChrome)
   )
-  runner.equal('sidebar starts at the default width', sidebarChrome.width, '224px')
+  runner.equal('sidebar starts at the default width', sidebarChrome.width, '246px')
   runner.equal(
     'expanded sidebar hides nav icons',
     await cdp.evaluate(
@@ -275,7 +276,7 @@ async function main(runner, ctx) {
   runner.equal(
     'albums use the album search placeholder',
     albumHeader.searchPlaceholder,
-    'Search album…'
+    'Search albums…'
   )
 
   const albumSorts = await readSortOptions(cdp)
@@ -291,10 +292,10 @@ async function main(runner, ctx) {
   )
 
   for (const [view, section, title, placeholder] of [
-    ['artists', 'Library', 'Artists', 'Search artist…'],
-    ['tracks', 'Library', 'Tracks', 'Search track…'],
-    ['favorites', 'Library', 'Favorites', 'Search favorite…'],
-    ['recent', 'Library', 'Recently played', 'Search recently played…']
+    ['artists', 'Library', 'Artists', 'Search artists…'],
+    ['tracks', 'Library', 'Tracks', 'Search tracks…'],
+    ['favorites', 'Library', 'Favorites', 'Search favorites…'],
+    ['recent', 'Library', 'Recently played', 'Search recent…']
   ]) {
     await clickView(cdp, view)
     await cdp.waitFor(
@@ -471,7 +472,6 @@ async function main(runner, ctx) {
         heart.nextElementSibling === expand,
       heartCentered:
         Math.abs((heartRect.top + heartRect.bottom) / 2 - (metaRect.top + metaRect.bottom) / 2) <= 2,
-      expandAtRight: Math.abs(cardRect.right - expandRect.right) <= 14,
       expandSize: Math.round(expandRect.width),
       cardMaxWidth: getComputedStyle(card).maxWidth,
       cardWidth: Math.round(cardRect.width),
@@ -497,27 +497,19 @@ async function main(runner, ctx) {
     'current-time|seek|duration'
   )
   runner.check(
-    'heart and chevron are grouped at the card edge',
-    playerLayout.actionsGrouped &&
-      playerLayout.heartCentered &&
-      playerLayout.expandAtRight &&
-      playerLayout.expandSize >= 12,
+    'heart and chevron are grouped next to the track text',
+    playerLayout.actionsGrouped && playerLayout.heartCentered && playerLayout.expandSize === 34,
     JSON.stringify(playerLayout)
   )
   runner.check(
-    'track card uses the larger cover',
-    playerLayout.coverSize >= 60,
+    'track card uses the 44px cover',
+    playerLayout.coverSize === 44,
     String(playerLayout.coverSize)
   )
   runner.check(
-    'track card is capped from the left edge',
-    playerLayout.cardMaxWidth.includes('420px'),
-    playerLayout.cardMaxWidth
-  )
-  runner.check(
-    'short track card shrinks below the cap',
-    playerLayout.cardWidth > 0 && playerLayout.cardWidth < 420,
-    String(playerLayout.cardWidth)
+    'track card fills the left region',
+    playerLayout.cardMaxWidth === 'none' && playerLayout.cardWidth > 0,
+    JSON.stringify({ max: playerLayout.cardMaxWidth, width: playerLayout.cardWidth })
   )
   runner.check(
     'controls sit centered above the progress row',
@@ -558,7 +550,7 @@ async function main(runner, ctx) {
   const at900 = await measurePlayerLayout(900)
   runner.check(
     'player stays one row at 900px and drops the volume',
-    at900.height === 96 &&
+    at900.height === 78 &&
       at900.volume === 'none' &&
       at900.right !== 'none' &&
       !at900.overlap &&
@@ -569,7 +561,7 @@ async function main(runner, ctx) {
   const at760 = await measurePlayerLayout(760)
   runner.check(
     'player hides the right controls at 760px without stacking',
-    at760.height === 96 &&
+    at760.height === 78 &&
       at760.volume === 'none' &&
       at760.right === 'none' &&
       at760.cardWidth > 150 &&
@@ -581,10 +573,10 @@ async function main(runner, ctx) {
   const at620 = await measurePlayerLayout(620)
   runner.check(
     'player stays clean at the minimum width',
-    at620.height === 96 &&
+    at620.height === 78 &&
       at620.right === 'none' &&
       at620.cardWidth > 150 &&
-      at620.centerWidth >= 240 &&
+      at620.centerWidth >= 230 &&
       !at620.overlap &&
       !at620.overflow,
     JSON.stringify(at620)
@@ -1431,7 +1423,10 @@ async function main(runner, ctx) {
   )
   const historyOff = await cdp.evaluate(`(() => ({
     status: document.querySelector('#recent-status')?.textContent ?? '',
-    empty: document.querySelector('#recent-empty')?.textContent ?? '',
+    eyebrow: document.querySelector('.recent-empty__eyebrow')?.textContent ?? '',
+    title: document.querySelector('.recent-empty__title')?.textContent ?? '',
+    body: document.querySelector('#recent-empty-body')?.textContent ?? '',
+    meta: document.querySelector('#recent-empty-meta')?.textContent ?? '',
     startHidden: document.querySelector('#recent-start')?.hidden ?? true
   }))()`)
   runner.equal(
@@ -1439,10 +1434,13 @@ async function main(runner, ctx) {
     historyOff.status,
     "History isn't being recorded yet. Turn on Record history to create this library's LyrixData folder."
   )
-  runner.equal(
-    'history off empty state is exact',
-    historyOff.empty,
-    "History isn't being recorded for this library. Start recording"
+  runner.check(
+    'history off empty state is structured',
+    historyOff.eyebrow === 'History' &&
+      historyOff.title === 'Nothing played yet' &&
+      historyOff.body === "History isn't being recorded for this library." &&
+      /^v\d+\.\d+\.\d+\|local-first\|music$/.test(historyOff.meta),
+    JSON.stringify(historyOff)
   )
   runner.equal('history off shows the start action', historyOff.startHidden, false)
   const historyFile = join(musicRoot, 'LyrixData', 'history.jsonl')
@@ -1560,8 +1558,9 @@ async function main(runner, ctx) {
   await clickSelector(cdp, '.confirm-dialog__confirm')
   await cdp.waitFor(
     'history clears to the recorded-empty state',
-    `document.querySelector('#recent-empty')?.textContent === 'Nothing played yet.'`
+    `document.querySelector('#recent-empty-body')?.textContent === 'Play a track to start building the list.'`
   )
+  await new Promise((resolve) => setTimeout(resolve, 250))
   const historyAfterClear = await fs.readFile(historyFile, 'utf8').catch(() => 'missing')
   runner.equal('clear history empties the file', historyAfterClear, '')
   runner.check(

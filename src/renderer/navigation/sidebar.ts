@@ -1,3 +1,4 @@
+import { createIcon as createSharedIcon } from '../ui/icons'
 import { NAV_ICONS } from './navIcons'
 import type { NavIconKey } from './navIcons'
 import type { NavItemModel, NavModel, NavSectionModel } from './navModel'
@@ -16,20 +17,7 @@ export interface SidebarDeps {
 }
 
 function createIcon(icon: NavIconKey, className = 'sidebar__icon'): SVGSVGElement {
-  const definition = NAV_ICONS[icon]
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-  svg.classList.add(className)
-  svg.setAttribute('viewBox', definition.viewBox)
-  svg.setAttribute('aria-hidden', 'true')
-  svg.setAttribute('focusable', 'false')
-
-  for (const data of definition.paths) {
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-    path.setAttribute('d', data)
-    svg.append(path)
-  }
-
-  return svg
+  return createSharedIcon(NAV_ICONS[icon], className)
 }
 
 /** Registry-driven sidebar DOM. It renders models and reports activation; it owns no controllers. */

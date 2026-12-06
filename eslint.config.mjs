@@ -8,6 +8,7 @@ export default tseslint.config(
     // Generated output, vendored dependencies, and binary E2E fixtures.
     ignores: [
       '.vite/**',
+      'analysis/**',
       'build/**',
       'graphify-out/**',
       'node_modules/**',
