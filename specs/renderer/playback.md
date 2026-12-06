@@ -17,7 +17,7 @@ Now Playing lifecycle, and the bottom bar.
 
 ## Transport (`src/renderer/src/transport.ts`)
 
-Owns the `PlaybackQueue`, the engine subscriptions, `isSeeking`, `activeAttempt`, and
+Owns the `PlaybackQueue`, the engine subscriptions, `isSeeking`/`seekDraft`, `activeAttempt`, and
 `consecutiveFailures`.
 
 - `playQueue(tracks, index, context)` sets the queue with a `QueueContext`; clicking the
@@ -46,7 +46,11 @@ Owns the `PlaybackQueue`, the engine subscriptions, `isSeeking`, `activeAttempt`
   restore stays paused so it never counts. Rules live in [main/history.md](../main/history.md).
 - Public shortcut/media entry points: `playPause`, `play`, `pause`, `nextTrack`, `previousTrack`,
   `seekBy`, `seekTo`, and `adjustVolume` (which saves exactly like the volume slider).
-- Seek bar, volume, and engine event wiring live here. Finishing a seek calls the injected
+- Seek bar, volume, and engine event wiring live here. While the seek bar is dragged, `input` only
+  previews the value/fill/label (`seekDraft`); the engine is not touched, so playback continues at
+  normal speed. `change`/pointer release commits the draft once through `seekTo` (seek + time UI +
+  `onSeekEnd`), including while paused. `timeupdate` is ignored during a drag preview, and
+  `resetTimeUi` discards a pending draft on track change/restore. Finishing a seek calls the injected
   `onSeekEnd` hook so the session and Media Session position can be saved immediately. `start()`
   subscribes to engine events and returns one disposer.
 

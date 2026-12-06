@@ -17,7 +17,6 @@ import {
   nextRepeatMode
 } from '../player/transportDecisions'
 import type { AppElements } from './dom'
-import { formatTime } from './format'
 import { syncRangeFill } from './rangeFill'
 
 export interface TransportDeps {
@@ -64,6 +63,8 @@ function randomStartIndex(length: number): number {
 export class TransportController {
   private readonly deps: TransportDeps
   private isSeeking = false
+  /** Slider position being previewed during a drag; committed only when the drag ends. */
+  private seekDraft: number | null = null
   private activeAttempt: PlaybackAttempt | null = null
   private consecutiveFailures = 0
   /** Position to apply on the next `loadedmetadata` after a session restore. */
@@ -281,7 +282,7 @@ export class TransportController {
         this.deps.onSeekEnd()
       }),
       engine.on('timeupdate', (position) => {
-        if (!this.isSeeking) this.deps.syncTime(position)
+        if (!this.isSeeking && this.seekDraft === null) this.deps.syncTime(position)
         const entryId = this.deps.queue.getSnapshot().current?.entryId
         if (entryId) {
           this.deps.playTracker?.tick(Date.now(), engine.isPlaying(), entryId)
@@ -308,15 +309,16 @@ export class TransportController {
       const time = Number(elements.seekBar.value)
       if (!Number.isFinite(time)) return
 
-      elements.currentTimeLabel.textContent = formatTime(time)
-      // Seek live while dragging; repeat range requests are handled by the media protocol.
-      engine.seek(time)
+      // Preview only: the engine keeps playing from its current position until the drag ends.
+      this.seekDraft = time
+      this.deps.syncTime(time)
     })
 
     const finishSeeking = (): void => {
-      const wasSeeking = this.isSeeking
       this.isSeeking = false
-      if (wasSeeking) this.deps.onSeekEnd()
+      const target = this.seekDraft
+      this.seekDraft = null
+      if (target !== null) this.seekTo(target)
     }
 
     elements.seekBar.addEventListener('change', finishSeeking)
@@ -336,6 +338,7 @@ export class TransportController {
 
   private resetTimeUi(): void {
     this.isSeeking = false
+    this.seekDraft = null
     this.deps.resetTime()
   }
 

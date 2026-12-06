@@ -1183,6 +1183,79 @@ async function main(runner, ctx) {
     `before=${plainTimeBefore} after=${plainTimeAfter}`
   )
 
+  runner.step('seek bar previews while dragging and commits on release')
+  const seekPreview = await cdp.evaluate(`(() => {
+    const seek = document.querySelector('#seek')
+    const audio = document.querySelector('#audio')
+    if (!audio.paused) audio.pause()
+    const duration = Number(seek.max)
+    const before = audio.currentTime
+    let target = before + 0.6
+    if (target > duration - 0.2) target = Math.max(0.1, before - 0.6)
+    target = Math.round(target * 10) / 10
+    seek.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    seek.value = String(target)
+    seek.dispatchEvent(new Event('input', { bubbles: true }))
+    const total = Math.floor(Number(seek.value))
+    return {
+      before,
+      target,
+      paused: audio.paused,
+      duringTime: audio.currentTime,
+      duringValue: Number(seek.value),
+      duringFill: Number.parseFloat(seek.style.getPropertyValue('--fill') || '0'),
+      expectedFill: (Number(seek.value) / duration) * 100,
+      label: document.querySelector('#current-time').textContent,
+      expectedLabel: Math.floor(total / 60) + ':' + String(total % 60).padStart(2, '0')
+    }
+  })()`)
+  runner.check(
+    'dragging previews the seek fill and time label',
+    seekPreview.duringValue === seekPreview.target &&
+      Math.abs(seekPreview.duringFill - seekPreview.expectedFill) < 0.6 &&
+      seekPreview.label === seekPreview.expectedLabel &&
+      seekPreview.paused,
+    JSON.stringify(seekPreview)
+  )
+  runner.check(
+    'dragging does not move playback',
+    Math.abs(seekPreview.duringTime - seekPreview.before) < 0.05,
+    JSON.stringify(seekPreview)
+  )
+
+  await cdp.evaluate(`(() => {
+    const seek = document.querySelector('#seek')
+    seek.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
+    seek.dispatchEvent(new Event('change', { bubbles: true }))
+  })()`)
+  await delay(250)
+  const seekCommitted = await cdp.evaluate(`(() => {
+    const seek = document.querySelector('#seek')
+    const audio = document.querySelector('#audio')
+    const total = Math.floor(Number(seek.value))
+    return {
+      time: audio.currentTime,
+      value: Number(seek.value),
+      fill: Number.parseFloat(seek.style.getPropertyValue('--fill') || '0'),
+      expectedFill: (Number(seek.value) / Number(seek.max)) * 100,
+      label: document.querySelector('#current-time').textContent,
+      expectedLabel: Math.floor(total / 60) + ':' + String(total % 60).padStart(2, '0'),
+      paused: audio.paused
+    }
+  })()`)
+  runner.check(
+    'releasing the seek bar commits the preview',
+    Math.abs(seekCommitted.time - seekPreview.target) < 0.15 && seekCommitted.paused,
+    JSON.stringify({ target: seekPreview.target, committed: seekCommitted })
+  )
+  runner.check(
+    'committed bar stays in sync while paused',
+    Math.abs(seekCommitted.value - seekPreview.target) < 0.15 &&
+      Math.abs(seekCommitted.fill - seekCommitted.expectedFill) < 0.6 &&
+      seekCommitted.label === seekCommitted.expectedLabel,
+    JSON.stringify(seekCommitted)
+  )
+
   runner.step('missing lyrics show the expected sidecar hint')
   const nextToMissing = await cdp.evaluate(`(() => {
     const button = document.querySelector('#next')
