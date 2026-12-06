@@ -15,7 +15,7 @@ renderers.
 `src/renderer/ui/appPageDialog.ts`, `src/renderer/menus/appMenuModel.ts`,
 `src/renderer/library/artistTracks.ts`, `src/renderer/assets/lyrix-mark.svg`.
 
-**Last verified:** 2026-12-06 against LyriX 0.1.0.
+**Last verified:** 2026-12-07 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md) (invariants 8 and 10),
 [renderer/library-query-and-lists.md](library-query-and-lists.md),
@@ -54,10 +54,11 @@ The shared Library header (`#collection-header`) sits above the list views, show
 view's `Library` eyebrow and title, and owns the icon-only sort
 menu. It is hidden for detail views and Now Playing. The app bar's left trigger opens the application
 menu: Open folder, Rescan library, Settings, Keyboard shortcuts, disabled Check for updates, and
-About LyriX. Settings/About open as floating modal dialogs over the current view; they are not
-navigation destinations. About is a permanent, data-driven page: each open loads read-only runtime
-details (version, build type, install ID, LyrixData format/state) through `window.library.getAppInfo()`
-and rebuilds its rows from `buildAboutContent()`.
+About LyriX; its fixed footer shows only the app version. Settings/About open as floating modal
+dialogs over the current view; they are not navigation destinations. About is a permanent,
+data-driven page: each open loads read-only runtime details (version, build type, install ID,
+LyrixData format/state) through `window.library.getAppInfo()` and rebuilds its rows from
+`buildAboutContent()`.
 
 The segmented view switcher is not part of the header anymore; the sidebar owns view selection.
 Back/Forward live in the sidebar top row and are the only navigation buttons. Detail views render no

@@ -7,7 +7,7 @@ library views, player, Now Playing, overlays, and dialogs.
 `src/renderer/assets/fonts/`, `src/renderer/assets/icons/`, and the component sheets in
 `src/renderer/styles/`.
 
-**Last verified:** 2026-12-06 against LyriX 0.1.0.
+**Last verified:** 2026-12-07 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md),
 [renderer/lyric-view.md](lyric-view.md), [renderer/lyric-source-menu.md](lyric-source-menu.md),
@@ -187,7 +187,7 @@ Component CSS must consume these tokens; no component sheet contains a literal h
 
 - App menu: fixed at 10/38, 250px wide, z 75, 8px padding, 16px radius, no border. Items are 8px/10px
   rows with 13/500 mist text, obsidian hover, kbd-styled shortcut chips, hairline separators, and a
-  mono version/folder strip.
+  mono version footer (version only; no tagline or folder name).
 - Sort menu: right-aligned to its trigger, min-width 150px, z 70. Checked rows use a coral ✓ and
   white/600 text.
 - Generic right-click menus use the same ink panel and item styling at z 70.
@@ -199,11 +199,11 @@ Component CSS must consume these tokens; no component sheet contains a literal h
   12px right padding, and `scrollbar-gutter: stable` so content never touches the scrollbar or shifts
   when it appears. Future scrollable menus reuse the same rule.
 - Shortcut content keeps grouped mono eyebrows and `kbd` chips; Settings/About keep their Lyrix
-  eyebrow and description; playlist dialogs keep their picker/list rows. About reuses the
-  shortcut-overlay list language: mono section eyebrows, a two-column `dl` (label left, right-aligned
-  mono value), `kbd`-style tags for compact values with status tones, and a chip Copy control for
-  ids; long ids use mono ellipsis. Toasts are graphite pills above the player and are not modal
-  windows.
+  eyebrow and description; playlist dialogs keep their picker/list rows. About uses left-aligned
+  plaintext rows with a mono 11px smoke label and mist value, an 8px row gap, and lowercase field
+  content. Long ids are mono with an icon-only Copy control; the LyrixData state row carries a
+  static 7px status dot (success/warning/error). Toasts are graphite pills above the player and are
+  not modal windows.
 
 ## Verification
 

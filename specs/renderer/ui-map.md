@@ -5,7 +5,7 @@
 **Owning source paths:** `src/renderer/index.html`, `src/renderer/src/dom.ts`, plus the controllers
 and components named below.
 
-**Last verified:** 2026-12-06 against LyriX 0.1.0.
+**Last verified:** 2026-12-07 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md),
 [renderer/shell-and-navigation.md](shell-and-navigation.md),
@@ -55,9 +55,9 @@ and components named below.
   the lyric status/scroller. No favorite heart on this screen.
 - **Settings / About floating windows** — shared `ModalShell` dialogs with a blurred backdrop,
   header title, close button, and Lyrix eyebrow. Settings keeps its placeholder description. About
-  is permanent and data-driven: a two-column spec list with mono section eyebrows, right-aligned
-  values and `kbd`-style tags for the application version, build type, install ID, and LyrixData
-  format/state/library ID, plus Copy controls for the ids. They float over the current library view
+  is permanent and data-driven: left-aligned mono plaintext rows (`Label: value`) under mono section
+  eyebrows, always-lowercase field content, icon-only Copy controls for the ids, and a static
+  green/yellow/red status dot beside the LyrixData state. They float over the current library view
   without changing navigation or the active sidebar item.
 - **Queue panel** — fixed slide-over with context/summary header, icon-only floppy save / eraser
   clear / X close actions, Now playing/Next up/History sections, and a virtualized entry list.

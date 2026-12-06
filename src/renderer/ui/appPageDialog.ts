@@ -4,6 +4,7 @@ import type { AboutContent } from '../navigation/aboutModel'
 import { buildAppPageModel } from '../navigation/appPageModel'
 import type { AppPageKind } from '../navigation/appPageModel'
 import { APP_VERSION } from '../src/appVersion'
+import { createIcon } from './icons'
 import { ModalShell } from './modalShell'
 
 export interface AppPageDialogDeps {
@@ -146,6 +147,9 @@ function renderSections(content: AboutContent): DocumentFragment {
     rows.className = 'app-page-dialog__rows'
 
     for (const row of section.rows) {
+      const rowElement = document.createElement('div')
+      rowElement.className = 'app-page-dialog__row'
+
       const label = document.createElement('dt')
       label.className = 'app-page-dialog__label'
       label.textContent = row.label
@@ -153,23 +157,24 @@ function renderSections(content: AboutContent): DocumentFragment {
       const value = document.createElement('dd')
       value.className = 'app-page-dialog__value'
 
-      const text = document.createElement('span')
-      if (row.tag) {
-        text.className = 'app-page-dialog__tag'
-        if (row.tone && row.tone !== 'default') {
-          text.classList.add(`app-page-dialog__tag--${row.tone}`)
-        }
-      } else {
-        text.className = row.copyValue
-          ? 'app-page-dialog__value-text app-page-dialog__mono'
-          : 'app-page-dialog__value-text'
+      if (row.statusTone) {
+        const dot = document.createElement('span')
+        dot.className = `app-page-dialog__status-dot app-page-dialog__status-dot--${row.statusTone}`
+        dot.setAttribute('aria-hidden', 'true')
+        value.append(dot)
       }
+
+      const text = document.createElement('span')
+      text.className = row.copyValue
+        ? 'app-page-dialog__value-text app-page-dialog__mono'
+        : 'app-page-dialog__value-text'
       text.textContent = row.value
       value.append(text)
 
       if (row.copyValue) value.append(createCopyControl(row.label, row.copyValue))
 
-      rows.append(label, value)
+      rowElement.append(label, value)
+      rows.append(rowElement)
     }
 
     sectionElement.append(title, rows)
@@ -179,6 +184,8 @@ function renderSections(content: AboutContent): DocumentFragment {
   return fragment
 }
 
+const COPY_ICON_CLASS = 'icon app-page-dialog__copy-icon'
+
 function createCopyControl(label: string, value: string): HTMLElement {
   const wrap = document.createElement('span')
   wrap.className = 'app-page-dialog__copy-wrap'
@@ -186,15 +193,16 @@ function createCopyControl(label: string, value: string): HTMLElement {
   const button = document.createElement('button')
   button.type = 'button'
   button.className = 'app-page-dialog__copy'
-  button.textContent = 'Copy'
+  button.append(createIcon('copy', COPY_ICON_CLASS))
   button.setAttribute('aria-label', `Copy ${label}`)
+  button.title = `Copy ${label}`
 
   const status = document.createElement('span')
   status.className = 'app-page-dialog__copy-status'
   status.setAttribute('aria-live', 'polite')
 
   button.addEventListener('click', () => {
-    void copyValue(value, button, status)
+    void copyValue(value, label, button, status)
   })
 
   wrap.append(button, status)
@@ -203,22 +211,27 @@ function createCopyControl(label: string, value: string): HTMLElement {
 
 async function copyValue(
   value: string,
+  label: string,
   button: HTMLButtonElement,
   status: HTMLElement
 ): Promise<void> {
   try {
     await navigator.clipboard.writeText(value)
-    button.textContent = 'Copied'
+    button.replaceChildren(createIcon('check', COPY_ICON_CLASS))
+    button.classList.add('app-page-dialog__copy--copied')
+    button.setAttribute('aria-label', `Copied ${label}`)
     status.textContent = 'Copied to clipboard'
   } catch (error) {
     console.error('[renderer] Could not copy the value', error)
-    button.textContent = 'Copy failed'
+    button.classList.add('app-page-dialog__copy--error')
     status.textContent = 'Could not copy'
   }
 
   setTimeout(() => {
     if (!button.isConnected) return
-    button.textContent = 'Copy'
+    button.replaceChildren(createIcon('copy', COPY_ICON_CLASS))
+    button.classList.remove('app-page-dialog__copy--copied', 'app-page-dialog__copy--error')
+    button.setAttribute('aria-label', `Copy ${label}`)
     status.textContent = ''
   }, 1500)
 }

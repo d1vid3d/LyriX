@@ -16,6 +16,7 @@ import {
   NOW_PLAYING_STATE_EXPRESSION,
   pressKey,
   readAppMenu,
+  readAppMenuFooter,
   readNowPlaying,
   readSortOptions,
   readState,
@@ -28,6 +29,9 @@ const EXPECTED_LINE_TEXT = 'First line of the song|Second line follows|Third lin
 
 async function main(runner, ctx) {
   const { cdp } = ctx
+  const packageJson = JSON.parse(
+    await fs.readFile(new URL('../../package.json', import.meta.url), 'utf8')
+  )
 
   runner.step('startup and scan')
   await cdp.waitFor(
@@ -47,6 +51,8 @@ async function main(runner, ctx) {
   const appMenuItems = await readAppMenu(cdp)
   const rescanItem = appMenuItems?.find((item) => item.id === 'rescan')
   runner.equal('app menu enables rescan once a folder is loaded', rescanItem?.disabled, false)
+  const appMenuFooter = await readAppMenuFooter(cdp)
+  runner.equal('app menu footer shows only the version', appMenuFooter, `v${packageJson.version}`)
 
   const appBar = await cdp.evaluate(`(() => {
     const bar = document.querySelector('.app-bar')
@@ -437,9 +443,7 @@ async function main(runner, ctx) {
       const value = label.nextElementSibling
       return {
         label: label.textContent ?? '',
-        value:
-          value?.querySelector('.app-page-dialog__tag, .app-page-dialog__value-text')
-            ?.textContent ?? ''
+        value: value?.querySelector('.app-page-dialog__value-text')?.textContent ?? ''
       }
     })
     const read = (label) => rows.find((row) => row.label === label)?.value ?? ''
@@ -448,17 +452,17 @@ async function main(runner, ctx) {
       sections: [...root.querySelectorAll('.app-page-dialog__section-title')].map(
         (element) => element.textContent ?? ''
       ),
+      values: rows.map((row) => row.value),
       version: read('Version'),
       build: read('Build'),
       installId: read('Install ID'),
       format: read('Format'),
-      copyLabel: copy?.textContent ?? '',
+      state: read('State'),
+      copyIcon: copy?.querySelector('use')?.getAttribute('href') ?? '',
+      copyText: copy?.textContent?.trim() ?? '',
       copyAria: copy?.getAttribute('aria-label') ?? ''
     }
   })()`)
-  const packageJson = JSON.parse(
-    await fs.readFile(new URL('../../package.json', import.meta.url), 'utf8')
-  )
   const appInfo = await cdp.evaluate(`(async () => {
     const info = await window.library.getAppInfo()
     return {
@@ -468,58 +472,125 @@ async function main(runner, ctx) {
       state: info.lyrixData.status.state
     }
   })()`)
+  const stateLabels = {
+    unbound: 'no folder open',
+    'not-created': 'not created yet',
+    ready: 'ready',
+    'read-only': 'read-only',
+    unavailable: 'unavailable',
+    'newer-version': 'newer format'
+  }
   runner.equal(
     'About shows the application version',
     aboutDetails.version,
     `v${packageJson.version}`
   )
-  runner.equal('About labels the development build', aboutDetails.build, 'Development build')
+  runner.equal(
+    'About labels the development build in lowercase',
+    aboutDetails.build,
+    'development build'
+  )
   runner.equal(
     'About groups its details',
     aboutDetails.sections.join('|'),
     'Application|Install|LyrixData'
   )
   runner.check(
-    'About shows a UUID install id',
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(aboutDetails.installId),
+    'About shows a lowercase UUID install id',
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(aboutDetails.installId),
     aboutDetails.installId
   )
   runner.equal('About shows the LyrixData format version', aboutDetails.format, 'v1')
+  runner.equal(
+    'About shows the LyrixData state in lowercase',
+    aboutDetails.state,
+    stateLabels[appInfo.state]
+  )
   runner.check(
-    'About offers a copy control for the install id',
-    aboutDetails.copyLabel === 'Copy' && aboutDetails.copyAria === 'Copy Install ID',
+    'About keeps every field value lowercase',
+    aboutDetails.values.every((value) => value === value.toLowerCase()),
+    JSON.stringify(aboutDetails.values)
+  )
+  runner.check(
+    'About offers an icon-only copy control for the install id',
+    aboutDetails.copyIcon === '#ui-copy' &&
+      aboutDetails.copyText === '' &&
+      aboutDetails.copyAria === 'Copy Install ID',
     JSON.stringify(aboutDetails)
   )
   const aboutLayout = await cdp.evaluate(`(() => {
-    const rows = document.querySelector('#app-page-about .app-page-dialog__rows')
-    const rowStyle = getComputedStyle(rows)
-    const tag = document.querySelector('#app-page-about .app-page-dialog__tag')
-    const tagStyle = tag ? getComputedStyle(tag) : null
-    const value = document.querySelector('#app-page-about .app-page-dialog__value')
-    const copy = document.querySelector('#app-page-about .app-page-dialog__copy')
+    const root = document.querySelector('#app-page-about')
+    const rows = root.querySelector('.app-page-dialog__rows')
+    const row = root.querySelector('.app-page-dialog__row')
+    const label = root.querySelector('.app-page-dialog__label')
+    const value = root.querySelector('.app-page-dialog__value')
+    const sectionTitle = root.querySelector('.app-page-dialog__section-title')
+    const dot = root.querySelector('.app-page-dialog__status-dot')
+    const copy = root.querySelector('.app-page-dialog__copy')
+    const rowsStyle = getComputedStyle(rows)
+    const rowStyle = row ? getComputedStyle(row) : null
     return {
-      display: rowStyle.display,
-      columns: rowStyle.gridTemplateColumns.split(' ').length,
-      gap: rowStyle.gap,
+      display: rowsStyle.display,
+      direction: rowsStyle.flexDirection,
+      gap: rowsStyle.gap,
+      rowDisplay: rowStyle?.display ?? '',
+      rowAlign: rowStyle?.alignItems ?? '',
       valueJustify: value ? getComputedStyle(value).justifyContent : '',
-      tagRadius: tagStyle?.borderTopLeftRadius ?? '',
-      tagBorder: tagStyle?.borderTopWidth ?? '',
-      copyRadius: copy ? getComputedStyle(copy).borderTopLeftRadius : ''
+      valueAlign: value ? getComputedStyle(value).textAlign : '',
+      labelFont: label ? getComputedStyle(label).fontFamily : '',
+      valueFont: value ? getComputedStyle(value).fontFamily : '',
+      sectionFont: sectionTitle ? getComputedStyle(sectionTitle).fontFamily : '',
+      labelSize: label ? getComputedStyle(label).fontSize : '',
+      valueSize: value ? getComputedStyle(value).fontSize : '',
+      tagCount: root.querySelectorAll('.app-page-dialog__tag').length,
+      dotColor: dot ? getComputedStyle(dot).backgroundColor : '',
+      dotWidth: dot ? getComputedStyle(dot).width : '',
+      copyBorder: copy ? getComputedStyle(copy).borderTopWidth : '',
+      copyBackground: copy ? getComputedStyle(copy).backgroundColor : '',
+      copyIcon: copy?.querySelector('use')?.getAttribute('href') ?? ''
     }
   })()`)
+  const expectedDotColor =
+    appInfo.state === 'ready'
+      ? 'rgb(89, 212, 153)'
+      : appInfo.state === 'unavailable'
+        ? 'rgb(255, 64, 64)'
+        : 'rgb(210, 153, 34)'
   runner.check(
-    'About uses the shortcut-list two-column grid',
-    aboutLayout.display === 'grid' &&
-      aboutLayout.columns === 2 &&
-      aboutLayout.gap === '6px 16px' &&
-      aboutLayout.valueJustify === 'flex-end',
+    'About uses left-aligned plaintext rows without badges',
+    aboutLayout.display === 'flex' &&
+      aboutLayout.direction === 'column' &&
+      aboutLayout.gap === '8px' &&
+      aboutLayout.rowDisplay === 'flex' &&
+      aboutLayout.rowAlign === 'center' &&
+      aboutLayout.valueJustify === 'flex-start' &&
+      aboutLayout.valueAlign === 'left' &&
+      aboutLayout.tagCount === 0,
     JSON.stringify(aboutLayout)
   )
   runner.check(
-    'About values use tag and chip styling',
-    aboutLayout.tagRadius === '6px' &&
-      aboutLayout.tagBorder === '1px' &&
-      aboutLayout.copyRadius === '6px',
+    'About uses one mono font for labels and values',
+    aboutLayout.labelFont === aboutLayout.valueFont &&
+      aboutLayout.valueFont === aboutLayout.sectionFont &&
+      aboutLayout.labelSize === aboutLayout.valueSize,
+    JSON.stringify({
+      labelFont: aboutLayout.labelFont,
+      valueFont: aboutLayout.valueFont,
+      sectionFont: aboutLayout.sectionFont,
+      labelSize: aboutLayout.labelSize,
+      valueSize: aboutLayout.valueSize
+    })
+  )
+  runner.check(
+    'About ties the static status dot to the state',
+    aboutLayout.dotWidth === '7px' && aboutLayout.dotColor === expectedDotColor,
+    JSON.stringify({ state: appInfo.state, ...aboutLayout })
+  )
+  runner.check(
+    'About uses an icon-only copy control',
+    aboutLayout.copyBorder === '0px' &&
+      aboutLayout.copyBackground === 'rgba(0, 0, 0, 0)' &&
+      aboutLayout.copyIcon === '#ui-copy',
     JSON.stringify(aboutLayout)
   )
   runner.check(

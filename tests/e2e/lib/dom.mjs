@@ -274,6 +274,19 @@ export async function readAppMenu(cdp) {
   return items
 }
 
+/** Opens the app menu, reads its footer text, and closes it again. */
+export async function readAppMenuFooter(cdp) {
+  const opened = await openAppMenu(cdp)
+  if (!opened) return null
+  await delay(50)
+  const footer = await cdp.evaluate(
+    `document.querySelector('.context-menu[aria-label="Application menu"] .context-menu__footer')?.textContent ?? null`
+  )
+  await pressKey(cdp, 'Escape')
+  await delay(50)
+  return footer
+}
+
 export async function clickAppMenuItem(cdp, label) {
   const opened = await openAppMenu(cdp)
   if (!opened) return false

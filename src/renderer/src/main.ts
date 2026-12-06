@@ -677,7 +677,6 @@ appMenu = new AppMenu({
     canOpenFolder: library.canOpenFolder(),
     canRescan: library.canRescan()
   }),
-  getFolderName: () => library.getFolderName(),
   onOpen: () => closeFloatingMenus(),
   onSelect: (command) => {
     switch (command) {

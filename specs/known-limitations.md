@@ -56,11 +56,14 @@ keyboard shortcuts, TTML, tag editing, packaging.
   repeat modes are persisted; the resume session restores one paused position for the current entry.
   The queue panel supports remove, clear, move, jump, and save-as-playlist, but not undo,
   multi-select, or context-menu submenus. Shortcut overrides are not customizable.
-- **Show in file manager** can silently fail on some Windows hosts. LyriX validates the track and
-  asks the OS to reveal it; the window loses focus (so the call is made) but no Explorer window
-  appears and no error toast is shown. Observed for both local and UNC libraries, so it is treated
-  as a host/OS shell issue rather than a LyriX validation failure. Deferred until the host shell
-  behavior is understood; the path validation and IPC contract are unchanged.
+- **Show in file manager** works from the packaged app: main resolves and validates the track, then
+  Windows Explorer opens the containing folder with the file selected. In a development launch where
+  the host/security environment runs Electron at Low Mandatory Level (the same environment that
+  requires the `ELECTRON_DISABLE_SANDBOX=1` workaround in `scripts/dev.mjs`), Windows blocks
+  ShellExecute/Explorer requests from the low-integrity process, so reveal silently does nothing.
+  Electron's `showItemInFolder` has no result value, so main cannot detect that silent failure and the
+  renderer shows no toast. This is a dev launch-environment limitation, not a LyriX validation or
+  product-path failure; the path validation and IPC contract are unchanged.
 - No packaging/distribution configuration.
 
   UNVERIFIED/POSSIBLY STALE: `package.json` defines `npm run package` and `npm run make`, and

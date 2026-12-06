@@ -5,7 +5,7 @@ This is the **only** file where volatile verification numbers (test counts, file
 
 **Owning source paths:** `tests/`, `package.json`.
 
-**Last verified:** 2026-12-06 against LyriX 0.1.0.
+**Last verified:** 2026-12-07 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](TechnicalSpecs.md), [build-and-config.md](build-and-config.md),
 [shared-lyric-core.md](shared-lyric-core.md), [persistence.md](persistence.md).
@@ -17,9 +17,9 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run format:check` | Passes (Prettier, code and configuration only). |
 | `npm run lint` | Passes (ESLint flat config, including type-aware TypeScript rules). |
 | `npm run typecheck` | Passes (main/preload and renderer projects). |
-| `npm test` | 768 tests pass across 76 files. |
+| `npm test` | 769 tests pass across 76 files. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
-| `npm run test:e2e` | Passes; 233 smoke checks plus 9 multi-artist checks (Tier 1). |
+| `npm run test:e2e` | Passes; 238 smoke checks plus 9 multi-artist checks (Tier 1). |
 | `npm run test:e2e:full` | Passes; 161 checks (Tier 2 regression). |
 | `npm run test:e2e:visual` | Passes; 32 checks (Tier 3 visual). |
 | `npm run dev` | Starts electron-vite and Electron. |
@@ -58,7 +58,7 @@ workflow scope is owned by [build-and-config.md](build-and-config.md).
 | `tests/query.test.ts` | `normalizeText`; every-word and order-independent search; substring matching; empty search; all three views and every sort key; unknown-sort fallback; collab albums grouped under every credited artist with shared counts; album search by track title; view/sort validators and defaults; Collection headings and scoped search copy. |
 | `tests/appMenuModel.test.ts` | Application-menu order/separators, platform shortcut hints, disabled library actions while scanning/no folder, and the disabled updates placeholder. |
 | `tests/appPageModel.test.ts` | Settings/About identity copy and the page-kind guard. |
-| `tests/aboutModel.test.ts` | About rows: version/build labels, tags and tones, install ID and library ID copy values, LyrixData format and every state label/tone, and missing-library-id fallback. |
+| `tests/aboutModel.test.ts` | About rows: lowercase plaintext version/build labels, status-dot tones for every state, install and library ID copy values, LyrixData format, lowercase field content, and missing-library-id fallback. |
 | `tests/queue.test.ts` | Editable queue: start clamping, empty queue, advance/peek with repeat-one/all, shuffle on/off with injectable RNG, play-next/add ordering, remove/move/jump, clear/clear-upcoming, snapshot freezing/memoization/version, subscriptions, reconcile, and origins. |
 | `tests/queuePanelModel.test.ts` | Queue-panel rows and sections, collapsed/expanded history, current/upcoming/history classification, counts/duration/context labels, empty text, singular/plural labels, album-lookup fallbacks, and drag/remove affordances. |
 | `tests/dragReorder.test.ts` | Pointer row-gap rounding with scroll offset, upcoming-slot conversion, post-removal move destinations, drop-hole slots, per-row shift direction, keyboard move bounds, edge auto-scroll direction, and row-top offsets. |
@@ -173,7 +173,10 @@ Each script runs `npm run build` first. The harness layout is:
   drag-region bar; per-view checks verify the Library eyebrow, Library title, and
   search placeholder, the sort menu's radio state, rescan and keyboard shortcuts through the
   application menu, and Settings/About opening as centered floating dialogs with focus/backdrop and
-  closing through Escape or their close button. Player-bar checks assert the floating three-region
+  closing through Escape or their close button. The app-menu footer check asserts it shows only the
+  app version. About checks assert left-aligned plaintext lowercase rows, one mono font for labels
+  and values, no tag chips, icon-only Copy controls, and a status dot whose color matches the
+  LyrixData state. Player-bar checks assert the floating three-region
   layout: queue toggle in the right block, exactly five centered transport buttons, the
   time/seek/duration progress row, the 44px cover, and the heart + chevron action group beside the
   track text. Player-card checks assert the card hugs its content, the title hitbox does not stretch
