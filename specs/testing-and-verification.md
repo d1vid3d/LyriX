@@ -183,8 +183,9 @@ Each script runs `npm run build` first. The harness layout is:
   Drag checks cover both the queue and playlist: the fixed clone renders above the queue panel, the
   source row hides, neighbouring rows shift, no insertion line is present, and the clone settles into
   the drop slot before it is removed. Lineless-list checks assert the track, album, and playlist rows
-  have no bottom border while the sticky column header keeps its hairline, and the queue header/count
-  checks assert no divider below the queue header and no count beside `Now playing`.
+  have no bottom border while the track header, album info, and playlist header each keep an inset top
+  rule; the queue header/count checks assert no divider below the queue header and no count beside
+  `Now playing`.
   Responsive checks at 900/760/620px assert the bar stays one 78px row, volume hides
   first, the right block hides at 760px, and the card/center never overlap or overflow. The Now Playing checks toggle the overlay from the card/chevron, verify the header owns
   Close + Translation + source controls on one row, confirm the duplicate heart is gone, and verify

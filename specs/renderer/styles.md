@@ -103,17 +103,18 @@ Component CSS must consume these tokens; no component sheet contains a literal h
 - Tracks/Favorites use the virtual list as a bare table: a sticky 30px header with mono 10px
   Title/Artist/Album labels, 36px covers, 13px titles, 12px ash artist/album cells, mono 11px
   durations, and a reserved 40px heart column. Recently played adds the mono meta column before the
-  duration. Header padding and row padding align exactly. Rows are lineless; only the header keeps
-  its bottom `--hairline`.
+  duration. Header padding and row padding align exactly. Rows are lineless; only an inset top rule
+  (`--space-3` on each side) under the header separates it from the tracks.
 - Favorites and Recently played show their status line and actions on the second header row. The
   Recently played empty state is a structured block: `HISTORY` eyebrow, 20/500 “Nothing played yet”,
   a 14px smoke body, the primary Start recording action, and the mono `v… | local-first | <folder>`
   strip.
 - Album detail uses a 200px cover, 24/600 title, inline `Artist · Year` line, Play/Shuffle actions,
-  and a 40/1fr/auto/32 tracklist grid with mono numbers and durations. Rows are lineless. The app
-  keeps its existing no-inline-back-control structure; sidebar history owns Back/Forward.
-- Playlist detail reuses the cover/heading/action language, a mono summary line, the shared lineless
-  track rows with drag/remove variants, and a centered empty state.
+  and a 40/1fr/auto/32 tracklist grid with mono numbers and durations. An inset top rule separates
+  the album info from the lineless rows. The app keeps its existing no-inline-back-control
+  structure; sidebar history owns Back/Forward.
+- Playlist detail reuses the cover/heading/action language, a mono summary line, an inset top rule,
+  the shared lineless track rows with drag/remove variants, and a centered empty state.
 
 ## Drag reorder (`styles/drag.css`)
 

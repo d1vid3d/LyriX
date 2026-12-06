@@ -406,12 +406,22 @@ async function main(runner, ctx) {
   runner.check('album opened', opened)
   await cdp.waitFor('detail view', `document.querySelector('#detail-view').hidden === false`)
   const albumRowBorders = await cdp.evaluate(`(() => {
+    const list = document.querySelector('#track-list')
     const row = document.querySelector('#track-list li')
-    return { border: row ? getComputedStyle(row).borderBottomWidth : '' }
+    const rule = list ? getComputedStyle(list, '::before') : null
+    return {
+      border: row ? getComputedStyle(row).borderBottomWidth : '',
+      ruleHeight: rule?.height ?? '',
+      ruleLeft: rule ? parseFloat(rule.left) : 0,
+      ruleRight: rule ? parseFloat(rule.right) : 0
+    }
   })()`)
   runner.check(
-    'album track rows use the lineless list',
-    albumRowBorders.border === '0px',
+    'album track list uses an inset top rule',
+    albumRowBorders.border === '0px' &&
+      albumRowBorders.ruleHeight === '1px' &&
+      albumRowBorders.ruleLeft > 0 &&
+      albumRowBorders.ruleRight > 0,
     JSON.stringify(albumRowBorders)
   )
   runner.check(
@@ -1496,14 +1506,22 @@ async function main(runner, ctx) {
   const trackListBorders = await cdp.evaluate(`(() => {
     const row = document.querySelector('#track-scroll .track-row-wrap')
     const header = document.querySelector('#track-scroll .track-list-header')
+    const rule = header ? getComputedStyle(header, '::after') : null
     return {
       row: row ? getComputedStyle(row).borderBottomWidth : '',
-      header: header ? getComputedStyle(header).borderBottomWidth : ''
+      header: header ? getComputedStyle(header).borderBottomWidth : '',
+      ruleHeight: rule?.height ?? '',
+      ruleLeft: rule ? parseFloat(rule.left) : 0,
+      ruleRight: rule ? parseFloat(rule.right) : 0
     }
   })()`)
   runner.check(
-    'track list drops row separators but keeps the header line',
-    trackListBorders.row === '0px' && trackListBorders.header === '1px',
+    'track list keeps only an inset header rule',
+    trackListBorders.row === '0px' &&
+      trackListBorders.header === '0px' &&
+      trackListBorders.ruleHeight === '1px' &&
+      trackListBorders.ruleLeft > 0 &&
+      trackListBorders.ruleRight > 0,
     JSON.stringify(trackListBorders)
   )
 
@@ -1957,12 +1975,22 @@ async function main(runner, ctx) {
     `document.querySelector('#playlist-summary')?.textContent.startsWith('2 tracks · ')`
   )
   const playlistRowBorders = await cdp.evaluate(`(() => {
+    const scroll = document.querySelector('#playlist-scroll')
     const row = document.querySelector('#playlist-scroll .track-row-wrap--playlist')
-    return { border: row ? getComputedStyle(row).borderBottomWidth : '' }
+    const rule = scroll ? getComputedStyle(scroll, '::before') : null
+    return {
+      border: row ? getComputedStyle(row).borderBottomWidth : '',
+      ruleHeight: rule?.height ?? '',
+      ruleLeft: rule ? parseFloat(rule.left) : 0,
+      ruleRight: rule ? parseFloat(rule.right) : 0
+    }
   })()`)
   runner.check(
-    'playlist rows use the lineless list',
-    playlistRowBorders.border === '0px',
+    'playlist has an inset top rule and lineless rows',
+    playlistRowBorders.border === '0px' &&
+      playlistRowBorders.ruleHeight === '1px' &&
+      playlistRowBorders.ruleLeft > 0 &&
+      playlistRowBorders.ruleRight > 0,
     JSON.stringify(playlistRowBorders)
   )
 

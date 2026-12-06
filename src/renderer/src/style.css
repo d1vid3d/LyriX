@@ -807,9 +807,19 @@ body.is-resizing-sidebar {
   align-items: center;
   width: 100%;
   height: 30px;
-  border-bottom: 1px solid var(--hairline);
   background: var(--ink);
   user-select: none;
+}
+
+.track-list-header::after {
+  position: absolute;
+  right: var(--space-3);
+  bottom: 0;
+  left: var(--space-3);
+  height: 1px;
+  background: var(--hairline);
+  content: '';
+  pointer-events: none;
 }
 
 .track-list-header__grid {
@@ -1107,9 +1117,22 @@ body.is-resizing-sidebar {
 /* Album detail tracklist */
 
 .track-list {
+  position: relative;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.track-list::before {
+  position: absolute;
+  top: 0;
+  right: var(--space-3);
+  left: var(--space-3);
+  z-index: 2;
+  height: 1px;
+  background: var(--hairline);
+  content: '';
+  pointer-events: none;
 }
 
 .track-list li {

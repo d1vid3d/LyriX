@@ -188,6 +188,18 @@
   overflow-y: auto;
 }
 
+.playlist-scroll::before {
+  position: absolute;
+  top: 0;
+  right: var(--space-3);
+  left: var(--space-3);
+  z-index: 2;
+  height: 1px;
+  background: var(--hairline);
+  content: '';
+  pointer-events: none;
+}
+
 /* Playlist rows */
 
 .track-row-wrap--playlist {
