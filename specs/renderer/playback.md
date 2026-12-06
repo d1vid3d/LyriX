@@ -71,6 +71,9 @@ DOM-free helpers used by the transport:
 
 `NowPlayingController` owns `nowPlayingOpen` and `libraryDirtyWhileNowPlaying`:
 
+- The screen is a top header row (Close on the left, Translation + lyric-source controls on the
+  right) above the body with the cover/meta column and lyric column. The header owns the controls;
+  there is no favorite heart in Now Playing (the player-bar card is the only one).
 - `openNowPlaying` renders the current track, shows the Now Playing section, and applies the current
   lyric state.
 - `closeNowPlaying` restores the previous section, or re-renders first when the library changed while

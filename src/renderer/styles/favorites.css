@@ -90,11 +90,6 @@
   align-items: center;
 }
 
-.favorite-now-playing-host {
-  display: flex;
-  align-items: center;
-}
-
 .favorites-view {
   display: flex;
   flex-direction: column;

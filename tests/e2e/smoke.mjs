@@ -696,6 +696,45 @@ async function main(runner, ctx) {
     'Now Playing visible',
     `document.querySelector('#now-playing-view').hidden === false`
   )
+  const nowHeader = await cdp.evaluate(`(() => {
+    const header = document.querySelector('.now-playing-header')
+    const body = document.querySelector('.now-playing-body')
+    const close = document.querySelector('#now-playing-close')
+    const translation = document.querySelector('#translation-toggle')
+    const source = document.querySelector('#lyric-source-menu')
+    const centerY = (element) => {
+      const rect = element.getBoundingClientRect()
+      return (rect.top + rect.bottom) / 2
+    }
+    const headerRect = header.getBoundingClientRect()
+    const bodyRect = body.getBoundingClientRect()
+    return {
+      heartAbsent: !document.querySelector('#favorite-now-playing-host'),
+      closeInHeader: close.closest('.now-playing-header') === header,
+      translationInHeader: translation.closest('.now-playing-header') === header,
+      sourceInHeader: source.closest('.now-playing-header') === header,
+      controlsInBody:
+        body.contains(close) || body.contains(translation) || body.contains(source),
+      aligned:
+        Math.abs(centerY(close) - centerY(translation)) <= 2 &&
+        Math.abs(centerY(close) - centerY(source)) <= 2,
+      aboveBody: headerRect.bottom <= bodyRect.top + 1
+    }
+  })()`)
+  runner.check(
+    'Now Playing header drops the duplicate heart and owns the controls',
+    nowHeader.heartAbsent &&
+      nowHeader.closeInHeader &&
+      nowHeader.translationInHeader &&
+      nowHeader.sourceInHeader &&
+      !nowHeader.controlsInBody,
+    JSON.stringify(nowHeader)
+  )
+  runner.check(
+    'translation and lyric source share the close-button row',
+    nowHeader.aligned && nowHeader.aboveBody,
+    JSON.stringify(nowHeader)
+  )
   await cdp.waitFor(
     'line lyric DOM',
     `document.querySelectorAll('#lyric-lines .lyric-line').length === 3`

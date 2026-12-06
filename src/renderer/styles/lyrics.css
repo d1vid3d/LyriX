@@ -24,7 +24,24 @@
 }
 
 .now-playing-header {
+  display: flex;
   flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.now-playing-header .back {
+  align-self: center;
+  margin-bottom: 0;
+}
+
+.now-playing-toolbar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .now-playing-body {

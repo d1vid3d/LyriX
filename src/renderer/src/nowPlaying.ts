@@ -6,7 +6,6 @@ import { buildSourceMenuModel } from '../lyrics/sourceMenuModel'
 import type { SourceMenuModel } from '../lyrics/sourceMenuModel'
 import type { TranslationToggleModel } from '../lyrics/translationMenuModel'
 import { LyricSourceMenu } from '../ui/lyricSourceMenu'
-import { createFavoriteButton, updateFavoriteButton } from '../ui/favoriteButton'
 import { TranslationToggle } from '../ui/translationToggle'
 import type { AppElements } from './dom'
 import { artistNamesForTrack, renderArtistLinks } from './artistLinks'
@@ -40,8 +39,6 @@ export interface NowPlayingDeps {
   refreshScreen(): void
   renderNowPlaying(): void
   closeContextMenu(): void
-  isFavorite(trackId: string): boolean
-  onToggleFavorite(trackId: string): void
   onOpenArtist(artistName: string): void
   onOpenAlbum(albumId: string): void
 }
@@ -144,7 +141,6 @@ export class NowPlayingController {
       renderArtistLinks(elements.nowPlayingArtist, [], () => undefined)
       elements.nowPlayingAlbum.textContent = ''
       elements.nowPlayingAlbum.disabled = true
-      elements.favoriteNowPlayingHost.replaceChildren()
       setCoverImage(elements.nowPlayingCoverImage, null, '')
       return
     }
@@ -157,26 +153,10 @@ export class NowPlayingController {
     })
     elements.nowPlayingAlbum.textContent = track.album
     elements.nowPlayingAlbum.disabled = false
-    this.renderFavorite(track)
     setCoverImage(
       elements.nowPlayingCoverImage,
       album ? album.coverUrl : null,
       album ? `${album.title} cover` : ''
-    )
-  }
-
-  private renderFavorite(track: Track): void {
-    const host = this.deps.elements.favoriteNowPlayingHost
-    const existing = host.querySelector<HTMLButtonElement>('[data-favorite-track-id]')
-    if (existing?.dataset.favoriteTrackId === track.id) {
-      updateFavoriteButton(existing, this.deps.isFavorite(track.id))
-      return
-    }
-
-    host.replaceChildren(
-      createFavoriteButton(track.id, this.deps.isFavorite(track.id), (trackId) =>
-        this.deps.onToggleFavorite(trackId)
-      )
     )
   }
 

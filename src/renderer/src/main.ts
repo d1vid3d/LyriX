@@ -481,8 +481,6 @@ nowPlaying = new NowPlayingController({
   refreshScreen: () => screen.refresh(),
   renderNowPlaying,
   closeContextMenu: () => contextMenu.close(false),
-  isFavorite: (trackId) => favoritesController.isFavorite(trackId),
-  onToggleFavorite: (trackId) => void favoritesController.toggle(trackId),
   onOpenArtist: (artistName) => contextActions.goToArtistName(artistName),
   onOpenAlbum: (albumId) => contextActions.goToAlbumId(albumId)
 })

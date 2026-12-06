@@ -19,7 +19,7 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run typecheck` | Passes (main/preload and renderer projects). |
 | `npm test` | 751 tests pass across 72 files. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
-| `npm run test:e2e` | Passes; 159 smoke checks plus 9 multi-artist checks (Tier 1). |
+| `npm run test:e2e` | Passes; 161 smoke checks plus 9 multi-artist checks (Tier 1). |
 | `npm run test:e2e:full` | Passes; 158 checks (Tier 2 regression). |
 | `npm run test:e2e:visual` | Passes; 29 checks (Tier 3 visual). |
 | `npm run dev` | Starts electron-vite and Electron. |
@@ -165,8 +165,9 @@ Each script runs `npm run build` first. The harness layout is:
   card cap with a content-sized short card, and the heart + chevron action group at the card edge.
   Responsive checks at 900/760/620px assert the bar stays one 96px row, volume hides first, the
   right block hides at 760px, and the card/center never overlap or overflow. The Now Playing checks
-  toggle the overlay from the card/chevron, assert the `aria-expanded` and chevron state on both
-  sides, and verify the track title opens the album instead.
+  toggle the overlay from the card/chevron, verify the header owns Close + Translation + source
+  controls on one row, confirm the duplicate heart is gone, and verify the track title opens the
+  album instead.
 - `tests/e2e/artists.mjs` - Tier 1 companion. Seeds `library-cache.json` with patched multi-artist
   credits, then checks split artist rows/counts, collab albums under both artists, the full display
   credit, per-name Now Playing/player-bar links, and first-credit `Go to artist`.

@@ -10,7 +10,7 @@ heart hooks, disclaimer modal, and the F shortcut.
 `src/renderer/styles/favorites.css`, `src/renderer/styles/dataDisclaimer.css`,
 `src/renderer/library/query.ts`.
 
-**Last verified:** 2026-11-10 against LyriX 0.1.0.
+**Last verified:** 2026-12-06 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md) (invariant 13),
 [main/lyrixdata.md](../main/lyrixdata.md), [renderer/playback.md](playback.md),
@@ -72,8 +72,7 @@ re-synchronized by `syncFavoriteButtons` after each state change. Hearts appear 
 - Tracks view rows (wrapper keeps the row button and heart as siblings);
 - album detail track rows;
 - every queue panel row (including the current row);
-- the player-bar current track (sibling host, not nested in the role=button target);
-- the Now Playing header.
+- the player-bar current track (sibling host, not nested in the role=button target).
 
 ## Context menu and shortcut
 

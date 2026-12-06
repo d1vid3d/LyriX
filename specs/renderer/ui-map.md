@@ -41,9 +41,9 @@ and components named below.
 - **Playlist detail** - cover button with a Change cover overlay, inline-editable name,
   summary/status, Play/Shuffle/More, a virtualized playlist list with drag/remove/missing variants,
   and read-only state.
-- **Now Playing** - close button, large cover, title, per-name artist links, an album link,
-  translation quick toggle, lyric source chip + popover (including the Translation section), lyric
-  status/scroller.
+- **Now Playing** - header row with Close on the left and the Translation quick toggle + lyric
+  source chip on the right; body with large cover, title, per-name artist links, an album link, and
+  the lyric status/scroller. No favorite heart on this screen.
 - **Queue panel** — slide-over inside the content area with context/summary header, Save as
   playlist…, Clear/close, Now playing/Next up/History sections, and a virtualized entry list.
 - **Player bar** - three-column footer: 64px cover with centered title/artist and a heart + expand

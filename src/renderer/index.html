@@ -304,7 +304,10 @@
         <section id="now-playing-view" class="view now-playing-view" hidden>
           <div class="now-playing-header">
             <button id="now-playing-close" class="back" type="button">← Close</button>
-            <span id="favorite-now-playing-host" class="favorite-now-playing-host"></span>
+            <div class="now-playing-toolbar">
+              <div id="translation-toggle" class="translation-toggle-host"></div>
+              <div id="lyric-source-menu" class="lyric-source-menu"></div>
+            </div>
           </div>
 
           <div class="now-playing-body">
@@ -326,10 +329,6 @@
             </div>
 
             <div class="now-playing-lyrics">
-              <div class="now-playing-lyrics-header">
-                <div id="translation-toggle" class="translation-toggle-host"></div>
-                <div id="lyric-source-menu" class="lyric-source-menu"></div>
-              </div>
               <p id="lyrics-status" class="lyrics-status" hidden></p>
               <div id="lyric-scroll" class="lyric-scroll" hidden>
                 <div id="lyric-lines" class="lyric-lines"></div>

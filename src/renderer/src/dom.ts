@@ -105,7 +105,6 @@ export interface AppElements {
   nowPlayingTitle: HTMLHeadingElement
   nowPlayingArtist: HTMLElement
   nowPlayingAlbum: HTMLButtonElement
-  favoriteNowPlayingHost: HTMLSpanElement
   lyricSourceMenu: HTMLDivElement
   translationToggle: HTMLDivElement
   lyricsStatus: HTMLParagraphElement
@@ -237,7 +236,6 @@ export function getAppElements(): AppElements {
     nowPlayingTitle: getElement<HTMLHeadingElement>('now-playing-title'),
     nowPlayingArtist: getElement<HTMLElement>('now-playing-artist'),
     nowPlayingAlbum: getElement<HTMLButtonElement>('now-playing-album'),
-    favoriteNowPlayingHost: getElement<HTMLSpanElement>('favorite-now-playing-host'),
     lyricSourceMenu: getElement<HTMLDivElement>('lyric-source-menu'),
     translationToggle: getElement<HTMLDivElement>('translation-toggle'),
     lyricsStatus: getElement<HTMLParagraphElement>('lyrics-status'),

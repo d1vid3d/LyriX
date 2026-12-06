@@ -8,7 +8,7 @@ and the quick translation pill.
 `src/renderer/lyrics/translationText.ts`, `src/renderer/ui/lyricSourceMenu.ts`,
 `src/renderer/ui/lyricSourceMenuView.ts`, `src/renderer/ui/translationToggle.ts`.
 
-**Last verified:** 2026-11-08 against LyriX 0.1.0.
+**Last verified:** 2026-12-06 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md),
 [renderer/lyrics-controller.md](lyrics-controller.md), [renderer/ui-map.md](ui-map.md),
@@ -96,7 +96,8 @@ events, focus, and open/close state.
 - Constructed with a container and `{ onToggle(enabled) }`; `update(model)` sets the label,
   `aria-pressed`, disabled state, `title`, and accessible label from the model.
 - It knows nothing about the controller and reports the next pressed state on click.
-- It sits next to the lyric source chip in the Now Playing header; the pressed state uses the
+- It sits next to the lyric source chip in the Now Playing top header row (same row as Close), above
+  the cover/lyric body; the pressed state uses the
   accent color.
 
 Visual rules for the chip, popover, rows, badges, translation section, and quick toggle are owned by

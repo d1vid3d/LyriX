@@ -11,7 +11,7 @@ source menu, and translation controls.
 `src/renderer/styles/dataDisclaimer.css`, `src/renderer/styles/history.css`,
 `src/renderer/styles/confirmDialog.css`.
 
-**Last verified:** 2026-12-05 against LyriX 0.1.0.
+**Last verified:** 2026-12-06 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md),
 [renderer/lyric-view.md](lyric-view.md), [renderer/lyric-source-menu.md](lyric-source-menu.md),
@@ -48,6 +48,11 @@ volume hides; at ≤760px the right block hides and the grid becomes `card | cen
 ## Lyric and Now Playing presentation (`src/renderer/styles/lyrics.css`)
 
 All lyric and Now Playing presentation. Variables:
+
+Now Playing layout: `.now-playing-view` is a column with a fixed header row and a flexible body.
+The header is `space-between` (Close left, `.now-playing-toolbar` with Translation + lyric source
+right) and sits above the body. The body is a flex row with the 280px cover/meta column and the
+lyric column; below 820px it stacks. There is no favorite heart in this screen.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
