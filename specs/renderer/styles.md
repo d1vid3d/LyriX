@@ -134,13 +134,17 @@ Component CSS must consume these tokens; no component sheet contains a literal h
   trigger.
 - Body: 300px left column / 1fr lyrics column with a 56px gap. The art is 300px at 20px radius;
   title 22/600, artist 14 ash, album 12 smoke.
-- Lyrics: 19px/500 smoke lines with 2.5px blur; hover peeks at `--ash` and 1px blur; the current
-  line is 28px/600 white and sharp with a coral 2px left marker. Translations are 12px dim text,
-  blurred with their line and ash when active. The lyric scroller reserves the marker gutter and
+- Lyrics use exactly three text colors: unsung current-line text is `--white`; non-active lines are
+  `--smoke`; the active syllable progress, already-sung syllables, and the current-line marker are
+  `--coral`. Hover changes only the blur (`2.5px` → `1px`), never the color. Translations inherit
+  their line color at 12px and are blurred with their line. The current line is 28px/600 and sharp;
+  non-active lines are 19px/500 and blurred. The lyric scroller reserves the marker gutter and
   applies the vertical edge-fade mask.
-- Timed word lyrics keep the existing karaoke classes: current-line unsung words are white, sung
-  words use mist, and the active segment uses a left-to-right text-fill gradient between mist and
-  white. Plain documents are static, sharp, and non-seekable.
+- Timed word lyrics keep the existing karaoke classes: unsung current-line words are white; the
+  active syllable is a left-to-right text-fill sweep from coral (sung progress) to white
+  (remaining); completed syllables keep `lyric-seg--sung` and stay coral, so the highlight
+  accumulates across the line. Plain documents are static, sharp, grey, and non-seekable. Lyric text
+  has no color transitions, so only the three palette colors appear.
 
 ## Lyric source menu (`styles/lyricSourceMenu.css`)
 

@@ -148,7 +148,7 @@ Three tiers drive the built app through raw Chrome DevTools Protocol (CDP). They
 | --- | --- | --- | --- |
 | 1 - smoke | `npm run test:e2e` | Scan, album open, playback, shuffle/repeat controls, queue panel/drag/context menus + icon-only header actions + Escape priority, album-card menu Go to artist, favorites not-created/ready states, first-write LyrixData files, Favorites view/empty state, heart removal, F shortcut, queue hearts, history off/opt-in, counted play append, Recent view/meta, immediate Recent highlight on playback, recent queue context, Clear confirmation, shortcuts overlay + Escape layering, Media Session metadata/state, line/word/plain lyrics, missing lyrics, line seek, live track changes, Now Playing open/close, search/view/scroll preservation, console cleanliness. | Required on every change. |
 | 2 — full | `npm run test:e2e:full` | Startup and cached settings, library metadata, transport wiring, volume persistence, rescan, relaunch, views/search/sort, virtualization with 600 tracks, renderer health. | Opt-in for risky refactors and broad regression coverage. |
-| 3 — visual | `npm run test:e2e:visual` | Word-flash highlighting, active-line sharpness/coral marker, player-bar button colors/sizes/icons, neutral shuffle/repeat states, and the mist play button. | Optional after CSS/UI changes. |
+| 3 — visual | `npm run test:e2e:visual` | Three-color word highlighting (white unsung current words, grey inactive, coral sweep/marker, coral retained on sung syllables), active-line sharpness, player-bar button colors/sizes/icons, neutral shuffle/repeat states, and the mist play button. | Optional after CSS/UI changes. |
 
 Each script runs `npm run build` first. The harness layout is:
 

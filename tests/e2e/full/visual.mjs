@@ -111,9 +111,12 @@ async function wordFlash(runner, tempRoot) {
       return {
         current: line0.classList.contains('lyric-line--current'),
         activeSeg: colorOf(segments[0]),
+        activeFill: getComputedStyle(segments[0]).webkitTextFillColor,
         upcomingInCurrent: colorOf(segments[1]),
         upcomingClass: segments[1].className,
         upcomingInLaterLine: colorOf(line1.querySelectorAll('.lyric-seg')[0]),
+        currentLineColor: colorOf(line0),
+        laterLineColor: colorOf(line1),
         activeFilter: getComputedStyle(line0).filter,
         laterFilter: getComputedStyle(line1).filter,
         markerWidth: getComputedStyle(line0).borderLeftWidth,
@@ -122,9 +125,11 @@ async function wordFlash(runner, tempRoot) {
     })()`)
   runner.check('first line is current', lineColors.current)
   runner.check(
-    'active lyric line is sharp with the coral marker',
+    'active lyric line is sharp white with the coral marker',
     lineColors.activeFilter === 'blur(0px)' &&
       lineColors.laterFilter === 'blur(2.5px)' &&
+      lineColors.currentLineColor === 'rgb(255, 255, 255)' &&
+      lineColors.laterLineColor === 'rgb(106, 107, 108)' &&
       lineColors.markerWidth === '2px' &&
       /^rgba?\(255, 64, 64(?:, 1)?\)$/.test(lineColors.markerColor),
     JSON.stringify(lineColors)
@@ -179,12 +184,15 @@ async function wordFlash(runner, tempRoot) {
     sungSamples.length > 0,
     String(samples.length)
   )
+  runner.check(
+    'previous sung words keep the coral highlight',
+    sungSamples.length > 0 &&
+      sungSamples.every(
+        (sample) => alpha(sample.color) === 1 && sample.color === 'rgb(255, 64, 64)'
+      ),
+    JSON.stringify(sungSamples)
+  )
   for (const [index, sample] of sungSamples.entries()) {
-    runner.check(
-      `sung color is opaque after leaving active (#${index})`,
-      alpha(sample.color) === 1,
-      `${sample.color} / ${sample.fill}`
-    )
     runner.check(
       `sung text fill is opaque after leaving active (#${index})`,
       alpha(sample.fill) === 1,
@@ -213,8 +221,10 @@ async function wordFlash(runner, tempRoot) {
       }
     })()`)
   runner.check(
-    'active segment keeps the gradient fill',
+    'active syllable sweeps coral over white',
     activeStyle.backgroundImage.includes('linear-gradient') &&
+      activeStyle.backgroundImage.includes('255, 64, 64') &&
+      activeStyle.backgroundImage.includes('255, 255, 255') &&
       activeStyle.backgroundClip === 'text' &&
       alpha(activeStyle.fill) === 0,
     JSON.stringify(activeStyle)

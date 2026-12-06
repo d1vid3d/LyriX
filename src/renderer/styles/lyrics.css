@@ -141,13 +141,11 @@
   cursor: pointer;
   transition:
     font-size 0.2s ease,
-    color 0.2s ease,
     filter 0.25s ease,
     border-color 0.3s ease;
 }
 
 .lyric-line--seekable:hover {
-  color: var(--ash);
   filter: blur(1px);
 }
 
@@ -176,23 +174,11 @@
 .lyric-translation {
   display: block;
   margin-top: 2px;
-  color: var(--translation-dim);
+  color: inherit;
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-regular);
   line-height: 1.35;
   white-space: normal;
-  transition:
-    color 0.2s ease,
-    filter 0.25s ease;
-}
-
-.lyric-line--seekable:hover .lyric-translation {
-  color: var(--ash);
-}
-
-.lyric-line--active .lyric-translation,
-.lyric-line--current .lyric-translation {
-  color: var(--ash);
 }
 
 .lyric-word {
@@ -201,7 +187,6 @@
 
 .lyric-seg {
   color: inherit;
-  transition: color 0.12s linear;
 }
 
 .lyric-line--current .lyric-seg--upcoming {
@@ -210,17 +195,16 @@
 
 .lyric-line--current .lyric-seg--sung,
 .lyric-line--active .lyric-seg--sung {
-  color: var(--mist);
+  color: var(--coral);
 }
 
 .lyric-seg--active {
-  /* Keep color opaque: the gradient uses text-fill-color. Transitioning from `transparent`
-     here makes a just-sung syllable flash dark before settling on the sung color. */
-  color: var(--mist);
+  /* Keep the fallback color opaque: the gradient uses text-fill-color. */
+  color: var(--white);
   background-image: linear-gradient(
     90deg,
-    var(--mist) 0%,
-    var(--mist) calc(var(--progress, 0) * 100%),
+    var(--coral) 0%,
+    var(--coral) calc(var(--progress, 0) * 100%),
     var(--white) calc(var(--progress, 0) * 100%),
     var(--white) 100%
   );
@@ -235,7 +219,7 @@
 }
 
 .lyric-lines--static .lyric-line {
-  color: var(--mist);
+  color: var(--smoke);
   font-size: var(--font-size-19);
   font-weight: var(--font-weight-regular);
   border-left: 0;
@@ -258,7 +242,7 @@
 }
 
 .lyric-lines--static .lyric-translation {
-  color: var(--smoke);
+  color: inherit;
 }
 
 @media (max-width: 820px) {
