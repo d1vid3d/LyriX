@@ -507,8 +507,8 @@ async function main(runner, ctx) {
     String(playerLayout.coverSize)
   )
   runner.check(
-    'track card fills the left region',
-    playerLayout.cardMaxWidth === 'none' && playerLayout.cardWidth > 0,
+    'track card caps its width to the player bar region',
+    playerLayout.cardMaxWidth === '100%' && playerLayout.cardWidth > 0,
     JSON.stringify({ max: playerLayout.cardMaxWidth, width: playerLayout.cardWidth })
   )
   runner.check(
@@ -584,6 +584,141 @@ async function main(runner, ctx) {
 
   await cdp.send('Emulation.clearDeviceMetricsOverride')
   await cdp.waitFor('viewport metrics reset', `window.innerWidth > 900`)
+
+  runner.step('player card hover and hitbox')
+  const cardState = await cdp.evaluate(`(() => {
+    const card = document.querySelector('#now-playing')
+    const center = document.querySelector('.player-center')
+    const title = document.querySelector('#now-title')
+    const meta = document.querySelector('.now-meta')
+    const artist = document.querySelector('#now-artist .link-button')
+    const cardRect = card.getBoundingClientRect()
+    const centerRect = center.getBoundingClientRect()
+    const titleRect = title.getBoundingClientRect()
+    const artistRect = artist.getBoundingClientRect()
+    const titleBefore = titleRect.width
+    const originalArtist = artist.textContent
+    artist.textContent = 'An Artist Credit That Is Much Longer Than The Title'
+    const titleWithLongArtist = title.getBoundingClientRect().width
+    const metaWithLongArtist = meta.getBoundingClientRect().width
+    artist.textContent = originalArtist
+    return {
+      cardRight: cardRect.right,
+      centerLeft: centerRect.left,
+      cardBox: { x: cardRect.x, y: cardRect.y, width: cardRect.width, height: cardRect.height },
+      titleBox: { x: titleRect.x, y: titleRect.y, width: titleRect.width, height: titleRect.height },
+      artistBox: {
+        x: artistRect.x,
+        y: artistRect.y,
+        width: artistRect.width,
+        height: artistRect.height
+      },
+      titleBefore,
+      titleWithLongArtist,
+      metaWithLongArtist
+    }
+  })()`)
+  runner.check(
+    'player card hugs its content instead of filling the bar region',
+    cardState.cardRight + 16 < cardState.centerLeft,
+    JSON.stringify(cardState)
+  )
+  runner.check(
+    'title hitbox stays at the title width with a longer artist credit',
+    Math.abs(cardState.titleWithLongArtist - cardState.titleBefore) < 1 &&
+      cardState.metaWithLongArtist > cardState.titleBefore + 10,
+    JSON.stringify(cardState)
+  )
+
+  const cardGapPoint = {
+    x: (cardState.cardRight + cardState.centerLeft) / 2,
+    y: cardState.cardBox.y + cardState.cardBox.height / 2
+  }
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mousePressed',
+    x: cardGapPoint.x,
+    y: cardGapPoint.y,
+    button: 'left',
+    clickCount: 1
+  })
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mouseReleased',
+    x: cardGapPoint.x,
+    y: cardGapPoint.y,
+    button: 'left',
+    clickCount: 1
+  })
+  await delay(100)
+  runner.check(
+    'clicking the empty player-bar space does not open Now Playing',
+    await cdp.evaluate(`document.querySelector('#now-playing-view').hidden === true`),
+    `gap=${JSON.stringify(cardGapPoint)} cardRight=${cardState.cardRight}`
+  )
+
+  const readCardHover = () =>
+    cdp.evaluate(`(() => {
+      const card = document.querySelector('#now-playing')
+      const title = document.querySelector('#now-title')
+      const artist = document.querySelector('#now-artist .link-button')
+      return {
+        cardBackground: getComputedStyle(card).backgroundColor,
+        titleColor: getComputedStyle(title).color,
+        titleDecoration: getComputedStyle(title).textDecorationLine,
+        artistColor: getComputedStyle(artist).color,
+        artistDecoration: getComputedStyle(artist).textDecorationLine
+      }
+    })()`)
+
+  // Hover the card padding, not either credit.
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mouseMoved',
+    x: cardState.cardBox.x + 3,
+    y: cardState.cardBox.y + cardState.cardBox.height / 2
+  })
+  await delay(100)
+  const cardHover = await readCardHover()
+  runner.check(
+    'card hover highlights the card without reddening either credit',
+    cardHover.cardBackground === 'rgb(18, 19, 22)' &&
+      cardHover.titleColor === 'rgb(255, 255, 255)' &&
+      cardHover.artistColor === 'rgb(156, 156, 157)' &&
+      cardHover.titleDecoration === 'none' &&
+      cardHover.artistDecoration === 'none',
+    JSON.stringify(cardHover)
+  )
+
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mouseMoved',
+    x: cardState.titleBox.x + cardState.titleBox.width / 2,
+    y: cardState.titleBox.y + cardState.titleBox.height / 2
+  })
+  await delay(100)
+  const titleHover = await readCardHover()
+  runner.check(
+    'title hover reddens only the title without underline',
+    titleHover.titleColor === 'rgb(255, 64, 64)' &&
+      titleHover.artistColor === 'rgb(156, 156, 157)' &&
+      titleHover.titleDecoration === 'none' &&
+      titleHover.artistDecoration === 'none',
+    JSON.stringify(titleHover)
+  )
+
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mouseMoved',
+    x: cardState.artistBox.x + cardState.artistBox.width / 2,
+    y: cardState.artistBox.y + cardState.artistBox.height / 2
+  })
+  await delay(100)
+  const artistHover = await readCardHover()
+  runner.check(
+    'artist hover reddens only the artist without underline',
+    artistHover.artistColor === 'rgb(255, 64, 64)' &&
+      artistHover.titleColor === 'rgb(255, 255, 255)' &&
+      artistHover.titleDecoration === 'none' &&
+      artistHover.artistDecoration === 'none',
+    JSON.stringify(artistHover)
+  )
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 10, y: 300 })
 
   runner.step('shuffle and repeat controls')
   runner.equal('shuffle starts off', ui.shufflePressed, 'false')

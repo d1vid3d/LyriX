@@ -28,9 +28,9 @@ declarations and all shared values:
 - Lines: `--hairline` `#1a1c1e`, `--border` `#363739` (small panels, kbd, input focus), and
   `--row-divider` `rgba(255, 255, 255, 0.04)`.
 - Accent: `--coral` `#ff4040`, `--coral-hush` `#452324`. The coral allowlist is the logo, hearts,
-  seek fill, active lyric marker, dropdown/radio selection, text selection, and the native window
-  close hover. The queue's now-playing row title is the one app-specific exception required by the
-  queue contract.
+  seek fill, active lyric marker, dropdown/radio selection, text selection, artist/player-bar credit
+  hover, and the native window close hover. The queue's now-playing row title is also coral by
+  contract.
 - Status: `--color-info`, `--color-success`, `--color-warning`, `--color-error` (reserved; error
   doubles as coral).
 - Depth: `--panel-stack` (`rgba(0,0,0,0.45) 0 10px 40px`) for every floating panel and
@@ -118,8 +118,11 @@ Component CSS must consume these tokens; no component sheet contains a literal h
 
 - The player is a floating 78px ink panel with 16px radius, no border, and 16px inner padding. It has
   a flexible left region, a 42% center region, and a flexible right region.
-- Left: 44px cover, 13/600 title, 12px ash artist, favorite heart, and 34px round expand/collapse
-  chevron. The title underlines on hover; the actions sit beside the text.
+- Left: a content-sized card (transparent at rest, obsidian hover pill at 8px radius) with a
+  44px cover, 13/600 title, 12px ash artist, favorite heart, and 34px round expand/collapse chevron.
+  The title is a text-width button, so its hitbox does not stretch to the artist or action column;
+  each credit turns coral only when that credit itself is hovered, with no underline. The actions
+  sit beside the text, and the empty space to the card's right is not clickable.
 - Center: five transport buttons (34px shuffle/prev/next/repeat, 38px play/pause) above the time /
   seek / duration row. Times are mono 10px smoke in 38px columns.
 - Right: 110px volume pill and 34px queue toggle.

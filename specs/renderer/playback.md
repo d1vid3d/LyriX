@@ -95,18 +95,21 @@ through callbacks.
 
 - The footer is a three-region grid: track block (44px cover + title/artist + heart and expand
   chevron beside the text) on the left, a centered controls-over-progress block, and volume + queue
-  toggle on the right. Short credits keep the actions beside the text; long credits ellipsize. The
-  five transport buttons are centered above `current-time / seek / duration`; the queue toggle is
-  not part of that control row. `--player-height` stays 78px at every supported width. Seek and
-  volume are real range inputs painted as 4px pills (coral seek, ash volume). At ≤900px the volume
-  hides; at ≤760px the whole right block hides and the grid becomes track block + centered controls.
-  Title/artist truncate first; the bar never reflows into a second row.
+  toggle on the right. The track block is a content-sized card capped by its grid region, so the
+  empty space to its right belongs to the bar, not the Now Playing target. Short credits keep the
+  actions beside the text; long credits ellipsize. The five transport buttons are centered above
+  `current-time / seek / duration`; the queue toggle is not part of that control row.
+  `--player-height` stays 78px at every supported width. Seek and volume are real range inputs
+  painted as 4px pills (coral seek, ash volume). At ≤900px the volume hides; at ≤760px the whole
+  right block hides and the grid becomes track block + centered controls. Title/artist truncate
+  first; the bar never reflows into a second row.
 - The card background/cover toggles Now Playing: closed opens, open closes and restores the previous
-  section/scroll. The track title is a separate action that opens the current track's album; the
-  card/chevron tooltip stays “Open/Close Now Playing”. The heart and a 34px round chevron button
-  sit beside the track text; the chevron points up when closed, rotates down when open, and carries
-  `aria-expanded` + `aria-controls`. The artist credit renders one link-style
-  button per parsed name
+  section/scroll. The card is transparent at rest and gets an obsidian hover pill; each credit turns
+  coral only when that credit itself is hovered, with no underline. The title is a text-width button
+  that opens the current track's album; the card/chevron tooltip stays “Open/Close Now Playing”. The
+  heart and a 34px round chevron button sit beside the track text; the chevron points up when closed,
+  rotates down when open, and carries `aria-expanded` + `aria-controls`. The artist credit renders
+  one link-style button per parsed name
   (`Track.artistNames`, separated by plain commas), each navigating to that artist's detail. A single
   credit renders one button.
 - The Now Playing artist line uses the same per-name links; they close Now Playing first and then
