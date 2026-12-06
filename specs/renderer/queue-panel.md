@@ -25,7 +25,7 @@ entry), then emits one flat `rows` array for virtualization.
   is empty.
 - Section rows are `Now playing`, `Next up`, and `History`. `History` is collapsible and starts
   collapsed; `Next up` and `Now playing` are never collapsible. Section labels carry their entry
-  counts.
+  counts, except `Now playing`, which omits the always-one count.
 - Entry rows carry `entryId`, `entryIndex`, `section`, `track`, `albumId`, `coverUrl`,
   `artistName`, `durationLabel`, `isCurrent`, `canDrag`, and `canRemove`. `canDrag` is true only for
   `Next up`; `canRemove` is false for the current entry.
@@ -63,7 +63,7 @@ The panel is an `<aside id="queue-panel">` inside `main.content`. It is fixed at
 10px from the right, and 98px from the bottom (the 78px player bar plus its 10px gutters), so it
 overlays the content and Now Playing areas while staying above the player bar; the lyric source menu
 stays above it. It contains a header (context label, count/duration summary, floppy save, eraser
-clear, and X close icon buttons) and one scroll container.
+clear, and X close icon buttons) with no divider below it, and one scroll container.
 Rows render through the shared `VirtualList` with the fixed 56 px row height, so a 2000+ entry queue
 keeps a bounded DOM. On queue updates while open, `VirtualList.setItems(rows, { preserveScroll: true })`
 keeps the current scroll offset; the current entry is scrolled into view only when the panel opens.

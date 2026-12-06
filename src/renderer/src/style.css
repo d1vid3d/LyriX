@@ -847,7 +847,6 @@ body.is-resizing-sidebar {
   display: flex;
   align-items: center;
   width: 100%;
-  border-bottom: 1px solid var(--row-divider);
 }
 
 .track-row-wrap:hover,
@@ -1117,17 +1116,12 @@ body.is-resizing-sidebar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 32px;
   align-items: center;
-  border-bottom: 1px solid var(--row-divider);
   border-radius: var(--radius-8);
 }
 
 .track-list li:hover,
 .track-list li:has(.track.playing) {
   background: var(--obsidian);
-}
-
-.track-list li:last-child {
-  border-bottom: 0;
 }
 
 .track {

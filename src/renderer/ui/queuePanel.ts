@@ -238,17 +238,21 @@ export class QueuePanel {
 
     const element = document.createElement('div')
     element.className = 'queue-row queue-section'
+    if (row.section === 'nowPlaying') element.classList.add('queue-section--no-count')
     element.setAttribute('role', 'presentation')
 
     const label = document.createElement('span')
     label.className = 'queue-section-label'
     label.textContent = row.label
+    element.append(label)
 
-    const count = document.createElement('span')
-    count.className = 'queue-section-count'
-    count.textContent = String(row.count)
+    if (row.section !== 'nowPlaying') {
+      const count = document.createElement('span')
+      count.className = 'queue-section-count'
+      count.textContent = String(row.count)
+      element.append(count)
+    }
 
-    element.append(label, count)
     return element
   }
 

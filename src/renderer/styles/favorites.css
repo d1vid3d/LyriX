@@ -150,7 +150,6 @@
   flex-direction: column;
   gap: 2px;
   padding: 6px 0;
-  border-bottom: 1px solid var(--row-divider);
 }
 
 .favorites-missing-title {

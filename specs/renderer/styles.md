@@ -103,16 +103,17 @@ Component CSS must consume these tokens; no component sheet contains a literal h
 - Tracks/Favorites use the virtual list as a bare table: a sticky 30px header with mono 10px
   Title/Artist/Album labels, 36px covers, 13px titles, 12px ash artist/album cells, mono 11px
   durations, and a reserved 40px heart column. Recently played adds the mono meta column before the
-  duration. Header padding and row padding align exactly.
+  duration. Header padding and row padding align exactly. Rows are lineless; only the header keeps
+  its bottom `--hairline`.
 - Favorites and Recently played show their status line and actions on the second header row. The
   Recently played empty state is a structured block: `HISTORY` eyebrow, 20/500 “Nothing played yet”,
   a 14px smoke body, the primary Start recording action, and the mono `v… | local-first | <folder>`
   strip.
 - Album detail uses a 200px cover, 24/600 title, inline `Artist · Year` line, Play/Shuffle actions,
-  and a 40/1fr/auto/32 tracklist grid with mono numbers and durations. The app keeps its existing
-  no-inline-back-control structure; sidebar history owns Back/Forward.
-- Playlist detail reuses the cover/heading/action language, a mono summary line, the shared track
-  rows with drag/remove variants, and a centered empty state.
+  and a 40/1fr/auto/32 tracklist grid with mono numbers and durations. Rows are lineless. The app
+  keeps its existing no-inline-back-control structure; sidebar history owns Back/Forward.
+- Playlist detail reuses the cover/heading/action language, a mono summary line, the shared lineless
+  track rows with drag/remove variants, and a centered empty state.
 
 ## Drag reorder (`styles/drag.css`)
 
@@ -172,11 +173,12 @@ Component CSS must consume these tokens; no component sheet contains a literal h
 
 - Fixed at `top: 42px; right: 10px; bottom: 98px`, 336px wide, z 65, 16px radius, ink fill, no border.
 - Header: 14/600 context title, mono 10px summary, and 28px round save (floppy), clear (eraser), and
-  close (X) buttons.
+  close (X) buttons. There is no divider between the header and the scroll area.
 - The scroll area uses 56px virtual rows. Entries show a 16px grip, 36px cover, 12/600 title, 11px
   ash artist, mono 11px duration, 22px heart, and 12px remove X. The current row is flat obsidian
   with a coral title; history rows are at 0.45 opacity.
-- Section labels use the proportional 12/500 smoke style with `· count`, not mono uppercase.
+- Section labels use the proportional 12/500 smoke style with `· count` (except `Now playing`, which
+  omits the always-one count), not mono uppercase.
 - Drag reorder uses the shared `styles/drag.css` ghost, source, shift, and settle rules; there is no
   insertion line.
 

@@ -405,6 +405,15 @@ async function main(runner, ctx) {
   const opened = await clickAlbum(cdp, 'Lyric Album', 'Lyric Artist')
   runner.check('album opened', opened)
   await cdp.waitFor('detail view', `document.querySelector('#detail-view').hidden === false`)
+  const albumRowBorders = await cdp.evaluate(`(() => {
+    const row = document.querySelector('#track-list li')
+    return { border: row ? getComputedStyle(row).borderBottomWidth : '' }
+  })()`)
+  runner.check(
+    'album track rows use the lineless list',
+    albumRowBorders.border === '0px',
+    JSON.stringify(albumRowBorders)
+  )
   runner.check(
     'detail view hides the Library header',
     await cdp.evaluate(`document.querySelector('#collection-header').hidden === true`)
@@ -771,6 +780,11 @@ async function main(runner, ctx) {
     const toggle = document.querySelector('#queue-toggle')
     const current = document.querySelector('#queue-scroll .queue-entry--current')
     const spacer = document.querySelector('#queue-scroll .virtual-list-spacer')
+    const sections = [...document.querySelectorAll('#queue-scroll .queue-section')]
+    const sectionFor = (name) =>
+      sections.find((row) => row.querySelector('.queue-section-label')?.textContent === name)
+    const nowSection = sectionFor('Now playing')
+    const nextSection = sectionFor('Next up')
     return {
       pressed: toggle?.getAttribute('aria-pressed') ?? '',
       expanded: toggle?.getAttribute('aria-expanded') ?? '',
@@ -778,9 +792,13 @@ async function main(runner, ctx) {
       summary: document.querySelector('#queue-summary')?.textContent ?? '',
       currentTitle: current?.querySelector('.queue-entry-title')?.textContent ?? '',
       currentArtist: current?.querySelector('.queue-entry-artist')?.textContent ?? '',
-      hasNextUp: [...document.querySelectorAll('#queue-scroll .queue-section-label')].some(
-        (label) => label.textContent === 'Next up'
-      ),
+      hasNextUp: Boolean(nextSection),
+      headerBorder: getComputedStyle(
+        document.querySelector('#queue-panel .queue-panel-header')
+      ).borderBottomWidth,
+      nowPlayingLabel: nowSection?.querySelector('.queue-section-label')?.textContent ?? '',
+      nowPlayingCount: nowSection?.querySelector('.queue-section-count')?.textContent ?? null,
+      nextUpCount: nextSection?.querySelector('.queue-section-count')?.textContent ?? null,
       clearDisabled: document.querySelector('#queue-clear')?.disabled ?? true,
       headerActions: ['queue-save', 'queue-clear', 'queue-close'].map((id) => {
         const button = document.getElementById(id)
@@ -812,6 +830,18 @@ async function main(runner, ctx) {
     JSON.stringify(queue)
   )
   runner.check('queue renders the Next up section', queue.hasNextUp)
+  runner.equal('queue header drops the separator', queue.headerBorder, '0px')
+  runner.check(
+    'Now playing section drops the redundant count',
+    queue.nowPlayingLabel === 'Now playing' &&
+      queue.nowPlayingCount === null &&
+      queue.nextUpCount !== null,
+    JSON.stringify({
+      label: queue.nowPlayingLabel,
+      now: queue.nowPlayingCount,
+      next: queue.nextUpCount
+    })
+  )
   runner.equal('clear is enabled with upcoming tracks', queue.clearDisabled, false)
   runner.check(
     'queue header actions are icon-only with labels',
@@ -1463,6 +1493,19 @@ async function main(runner, ctx) {
     'tracks view rows',
     `document.querySelectorAll('#track-scroll .track-row').length > 10`
   )
+  const trackListBorders = await cdp.evaluate(`(() => {
+    const row = document.querySelector('#track-scroll .track-row-wrap')
+    const header = document.querySelector('#track-scroll .track-list-header')
+    return {
+      row: row ? getComputedStyle(row).borderBottomWidth : '',
+      header: header ? getComputedStyle(header).borderBottomWidth : ''
+    }
+  })()`)
+  runner.check(
+    'track list drops row separators but keeps the header line',
+    trackListBorders.row === '0px' && trackListBorders.header === '1px',
+    JSON.stringify(trackListBorders)
+  )
 
   await setSearch(cdp, 'Plain')
   await cdp.waitFor(
@@ -1912,6 +1955,15 @@ async function main(runner, ctx) {
   await cdp.waitFor(
     'playlist reopens with two rows',
     `document.querySelector('#playlist-summary')?.textContent.startsWith('2 tracks · ')`
+  )
+  const playlistRowBorders = await cdp.evaluate(`(() => {
+    const row = document.querySelector('#playlist-scroll .track-row-wrap--playlist')
+    return { border: row ? getComputedStyle(row).borderBottomWidth : '' }
+  })()`)
+  runner.check(
+    'playlist rows use the lineless list',
+    playlistRowBorders.border === '0px',
+    JSON.stringify(playlistRowBorders)
   )
 
   await clickSelector(cdp, '#playlist-play')
