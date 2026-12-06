@@ -46,9 +46,13 @@ and components named below.
   status/scroller.
 - **Queue panel** — slide-over inside the content area with context/summary header, Save as
   playlist…, Clear/close, Now playing/Next up/History sections, and a virtualized entry list.
-- **Player bar** - three-column footer: cover + title/heart + artist links on the left; five
-  transport buttons centered above current-time/seek/duration; volume and the queue toggle on the
-  right. The blocks stack below 760px.
+- **Player bar** - three-column footer: 64px cover with centered title/artist and a heart + expand
+  chevron at the right edge, on the left; five transport buttons centered above
+  current-time/seek/duration; volume and the queue toggle on the right. The card toggles Now
+  Playing, the track title opens the album, and the chevron is the keyboard toggle. The card hugs its
+  content up to 420px and stays left-aligned; short credits keep the actions beside the text, long
+  credits ellipsize. The bar stays one row: volume hides at ≤900px, and the right block hides at
+  ≤760px so the card reclaims the space.
 - **Toast region** — bottom-center live region above the player bar, outside the shell grid.
 - **Shortcuts overlay** — modal `role="dialog"` generated from the shortcut registry, appended to
   `<body>` with a backdrop, category groups, focus trap, and a close button.
@@ -92,10 +96,12 @@ listener; component-local keys are listed separately. The full table and matchin
 | `Escape` | Close the highest-priority open layer: context menu, data disclaimer, clear-history confirmation, shortcuts overlay, lyric source menu, queue panel, Now Playing, then clear search if focused/non-empty. |
 | `Tab` in the shortcuts overlay | Cycle focus inside the dialog; Escape or the backdrop closes it. |
 | `Shift+F10` / Menu key | Open the context menu for the focused track row, album card, artist row, queue row, or current-track target. |
-| `Enter`/`Space` | Toggle Now Playing from the bottom-bar track target, or activate a focused lyric line. |
+| `Enter`/`Space` | Activate a focused lyric line. |
 | `ArrowUp`/`ArrowDown`/`Home`/`End` in the sidebar | Move roving focus through sidebar items. |
 | `Enter`/`Space` on a sidebar item | Activate that destination. |
 | `Enter`/`Space` on a bottom-bar artist link | Navigate to that credited artist's detail. |
+| `Enter`/`Space` on the bottom-bar track title | Open the current track's album. |
+| `Enter`/`Space` on the bottom-bar expand chevron | Toggle Now Playing. |
 | `Enter`/`Space` on a Now Playing artist/album link | Close Now Playing and navigate to that detail. |
 | `Enter`/`Space`/`ArrowDown` on the source chip | Open the source menu and focus its first enabled item. |
 | `ArrowUp`/`ArrowDown` in the source menu | Move focus through enabled items, skipping disabled ones and wrapping. |
@@ -139,7 +145,9 @@ listener; component-local keys are listed separately. The full table and matchin
   return focus. The picker list uses `role="listbox"` rows and arrow-key focus.
 - The player-bar artist and Now Playing artist links are one keyboard-focusable `.link-button` per
   parsed credit inside a non-interactive container; the album link stays one button. They never nest
-  inside another button.
+  inside another button. The player-bar expand chevron is a button with
+  `aria-expanded`/`aria-controls="now-playing-view"`; the track title opens the album and the card
+  background toggles Now Playing.
 - Shuffle and Repeat use `aria-pressed` with state-driven `aria-label`/`title`; Repeat also exposes
   `data-repeat` and a decorative "1" badge for repeat-one.
 - The queue toggle uses `aria-pressed` and `aria-expanded`, synchronized with the panel, and exposes

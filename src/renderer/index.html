@@ -365,19 +365,32 @@
       </main>
 
       <footer class="player">
-        <div id="now-playing" class="now-playing">
+        <div id="now-playing" class="now-playing" title="Open Now Playing">
           <div class="now-cover cover">
             <img id="now-cover" alt="" loading="lazy" decoding="async" />
             <span class="cover-fallback" aria-hidden="true">♪</span>
           </div>
           <div class="now-meta">
-            <div class="now-title-row">
-              <button id="now-title" class="now-title link-button" type="button">
-                Nothing playing
-              </button>
-              <span id="favorite-current-host" class="favorite-current-host"></span>
-            </div>
+            <button id="now-title" class="now-title link-button" type="button">
+              Nothing playing
+            </button>
             <div id="now-artist" class="now-artist artist-links"></div>
+          </div>
+          <div class="now-actions">
+            <span id="favorite-current-host" class="favorite-current-host"></span>
+            <button
+              id="now-expand"
+              class="now-expand"
+              type="button"
+              aria-label="Open Now Playing"
+              aria-controls="now-playing-view"
+              aria-expanded="false"
+              title="Open Now Playing"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M6 15l6-6 6 6" />
+              </svg>
+            </button>
           </div>
         </div>
 

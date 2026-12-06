@@ -86,8 +86,8 @@
 
 .favorite-current-host {
   display: flex;
+  flex: none;
   align-items: center;
-  margin-left: 0;
 }
 
 .favorite-now-playing-host {

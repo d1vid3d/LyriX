@@ -34,11 +34,16 @@ Back/Forward) and drop labels/headings/badges. Rail rows are uniform 48 px squar
 24 px nav icons, or a 48 px playlist cover that fills the rail width with rounded corners and no
 extra padding. Below 900px the CSS forces the same rail and hides the resizer.
 
-Player bar layout: `--player-height` is 88px (176px below 760px). The footer is a three-column grid
-with equal flexible side columns and a centered 320–560px middle column. The left block is the cover
-plus title row (title + favorite heart) and artist links; the middle stacks the five transport
-buttons over `current-time / seek / duration`; the right holds the volume slider and queue toggle.
-Below 760px the grid becomes one column and the blocks stack in that order.
+Player bar layout: `--player-height` is 96px at every supported width and
+`--player-card-max-width` is 420px. The footer is a three-column grid with equal flexible side
+columns and a center column of `clamp(240px, 36vw, 500px)`. The left block is a padded track card
+that hugs its content up to 420px and is left-aligned, with a 64px cover, centered title/artist text,
+and a favorite heart + expand chevron at the right edge; short credits keep them next to the text,
+long credits ellipsize. The chevron is a 16px muted stroke icon, brightens with the card hover/focus
+state, and rotates 180° while Now Playing is open. The middle stacks the five transport buttons over
+`current-time / seek / duration`; the right holds the volume slider and queue toggle. At ≤900px the
+volume hides; at ≤760px the right block hides and the grid becomes `card | center`, with
+`overflow: hidden` clipping the outer edges below the minimum window width. The bar never stacks.
 
 ## Lyric and Now Playing presentation (`src/renderer/styles/lyrics.css`)
 

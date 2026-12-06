@@ -221,11 +221,30 @@ async function main(runner, ctx) {
     const centerRect = center.getBoundingClientRect()
     const controlsRect = controls.getBoundingClientRect()
     const progressRect = progress.getBoundingClientRect()
+    const meta = document.querySelector('.now-meta')
+    const heart = document.querySelector('#favorite-current-host')
+    const expand = document.querySelector('#now-expand')
+    const actions = document.querySelector('.now-actions')
+    const card = document.querySelector('#now-playing')
+    const cardRect = card.getBoundingClientRect()
+    const metaRect = meta.getBoundingClientRect()
+    const heartRect = heart.getBoundingClientRect()
+    const expandRect = expand.getBoundingClientRect()
     return {
       controlIds: [...controls.querySelectorAll('button')].map((button) => button.id),
       progressIds: [...progress.children].map((item) => item.id),
       queueInRight: Boolean(queue.closest('.player-right')) && !controls.contains(queue),
-      heartInTitleRow: Boolean(document.querySelector('#favorite-current-host').closest('.now-title-row')),
+      actionsGrouped:
+        actions.contains(heart) &&
+        actions.contains(expand) &&
+        heart.nextElementSibling === expand,
+      heartCentered:
+        Math.abs((heartRect.top + heartRect.bottom) / 2 - (metaRect.top + metaRect.bottom) / 2) <= 2,
+      expandAtRight: Math.abs(cardRect.right - expandRect.right) <= 14,
+      expandSize: Math.round(expandRect.width),
+      cardMaxWidth: getComputedStyle(card).maxWidth,
+      cardWidth: Math.round(cardRect.width),
+      coverSize: Math.round(document.querySelector('#now-cover').getBoundingClientRect().width),
       centered:
         Math.abs((centerRect.left + centerRect.right) / 2 - (playerRect.left + playerRect.right) / 2) <= 2,
       controlsAbove: controlsRect.bottom <= progressRect.top + 1
@@ -247,15 +266,101 @@ async function main(runner, ctx) {
     'current-time|seek|duration'
   )
   runner.check(
-    'favorite heart sits beside the title',
-    playerLayout.heartInTitleRow,
+    'heart and chevron are grouped at the card edge',
+    playerLayout.actionsGrouped &&
+      playerLayout.heartCentered &&
+      playerLayout.expandAtRight &&
+      playerLayout.expandSize >= 12,
     JSON.stringify(playerLayout)
+  )
+  runner.check(
+    'track card uses the larger cover',
+    playerLayout.coverSize >= 60,
+    String(playerLayout.coverSize)
+  )
+  runner.check(
+    'track card is capped from the left edge',
+    playerLayout.cardMaxWidth.includes('420px'),
+    playerLayout.cardMaxWidth
+  )
+  runner.check(
+    'short track card shrinks below the cap',
+    playerLayout.cardWidth > 0 && playerLayout.cardWidth < 420,
+    String(playerLayout.cardWidth)
   )
   runner.check(
     'controls sit centered above the progress row',
     playerLayout.centered && playerLayout.controlsAbove,
     JSON.stringify(playerLayout)
   )
+
+  const measurePlayerLayout = async (width) => {
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height: 760,
+      deviceScaleFactor: 1,
+      mobile: false
+    })
+    await cdp.waitFor(`viewport ${width}`, `window.innerWidth === ${width}`)
+    await cdp.evaluate(
+      `new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))`
+    )
+    return cdp.evaluate(`(() => {
+      const player = document.querySelector('.player')
+      const card = document.querySelector('#now-playing')
+      const center = document.querySelector('.player-center')
+      const playerRect = player.getBoundingClientRect()
+      const cardRect = card.getBoundingClientRect()
+      const centerRect = center.getBoundingClientRect()
+      return {
+        height: Math.round(playerRect.height),
+        cardWidth: Math.round(cardRect.width),
+        centerWidth: Math.round(centerRect.width),
+        overlap: cardRect.right > centerRect.left + 1,
+        overflow: player.scrollWidth > player.clientWidth + 1,
+        volume: getComputedStyle(document.querySelector('#volume')).display,
+        right: getComputedStyle(document.querySelector('.player-right')).display
+      }
+    })()`)
+  }
+
+  const at900 = await measurePlayerLayout(900)
+  runner.check(
+    'player stays one row at 900px and drops the volume',
+    at900.height === 96 &&
+      at900.volume === 'none' &&
+      at900.right !== 'none' &&
+      !at900.overlap &&
+      !at900.overflow,
+    JSON.stringify(at900)
+  )
+
+  const at760 = await measurePlayerLayout(760)
+  runner.check(
+    'player hides the right controls at 760px without stacking',
+    at760.height === 96 &&
+      at760.volume === 'none' &&
+      at760.right === 'none' &&
+      at760.cardWidth > 150 &&
+      !at760.overlap &&
+      !at760.overflow,
+    JSON.stringify(at760)
+  )
+
+  const at620 = await measurePlayerLayout(620)
+  runner.check(
+    'player stays clean at the minimum width',
+    at620.height === 96 &&
+      at620.right === 'none' &&
+      at620.cardWidth > 150 &&
+      at620.centerWidth >= 240 &&
+      !at620.overlap &&
+      !at620.overflow,
+    JSON.stringify(at620)
+  )
+
+  await cdp.send('Emulation.clearDeviceMetricsOverride')
+  await cdp.waitFor('viewport metrics reset', `window.innerWidth > 900`)
 
   runner.step('shuffle and repeat controls')
   runner.equal('shuffle starts off', ui.shufflePressed, 'false')
@@ -651,10 +756,44 @@ async function main(runner, ctx) {
     'Now Playing closes from the bottom bar',
     `document.querySelector('#now-playing-view').hidden === true`
   )
+  runner.check(
+    'card clears its expanded state when closed',
+    await cdp.evaluate(
+      `document.querySelector('#now-expand').getAttribute('aria-expanded') === 'false' &&
+        document.querySelector('#now-expand').getAttribute('aria-label') === 'Open Now Playing' &&
+        !document.querySelector('#now-playing').classList.contains('now-playing--open') &&
+        document.querySelector('#now-playing').title === 'Open Now Playing'`
+    )
+  )
 
   await clickSelector(cdp, '#now-playing')
   await cdp.waitFor(
     'bottom bar reopens Now Playing',
+    `document.querySelector('#now-playing-view').hidden === false`
+  )
+  runner.check(
+    'card shows its expanded state while open',
+    await cdp.evaluate(
+      `document.querySelector('#now-expand').getAttribute('aria-expanded') === 'true' &&
+        document.querySelector('#now-expand').getAttribute('aria-label') === 'Close Now Playing' &&
+        document.querySelector('#now-playing').classList.contains('now-playing--open') &&
+        document.querySelector('#now-playing').title === 'Close Now Playing' &&
+        getComputedStyle(document.querySelector('#now-expand')).transform !== 'none'`
+    )
+  )
+
+  const titleClicked = await clickSelector(cdp, '#now-title')
+  runner.check('track title opens the album', titleClicked)
+  await cdp.waitFor(
+    'title opens the album detail',
+    `document.querySelector('#now-playing-view').hidden === true &&
+      document.querySelector('#detail-view').hidden === false &&
+      document.querySelector('#detail-title').textContent === 'Lyric Album'`
+  )
+
+  await clickSelector(cdp, '#now-playing')
+  await cdp.waitFor(
+    'Now Playing reopened after the title click',
     `document.querySelector('#now-playing-view').hidden === false`
   )
 

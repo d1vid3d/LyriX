@@ -14,7 +14,8 @@
   --sidebar-min-width: 64px;
   --sidebar-max-width: 360px;
   --header-height: 56px;
-  --player-height: 88px;
+  --player-height: 96px;
+  --player-card-max-width: 420px;
 }
 
 * {
@@ -883,45 +884,82 @@ body.is-resizing-sidebar {
 .player {
   grid-area: player;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 560px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 16px;
   padding: 8px 16px;
   border-top: 1px solid var(--border);
   background: var(--panel);
+  overflow: hidden;
 }
 
 .now-playing {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  width: fit-content;
+  max-width: min(100%, var(--player-card-max-width));
+  justify-self: start;
   min-width: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
 }
 
 .now-cover {
-  width: 44px;
-  height: 44px;
+  width: 64px;
+  height: 64px;
   flex: none;
   border-radius: 6px;
   background: #26262a;
-  font-size: 18px;
+  font-size: 22px;
 }
 
 .now-meta {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   min-width: 0;
 }
 
-.now-title-row {
+.now-actions {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
+  gap: 6px;
 }
 
-.now-title-row .now-title {
-  min-width: 0;
+.now-expand {
+  display: inline-flex;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    transform 140ms ease;
+}
+
+.now-expand svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.now-playing:hover .now-expand,
+.now-playing:focus-within .now-expand {
+  color: var(--text);
+}
+
+.now-playing--open .now-expand {
+  transform: rotate(180deg);
 }
 
 .now-title,
@@ -946,6 +984,7 @@ body.is-resizing-sidebar {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  width: clamp(240px, 36vw, 500px);
   min-width: 0;
 }
 
@@ -1081,23 +1120,19 @@ input[type='range']:disabled {
   width: 100px;
 }
 
+@media (max-width: 900px) {
+  .player-right .volume {
+    display: none;
+  }
+}
+
 @media (max-width: 760px) {
-  .app-shell {
-    --player-height: 176px;
-  }
-
   .player {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    padding: 8px 12px;
-  }
-
-  .player-center {
-    gap: 4px;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .player-right {
-    justify-content: flex-end;
+    display: none;
   }
 }
 

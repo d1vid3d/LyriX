@@ -19,6 +19,7 @@ export interface PlayerBarDeps {
   toggleQueuePanel(): void
   isFavorite(trackId: string): boolean
   onToggleFavorite(trackId: string): void
+  onOpenAlbum(albumId: string): void
   onOpenArtist(artistName: string): void
 }
 
@@ -35,6 +36,13 @@ export class PlayerBar {
     deps.elements.shuffleButton.addEventListener('click', () => this.deps.toggleShuffle())
     deps.elements.repeatButton.addEventListener('click', () => this.deps.cycleRepeat())
     deps.elements.queueToggleButton.addEventListener('click', () => this.deps.toggleQueuePanel())
+    deps.elements.nowTitle.addEventListener('click', (event) => {
+      event.stopPropagation()
+      const track = this.deps.getCurrentTrack()
+      if (!track) return
+      const album = this.deps.getAlbumForTrack(track)
+      if (album) this.deps.onOpenAlbum(album.id)
+    })
   }
 
   updateControls(): void {
@@ -101,6 +109,7 @@ export class PlayerBar {
 
     if (!track) {
       elements.nowTitle.textContent = 'Nothing playing'
+      elements.nowTitle.title = ''
       renderArtistLinks(elements.nowArtist, [], () => undefined)
       elements.favoriteCurrentHost.replaceChildren()
       setCoverImage(elements.nowCoverImage, null, '')
@@ -109,6 +118,7 @@ export class PlayerBar {
 
     const album = this.deps.getAlbumForTrack(track)
     elements.nowTitle.textContent = track.title
+    elements.nowTitle.title = album ? `Open ${album.title}` : ''
     renderArtistLinks(elements.nowArtist, artistNamesForTrack(track), (artistName) =>
       this.deps.onOpenArtist(artistName)
     )

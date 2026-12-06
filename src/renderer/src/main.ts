@@ -411,6 +411,7 @@ const playerBar = new PlayerBar({
   toggleQueuePanel: () => queuePanelController.toggle(),
   isFavorite: (trackId) => favoritesController.isFavorite(trackId),
   onToggleFavorite: (trackId) => void favoritesController.toggle(trackId),
+  onOpenAlbum: (albumId) => contextActions.goToAlbumId(albumId),
   onOpenArtist: (artistName) => contextActions.goToArtistName(artistName)
 })
 

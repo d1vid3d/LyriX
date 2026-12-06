@@ -72,6 +72,10 @@ export class NowPlayingController {
     deps.elements.nowPlayingTarget.addEventListener('click', () => this.toggle())
     deps.elements.nowPlayingCloseButton.addEventListener('click', () => this.closeNowPlaying())
     deps.elements.nowPlayingAlbum.addEventListener('click', () => this.openCurrentAlbum())
+    deps.elements.nowExpandButton.addEventListener('click', (event) => {
+      event.stopPropagation()
+      this.toggle()
+    })
   }
 
   isOpen(): boolean {
@@ -119,6 +123,16 @@ export class NowPlayingController {
     const album = this.deps.getAlbumForTrack(track)
     this.closeNowPlaying()
     this.deps.onOpenAlbum(album?.id ?? '')
+  }
+
+  private syncToggleState(): void {
+    const { elements } = this.deps
+    const label = this.open ? 'Close Now Playing' : 'Open Now Playing'
+    elements.nowPlayingTarget.classList.toggle('now-playing--open', this.open)
+    elements.nowPlayingTarget.title = label
+    elements.nowExpandButton.setAttribute('aria-expanded', String(this.open))
+    elements.nowExpandButton.setAttribute('aria-label', label)
+    elements.nowExpandButton.title = label
   }
 
   updateContent(): void {
@@ -170,6 +184,7 @@ export class NowPlayingController {
     if (this.open || !this.deps.getCurrentTrack()) return
 
     this.open = true
+    this.syncToggleState()
     this.deps.renderNowPlaying()
     this.deps.showSection(this.deps.elements.nowPlayingSection)
     this.applyLyricsState(this.deps.lyricsState())
@@ -179,6 +194,7 @@ export class NowPlayingController {
     if (!this.open) return
 
     this.open = false
+    this.syncToggleState()
     this.menu.close()
     this.deps.lyricView.stop()
 
@@ -199,6 +215,7 @@ export class NowPlayingController {
     this.dirty = false
     this.menu.close()
     this.deps.lyricView.stop()
+    this.syncToggleState()
   }
 
   handleLyricsState(state: LyricsState): void {

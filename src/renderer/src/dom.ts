@@ -95,6 +95,7 @@ export interface AppElements {
   nowCoverImage: HTMLImageElement
   nowTitle: HTMLButtonElement
   nowArtist: HTMLElement
+  nowExpandButton: HTMLButtonElement
   favoriteCurrentHost: HTMLSpanElement
 
   nowPlayingSection: HTMLElement
@@ -226,6 +227,7 @@ export function getAppElements(): AppElements {
     nowCoverImage: getElement<HTMLImageElement>('now-cover'),
     nowTitle: getElement<HTMLButtonElement>('now-title'),
     nowArtist: getElement<HTMLElement>('now-artist'),
+    nowExpandButton: getElement<HTMLButtonElement>('now-expand'),
     favoriteCurrentHost: getElement<HTMLSpanElement>('favorite-current-host'),
 
     nowPlayingSection: getElement<HTMLElement>('now-playing-view'),
