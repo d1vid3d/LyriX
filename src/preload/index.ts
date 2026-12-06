@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { IpcRendererEvent } from 'electron'
+import type { AppInfo } from '../shared/appInfo'
 import type { LyricPreference, LyricSources } from '../shared/lyrics/sources'
 import type {
   PlaylistAddTracksInput,
@@ -46,6 +47,7 @@ const library: LibraryApi = {
   rescan: (): Promise<LibrarySnapshot | null> => ipcRenderer.invoke('library:rescan'),
   revealTrack: (trackId: string): Promise<boolean> =>
     ipcRenderer.invoke('library:reveal-track', trackId),
+  getAppInfo: (): Promise<AppInfo> => ipcRenderer.invoke('app:get-info'),
   getSettings: (): Promise<Settings> => ipcRenderer.invoke('settings:get'),
   getSession: () => ipcRenderer.invoke('session:get'),
   saveSessionQueue: (state: SessionQueueState): Promise<void> =>

@@ -1,53 +1,63 @@
+import type { AppInfo } from '../../shared/appInfo'
+import { buildAboutContent } from '../navigation/aboutModel'
+import type { AboutContent } from '../navigation/aboutModel'
 import { buildAppPageModel } from '../navigation/appPageModel'
 import type { AppPageKind } from '../navigation/appPageModel'
+import { APP_VERSION } from '../src/appVersion'
 import { ModalShell } from './modalShell'
+
+export interface AppPageDialogDeps {
+  loadAppInfo(): Promise<AppInfo>
+}
+
+interface PageHandle {
+  shell: ModalShell
+  refresh?(): void
+}
 
 /**
  * Floating Settings/About windows. They reuse the shared modal shell, so focus trapping,
  * backdrop close, and focus restore match the playlist dialogs; Escape is handled by the shell's
- * layer registration.
+ * layer registration. The About page is permanent: its rows are rebuilt from a pure model each
+ * time it opens.
  */
 export class AppPageDialog {
-  private readonly pages: Record<AppPageKind, ModalShell>
+  private readonly pages: Record<AppPageKind, PageHandle>
   private current: AppPageKind | null = null
 
-  constructor() {
+  constructor(deps: AppPageDialogDeps) {
     this.pages = {
-      settings: createPage('settings'),
-      about: createPage('about')
+      settings: { shell: createStaticPage('settings') },
+      about: createAboutPage(deps.loadAppInfo)
     }
   }
 
   open(kind: AppPageKind): void {
-    if (this.current) this.pages[this.current].close()
+    if (this.current) this.pages[this.current].shell.close()
     this.current = kind
-    this.pages[kind].open()
+    this.pages[kind].shell.open()
+    this.pages[kind].refresh?.()
   }
 
   close(): void {
     if (!this.current) return
-    this.pages[this.current].close()
+    this.pages[this.current].shell.close()
     this.current = null
   }
 
   isOpen(): boolean {
-    return this.current !== null && this.pages[this.current].isOpen()
+    return this.current !== null && this.pages[this.current].shell.isOpen()
   }
 
   destroy(): void {
     this.close()
-    for (const page of Object.values(this.pages)) page.destroy()
+    for (const page of Object.values(this.pages)) page.shell.destroy()
   }
 }
 
-function createPage(kind: AppPageKind): ModalShell {
+function createStaticPage(kind: AppPageKind): ModalShell {
   const model = buildAppPageModel(kind)
-  const shell = new ModalShell({
-    id: `app-page-${kind}`,
-    className: 'app-page-dialog',
-    title: model.title,
-    sizeClass: 'modal__dialog--page'
-  })
+  const shell = createShell(kind, model.title)
 
   const eyebrow = document.createElement('span')
   eyebrow.className = 'app-page-dialog__eyebrow'
@@ -59,4 +69,156 @@ function createPage(kind: AppPageKind): ModalShell {
 
   shell.body.append(eyebrow, description)
   return shell
+}
+
+function createAboutPage(loadAppInfo: () => Promise<AppInfo>): PageHandle {
+  const model = buildAppPageModel('about')
+  const shell = createShell('about', model.title)
+
+  const eyebrow = document.createElement('span')
+  eyebrow.className = 'app-page-dialog__eyebrow'
+  eyebrow.textContent = model.eyebrow
+
+  const description = document.createElement('p')
+  description.className = 'app-page-dialog__description'
+  description.textContent = model.description
+
+  const details = document.createElement('div')
+  details.className = 'app-page-dialog__details'
+  appendLoading(details)
+
+  shell.body.append(eyebrow, description, details)
+
+  let requestId = 0
+
+  const refresh = (): void => {
+    const id = ++requestId
+    void loadAppInfo()
+      .then((info) => {
+        if (id !== requestId) return
+        details.replaceChildren(renderSections(buildAboutContent(APP_VERSION, info)))
+      })
+      .catch((error: unknown) => {
+        if (id !== requestId) return
+        console.error('[renderer] Could not load About details', error)
+        details.replaceChildren(renderUnavailable())
+      })
+  }
+
+  return { shell, refresh }
+}
+
+function createShell(kind: AppPageKind, title: string): ModalShell {
+  return new ModalShell({
+    id: `app-page-${kind}`,
+    className: 'app-page-dialog',
+    title,
+    sizeClass: 'modal__dialog--page'
+  })
+}
+
+function appendLoading(container: HTMLElement): void {
+  const loading = document.createElement('p')
+  loading.className = 'app-page-dialog__description'
+  loading.textContent = 'Loading details…'
+  container.append(loading)
+}
+
+function renderUnavailable(): HTMLElement {
+  const message = document.createElement('p')
+  message.className = 'app-page-dialog__description'
+  message.textContent = 'Details are unavailable right now.'
+  return message
+}
+
+function renderSections(content: AboutContent): DocumentFragment {
+  const fragment = document.createDocumentFragment()
+
+  for (const section of content.sections) {
+    const sectionElement = document.createElement('section')
+    sectionElement.className = 'app-page-dialog__section'
+
+    const title = document.createElement('h3')
+    title.className = 'app-page-dialog__section-title'
+    title.textContent = section.title
+
+    const rows = document.createElement('dl')
+    rows.className = 'app-page-dialog__rows'
+
+    for (const row of section.rows) {
+      const label = document.createElement('dt')
+      label.className = 'app-page-dialog__label'
+      label.textContent = row.label
+
+      const value = document.createElement('dd')
+      value.className = 'app-page-dialog__value'
+
+      const text = document.createElement('span')
+      if (row.tag) {
+        text.className = 'app-page-dialog__tag'
+        if (row.tone && row.tone !== 'default') {
+          text.classList.add(`app-page-dialog__tag--${row.tone}`)
+        }
+      } else {
+        text.className = row.copyValue
+          ? 'app-page-dialog__value-text app-page-dialog__mono'
+          : 'app-page-dialog__value-text'
+      }
+      text.textContent = row.value
+      value.append(text)
+
+      if (row.copyValue) value.append(createCopyControl(row.label, row.copyValue))
+
+      rows.append(label, value)
+    }
+
+    sectionElement.append(title, rows)
+    fragment.append(sectionElement)
+  }
+
+  return fragment
+}
+
+function createCopyControl(label: string, value: string): HTMLElement {
+  const wrap = document.createElement('span')
+  wrap.className = 'app-page-dialog__copy-wrap'
+
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'app-page-dialog__copy'
+  button.textContent = 'Copy'
+  button.setAttribute('aria-label', `Copy ${label}`)
+
+  const status = document.createElement('span')
+  status.className = 'app-page-dialog__copy-status'
+  status.setAttribute('aria-live', 'polite')
+
+  button.addEventListener('click', () => {
+    void copyValue(value, button, status)
+  })
+
+  wrap.append(button, status)
+  return wrap
+}
+
+async function copyValue(
+  value: string,
+  button: HTMLButtonElement,
+  status: HTMLElement
+): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(value)
+    button.textContent = 'Copied'
+    status.textContent = 'Copied to clipboard'
+  } catch (error) {
+    console.error('[renderer] Could not copy the value', error)
+    button.textContent = 'Copy failed'
+    status.textContent = 'Could not copy'
+  }
+
+  setTimeout(() => {
+    if (!button.isConnected) return
+    button.textContent = 'Copy'
+    status.textContent = ''
+  }, 1500)
 }

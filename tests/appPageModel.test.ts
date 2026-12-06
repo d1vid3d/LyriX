@@ -10,7 +10,7 @@ describe('application page model', () => {
     })
   })
 
-  it('builds the About placeholder', () => {
+  it('builds the About identity', () => {
     expect(buildAppPageModel('about')).toMatchObject({
       kind: 'about',
       eyebrow: 'LyriX',

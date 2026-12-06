@@ -10,7 +10,7 @@ renderers.
 `src/renderer/src/screen.ts`, `src/renderer/src/collectionHeader.ts`, `src/renderer/src/views/`,
 `src/renderer/src/format.ts`, `src/renderer/navigation/` (`navRegistry.ts`, `navModel.ts`,
 `navIcons.ts`, `sidebar.ts`, `sidebarResizer.ts`, `sidebarResizeModel.ts`,
-`navigationHistory.ts`, `detailKinds.ts`, `appPageModel.ts`, `scrollRestore.ts`,
+`navigationHistory.ts`, `detailKinds.ts`, `appPageModel.ts`, `aboutModel.ts`, `scrollRestore.ts`,
 `mouseNavigation.ts`), `src/renderer/ui/appMenu.ts`, `src/renderer/ui/sortMenu.ts`,
 `src/renderer/ui/appPageDialog.ts`, `src/renderer/menus/appMenuModel.ts`,
 `src/renderer/library/artistTracks.ts`, `src/renderer/assets/lyrix-mark.svg`.
@@ -55,7 +55,9 @@ view's `Library` eyebrow and title, and owns the icon-only sort
 menu. It is hidden for detail views and Now Playing. The app bar's left trigger opens the application
 menu: Open folder, Rescan library, Settings, Keyboard shortcuts, disabled Check for updates, and
 About LyriX. Settings/About open as floating modal dialogs over the current view; they are not
-navigation destinations.
+navigation destinations. About is a permanent, data-driven page: each open loads read-only runtime
+details (version, build type, install ID, LyrixData format/state) through `window.library.getAppInfo()`
+and rebuilds its rows from `buildAboutContent()`.
 
 The segmented view switcher is not part of the header anymore; the sidebar owns view selection.
 Back/Forward live in the sidebar top row and are the only navigation buttons. Detail views render no
@@ -74,7 +76,8 @@ separate Back button.
 - Builds the application menu, the shared Collection-header sort menu, and one
   `closeFloatingMenus` helper so the context, app, sort, and lyric-source menus stay mutually
   exclusive. Settings/About open the shared floating `AppPageDialog` modal (`ModalShell`); they do
-  not create navigation history.
+  not create navigation history. About refreshes its detail rows on every open; Settings stays
+  static.
 - Uses `contextMenus.ts` for every menu trigger and `shellFeatures.ts` for shortcut commands, the
   Escape layer stack, session tracking, and Media Session wiring.
 - Builds the sidebar model from the navigation registry, the current route, library counts, the

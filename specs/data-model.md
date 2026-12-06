@@ -3,7 +3,7 @@
 **Purpose:** cross-process types, persisted-state shapes, and the identity rules for tracks and
 albums.
 
-**Owning source paths:** `src/shared/types.ts`, `src/main/ids.ts`.
+**Owning source paths:** `src/shared/types.ts`, `src/shared/appInfo.ts`, `src/main/ids.ts`.
 
 **Last verified:** 2026-12-06 against LyriX 0.1.0.
 
@@ -31,6 +31,7 @@ albums.
 | `RestoredSession` | `queue` plus `position | null` after main's folder/validation checks. |
 | `MediaKeyAction` | `"playpause"`, `"next"`, `"previous"`, or `"stop"` for the shortcut fallback. |
 | `LyrixDataStatus` | `state`, `writable`, `libraryId`, `message`; the renderer-facing LyrixData state. |
+| `AppInfo` | `packaged`, `machineId`, and `lyrixData: { status: LyrixDataStatus, formatVersion }`; display-only About facts, no paths. |
 | `FavoritesState` | `items: [{ trackId, addedAt }]` and `missing: [{ path, title, artist, album, addedAt }]`. |
 | `FavoritesSetResult` | `{ ok: true, state }` or `{ ok: false, reason }` with `read-only`, `unavailable`, `newer-version`, or `invalid`. |
 | `PlaylistSummary` / `PlaylistDetailView` | Renderer-safe playlist list/detail shapes (ids, names, statuses, counts, `coverTrackId` fallback, custom `coverUrl`, no paths). |

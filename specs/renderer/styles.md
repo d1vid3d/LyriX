@@ -199,8 +199,11 @@ Component CSS must consume these tokens; no component sheet contains a literal h
   12px right padding, and `scrollbar-gutter: stable` so content never touches the scrollbar or shifts
   when it appears. Future scrollable menus reuse the same rule.
 - Shortcut content keeps grouped mono eyebrows and `kbd` chips; Settings/About keep their Lyrix
-  eyebrow and description; playlist dialogs keep their picker/list rows. Toasts are graphite pills
-  above the player and are not modal windows.
+  eyebrow and description; playlist dialogs keep their picker/list rows. About reuses the
+  shortcut-overlay list language: mono section eyebrows, a two-column `dl` (label left, right-aligned
+  mono value), `kbd`-style tags for compact values with status tones, and a chip Copy control for
+  ids; long ids use mono ellipsis. Toasts are graphite pills above the player and are not modal
+  windows.
 
 ## Verification
 

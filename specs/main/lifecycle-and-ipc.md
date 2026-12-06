@@ -4,8 +4,8 @@
 typed preload bridge.
 
 **Owning source paths:** `src/main/index.ts`, `src/main/window.ts`, `src/main/store.ts`,
-`src/main/ipc.ts`, `src/main/reveal.ts`, `src/main/pathContainment.ts`, `src/preload/index.ts`,
-`src/preload/index.d.ts`.
+`src/main/ipc.ts`, `src/main/appInfo.ts`, `src/main/reveal.ts`, `src/main/pathContainment.ts`,
+`src/preload/index.ts`, `src/preload/index.d.ts`.
 
 **Last verified:** 2026-11-08 against LyriX 0.1.0.
 
@@ -149,6 +149,7 @@ The preload exposes exactly one global, `window.library`, typed by `LibraryApi`:
 | `openFolder()` | `library:open-folder` | `null` when the dialog is cancelled. |
 | `rescan()` | `library:rescan` | `null` when no folder is open. |
 | `revealTrack(trackId)` | `library:reveal-track` | Resolves `true` only when main revealed a validated file. |
+| `getAppInfo()` | `app:get-info` | Read-only runtime facts for About: `packaged`, `machineId`, and LyrixData status/format version. No paths. |
 | `getSession()` | `session:get` | Returns the validated session for the current folder, or `null`. |
 | `saveSessionQueue(state)` | `session:save-queue` | Main validates/caps the payload and folder-stamps it. |
 | `saveSessionPosition(state)` | `session:save-position` | Main validates the entry/track/position and throttles writes. |

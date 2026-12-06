@@ -427,6 +427,108 @@ async function main(runner, ctx) {
       aboutChrome.zIndex === '80',
     JSON.stringify(aboutChrome)
   )
+  await cdp.waitFor(
+    'About details rendered',
+    `document.querySelectorAll('#app-page-about .app-page-dialog__label').length === 6`
+  )
+  const aboutDetails = await cdp.evaluate(`(() => {
+    const root = document.querySelector('#app-page-about')
+    const rows = [...root.querySelectorAll('.app-page-dialog__label')].map((label) => {
+      const value = label.nextElementSibling
+      return {
+        label: label.textContent ?? '',
+        value:
+          value?.querySelector('.app-page-dialog__tag, .app-page-dialog__value-text')
+            ?.textContent ?? ''
+      }
+    })
+    const read = (label) => rows.find((row) => row.label === label)?.value ?? ''
+    const copy = root.querySelector('.app-page-dialog__copy')
+    return {
+      sections: [...root.querySelectorAll('.app-page-dialog__section-title')].map(
+        (element) => element.textContent ?? ''
+      ),
+      version: read('Version'),
+      build: read('Build'),
+      installId: read('Install ID'),
+      format: read('Format'),
+      copyLabel: copy?.textContent ?? '',
+      copyAria: copy?.getAttribute('aria-label') ?? ''
+    }
+  })()`)
+  const packageJson = JSON.parse(
+    await fs.readFile(new URL('../../package.json', import.meta.url), 'utf8')
+  )
+  const appInfo = await cdp.evaluate(`(async () => {
+    const info = await window.library.getAppInfo()
+    return {
+      packaged: info.packaged,
+      machineId: info.machineId,
+      formatVersion: info.lyrixData.formatVersion,
+      state: info.lyrixData.status.state
+    }
+  })()`)
+  runner.equal(
+    'About shows the application version',
+    aboutDetails.version,
+    `v${packageJson.version}`
+  )
+  runner.equal('About labels the development build', aboutDetails.build, 'Development build')
+  runner.equal(
+    'About groups its details',
+    aboutDetails.sections.join('|'),
+    'Application|Install|LyrixData'
+  )
+  runner.check(
+    'About shows a UUID install id',
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(aboutDetails.installId),
+    aboutDetails.installId
+  )
+  runner.equal('About shows the LyrixData format version', aboutDetails.format, 'v1')
+  runner.check(
+    'About offers a copy control for the install id',
+    aboutDetails.copyLabel === 'Copy' && aboutDetails.copyAria === 'Copy Install ID',
+    JSON.stringify(aboutDetails)
+  )
+  const aboutLayout = await cdp.evaluate(`(() => {
+    const rows = document.querySelector('#app-page-about .app-page-dialog__rows')
+    const rowStyle = getComputedStyle(rows)
+    const tag = document.querySelector('#app-page-about .app-page-dialog__tag')
+    const tagStyle = tag ? getComputedStyle(tag) : null
+    const value = document.querySelector('#app-page-about .app-page-dialog__value')
+    const copy = document.querySelector('#app-page-about .app-page-dialog__copy')
+    return {
+      display: rowStyle.display,
+      columns: rowStyle.gridTemplateColumns.split(' ').length,
+      gap: rowStyle.gap,
+      valueJustify: value ? getComputedStyle(value).justifyContent : '',
+      tagRadius: tagStyle?.borderTopLeftRadius ?? '',
+      tagBorder: tagStyle?.borderTopWidth ?? '',
+      copyRadius: copy ? getComputedStyle(copy).borderTopLeftRadius : ''
+    }
+  })()`)
+  runner.check(
+    'About uses the shortcut-list two-column grid',
+    aboutLayout.display === 'grid' &&
+      aboutLayout.columns === 2 &&
+      aboutLayout.gap === '6px 16px' &&
+      aboutLayout.valueJustify === 'flex-end',
+    JSON.stringify(aboutLayout)
+  )
+  runner.check(
+    'About values use tag and chip styling',
+    aboutLayout.tagRadius === '6px' &&
+      aboutLayout.tagBorder === '1px' &&
+      aboutLayout.copyRadius === '6px',
+    JSON.stringify(aboutLayout)
+  )
+  runner.check(
+    'app info bridge returns runtime facts',
+    appInfo.packaged === false &&
+      appInfo.formatVersion === 1 &&
+      appInfo.machineId === aboutDetails.installId,
+    JSON.stringify(appInfo)
+  )
   runner.check(
     'About closes from its floating window',
     await clickSelector(cdp, '#app-page-about .app-page-dialog__close')

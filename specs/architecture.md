@@ -193,6 +193,7 @@ who-depends-on-whom, run `graphify query "<question>"`, `graphify path "<A>" "<B
 | `lyrixdata/historyStore.ts` | Opt-in history state, append guard, clear, debounced events. |
 | `lyrixdata/historyIpc.ts` | Pure `history:get`/record/recording input validation. |
 | `lyrixdata/machineId.ts` | Machine-local stable `machineId` for `writtenBy`. |
+| `appInfo.ts` | Read-only About facts: packaged flag, install id, LyrixData status/format. |
 | `ipc.ts` | IPC channel registration + validation. |
 | `scanCoordinator.ts` | Scan generation, progress, folder persistence. |
 | `store.ts` | Shared settings/cache state container. |
@@ -232,7 +233,7 @@ who-depends-on-whom, run `graphify query "<question>"`, `graphify path "<A>" "<B
 | `src/navigationScroll.ts` | Route-to-scroll-container capture/restore. |
 | `src/toolbar.ts` | Scoped search, sort state, and the Collection sort menu. |
 | `renderer/ui/appMenu.ts` + `menus/appMenuModel.ts` | Application menu trigger, pure item model, and command selection. |
-| `renderer/navigation/appPageModel.ts` + `renderer/ui/appPageDialog.ts` | Pure Settings/About copy + floating modal dialogs. |
+| `renderer/navigation/appPageModel.ts` + `renderer/navigation/aboutModel.ts` + `renderer/ui/appPageDialog.ts` | Pure Settings/About copy, data-driven About rows, and floating modal dialogs. |
 | `renderer/navigation/navRegistry.ts` | Declarative sidebar sections/items/icons/shortcut generation. |
 | `renderer/navigation/navModel.ts` | Pure sidebar model: active item, badges, collapsed state. |
 | `renderer/navigation/sidebar.ts` | Sidebar DOM + roving focus. |
@@ -327,6 +328,7 @@ than silently folded into the menu specs.
 | Path | Responsibility |
 | --- | --- |
 | `types.ts` | Cross-process data + API types. |
+| `appInfo.ts` | `AppInfo` runtime facts for the About dialog. |
 | `lyrics/types.ts` | Lyric document/line/segment/parser types. |
 | `lyrics/sources.ts` | Source types + pure main/translation selection. |
 | `lyrics/translation.ts` | Pure alignment + attachment. |

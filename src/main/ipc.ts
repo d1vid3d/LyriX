@@ -1,4 +1,5 @@
 import { ipcMain } from 'electron'
+import { createAppInfo } from './appInfo'
 import { getSnapshot, resolveTrackFile } from './library'
 import { parseFavoriteSetInput } from './lyrixdata/favoritesIpc'
 import type { FavoritesStore } from './lyrixdata/favoritesStore'
@@ -85,6 +86,8 @@ export function registerIpc(
   })
 
   ipcMain.handle('lyrixdata:get-status', () => lyrixData.getStatus())
+
+  ipcMain.handle('app:get-info', () => createAppInfo(lyrixData))
 
   ipcMain.handle('lyrixdata:retry', async () => {
     try {

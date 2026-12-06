@@ -111,7 +111,9 @@ const shortcutDefinitions = [...DEFAULT_SHORTCUTS, ...buildNavShortcuts(navItems
 
 const toast = new Toast({ container: elements.toastRegion })
 const shortcutOverlay = new ShortcutOverlay(shortcutDefinitions, isMac)
-const appPageDialog = new AppPageDialog()
+const appPageDialog = new AppPageDialog({
+  loadAppInfo: () => window.library.getAppInfo()
+})
 const contextMenu = new ContextMenu<ContextMenuItem>({
   onSelect: (item) => contextActions.run(item),
   onOpen: () => closeFloatingMenus()

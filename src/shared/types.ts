@@ -1,3 +1,4 @@
+import type { AppInfo } from './appInfo'
 import type { LyricPreference, LyricSources } from './lyrics/sources'
 import type {
   PlaylistAddTracksInput,
@@ -210,6 +211,7 @@ export interface LibraryApi {
   openFolder(): Promise<LibrarySnapshot | null>
   rescan(): Promise<LibrarySnapshot | null>
   revealTrack(trackId: string): Promise<boolean>
+  getAppInfo(): Promise<AppInfo>
   getSettings(): Promise<Settings>
   saveVolume(volume: number): Promise<void>
   saveSidebarCollapsed(collapsed: boolean): Promise<void>

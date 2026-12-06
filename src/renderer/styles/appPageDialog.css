@@ -10,8 +10,129 @@
 }
 
 .app-page-dialog__description {
-  margin: 8px 0 0;
+  max-width: 48ch;
+  margin: 6px 0 0;
   color: var(--ash);
   font-size: var(--font-size-13);
   line-height: 1.5;
+}
+
+.app-page-dialog__details {
+  margin-top: 16px;
+}
+
+.app-page-dialog__section + .app-page-dialog__section {
+  margin-top: 16px;
+}
+
+.app-page-dialog__section-title {
+  margin: 0 0 6px;
+  color: var(--smoke);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-10);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-tag);
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.app-page-dialog__rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 16px;
+  margin: 0;
+}
+
+.app-page-dialog__label {
+  margin: 0;
+  color: var(--mist);
+  font-size: var(--font-size-13);
+}
+
+.app-page-dialog__value {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0;
+  color: var(--smoke);
+  font-size: var(--font-size-11);
+  text-align: right;
+}
+
+.app-page-dialog__value-text {
+  min-width: 0;
+}
+
+.app-page-dialog__mono {
+  overflow: hidden;
+  color: var(--ash);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-11);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-page-dialog__tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-6);
+  background: var(--obsidian);
+  color: var(--mist);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-11);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.app-page-dialog__tag--muted {
+  color: var(--smoke);
+}
+
+.app-page-dialog__tag--warning {
+  color: var(--color-warning);
+}
+
+.app-page-dialog__tag--error {
+  color: var(--color-error);
+}
+
+.app-page-dialog__copy-wrap {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+.app-page-dialog__copy {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-6);
+  background: transparent;
+  color: var(--smoke);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-10);
+  letter-spacing: var(--tracking-tag);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.app-page-dialog__copy:hover {
+  background: var(--obsidian);
+  color: var(--white);
+}
+
+.app-page-dialog__copy-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

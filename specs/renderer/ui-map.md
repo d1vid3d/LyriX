@@ -54,8 +54,11 @@ and components named below.
   source chip on the right; body with large cover, title, per-name artist links, an album link, and
   the lyric status/scroller. No favorite heart on this screen.
 - **Settings / About floating windows** — shared `ModalShell` dialogs with a blurred backdrop,
-  header title, close button, Lyrix eyebrow, and placeholder description. They float over the
-  current library view without changing navigation or the active sidebar item.
+  header title, close button, and Lyrix eyebrow. Settings keeps its placeholder description. About
+  is permanent and data-driven: a two-column spec list with mono section eyebrows, right-aligned
+  values and `kbd`-style tags for the application version, build type, install ID, and LyrixData
+  format/state/library ID, plus Copy controls for the ids. They float over the current library view
+  without changing navigation or the active sidebar item.
 - **Queue panel** — fixed slide-over with context/summary header, icon-only floppy save / eraser
   clear / X close actions, Now playing/Next up/History sections, and a virtualized entry list.
 - **Player bar** - floating three-region footer: 44px cover with title/artist and a heart + expand
@@ -153,7 +156,8 @@ listener; component-local keys are listed separately. The full table and matchin
   `aria-checked`.
 - Settings/About and the shortcuts overlay use the shared `ModalShell`: `role="dialog"`,
   `aria-modal="true"`, a labelled title, a Tab focus trap, backdrop/close-button dismissal, focus
-  restore to the opener, and Escape through the layer stack.
+  restore to the opener, and Escape through the layer stack. About's details render as a semantic
+  `dl`; each Copy control is a labelled button and reports success through a polite live region.
 - Sidebar items are buttons with an accessible label, a native `title` tooltip containing the label
   and shortcut, and `aria-current="page"` only on the active destination. Detail views keep their
   parent item current. Settings/About floating windows leave the library navigation untouched and

@@ -17,9 +17,9 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run format:check` | Passes (Prettier, code and configuration only). |
 | `npm run lint` | Passes (ESLint flat config, including type-aware TypeScript rules). |
 | `npm run typecheck` | Passes (main/preload and renderer projects). |
-| `npm test` | 762 tests pass across 75 files. |
+| `npm test` | 768 tests pass across 76 files. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
-| `npm run test:e2e` | Passes; 224 smoke checks plus 9 multi-artist checks (Tier 1). |
+| `npm run test:e2e` | Passes; 233 smoke checks plus 9 multi-artist checks (Tier 1). |
 | `npm run test:e2e:full` | Passes; 161 checks (Tier 2 regression). |
 | `npm run test:e2e:visual` | Passes; 32 checks (Tier 3 visual). |
 | `npm run dev` | Starts electron-vite and Electron. |
@@ -57,7 +57,8 @@ workflow scope is owned by [build-and-config.md](build-and-config.md).
 | `tests/sidecar.test.ts` | Exact/variant matching; case-insensitive names and extension; ignored names and directories; 1 MiB cap; UTF-8/UTF-16 BOM decoding; symlink skip where supported; unreadable directory. |
 | `tests/query.test.ts` | `normalizeText`; every-word and order-independent search; substring matching; empty search; all three views and every sort key; unknown-sort fallback; collab albums grouped under every credited artist with shared counts; album search by track title; view/sort validators and defaults; Collection headings and scoped search copy. |
 | `tests/appMenuModel.test.ts` | Application-menu order/separators, platform shortcut hints, disabled library actions while scanning/no folder, and the disabled updates placeholder. |
-| `tests/appPageModel.test.ts` | Settings/About placeholder copy and the page-kind guard. |
+| `tests/appPageModel.test.ts` | Settings/About identity copy and the page-kind guard. |
+| `tests/aboutModel.test.ts` | About rows: version/build labels, tags and tones, install ID and library ID copy values, LyrixData format and every state label/tone, and missing-library-id fallback. |
 | `tests/queue.test.ts` | Editable queue: start clamping, empty queue, advance/peek with repeat-one/all, shuffle on/off with injectable RNG, play-next/add ordering, remove/move/jump, clear/clear-upcoming, snapshot freezing/memoization/version, subscriptions, reconcile, and origins. |
 | `tests/queuePanelModel.test.ts` | Queue-panel rows and sections, collapsed/expanded history, current/upcoming/history classification, counts/duration/context labels, empty text, singular/plural labels, album-lookup fallbacks, and drag/remove affordances. |
 | `tests/dragReorder.test.ts` | Pointer row-gap rounding with scroll offset, upcoming-slot conversion, post-removal move destinations, drop-hole slots, per-row shift direction, keyboard move bounds, edge auto-scroll direction, and row-top offsets. |
