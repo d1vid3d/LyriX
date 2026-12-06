@@ -230,6 +230,43 @@ async function wordFlash(runner, tempRoot) {
     JSON.stringify(activeStyle)
   )
 
+  // Close while a syllable is sweeping, advance to the next lyric line, then reopen.
+  await clickSelector(cdp, '#now-playing-close')
+  await cdp.waitFor(
+    'Now Playing closed for stale-state check',
+    `document.querySelector('#now-playing-view').hidden === true`
+  )
+  await cdp.evaluate(`(() => {
+      const audio = document.querySelector('#audio')
+      audio.pause()
+      audio.currentTime = 5
+    })()`)
+  await clickSelector(cdp, '#now-playing')
+  await cdp.waitFor(
+    'later lyric line current after reopen',
+    `document.querySelectorAll('#lyric-lines .lyric-line')[1]?.classList.contains('lyric-line--current')`
+  )
+  const staleState = await cdp.evaluate(`(() => {
+      const first = document.querySelectorAll('#lyric-lines .lyric-line')[0]
+      const segments = [...first.querySelectorAll('.lyric-seg')]
+      return {
+        active: segments.filter((segment) => segment.classList.contains('lyric-seg--active')).length,
+        progress: segments.filter((segment) => segment.style.getPropertyValue('--progress') !== '').length,
+        sung: segments.filter((segment) => segment.classList.contains('lyric-seg--sung')).length,
+        past: first.classList.contains('lyric-line--past'),
+        color: getComputedStyle(first).color
+      }
+    })()`)
+  runner.check(
+    'reopening after a line change clears stale syllable progress',
+    staleState.active === 0 &&
+      staleState.progress === 0 &&
+      staleState.sung === 0 &&
+      staleState.past &&
+      staleState.color === 'rgb(106, 107, 108)',
+    JSON.stringify(staleState)
+  )
+
   runner.check('no renderer exceptions', cdp.exceptions.length === 0, cdp.exceptions.join(' | '))
   runner.check('no console errors', cdp.consoleErrors.length === 0, cdp.consoleErrors.join(' | '))
   runner.check('app is still running', app.running)

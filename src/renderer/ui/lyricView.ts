@@ -227,6 +227,7 @@ export class LyricView {
   }
 
   private resetSyncState(): void {
+    this.clearSegmentDom()
     this.lineFlags = this.lineElements.map(() => null)
     this.segmentFlags.clear()
     this.activeSegmentElements.clear()
@@ -242,6 +243,16 @@ export class LyricView {
 
     this.lastPrimary = -1
     this.pendingScrollIndex = null
+  }
+
+  /** Removes segment classes/progress left over from a previous running session. */
+  private clearSegmentDom(): void {
+    for (const elements of this.segmentElements.values()) {
+      for (const element of elements) {
+        element.classList.remove(...SEGMENT_CLASSES)
+        element.style.removeProperty('--progress')
+      }
+    }
   }
 
   private startFrame(): void {

@@ -36,7 +36,9 @@ position to line/segment state, auto-scroll, and click-to-seek.
   `--upcoming`, `--ended` (primary line whose end has passed).
 - Segment classes toggled only when flags change: `lyric-seg--sung`, `--active`, `--upcoming`.
 - The active segment gets `--progress` from `segmentProgress`; the previous active element's
-  `--progress` is removed. Segment state is cleared when a line leaves the active set.
+  `--progress` is removed. Segment state is cleared when a line leaves the active set and whenever
+  sync state resets (start/reopen, source switch, translation rebuild), so closing Now Playing while
+  a syllable is sweeping cannot leave stale active/progress DOM behind.
 - Translation state is inherited through ancestor line classes only; JavaScript never toggles
   classes or styles on `.lyric-translation`.
 - The current line is centered with smooth scrolling when the primary line changes.
