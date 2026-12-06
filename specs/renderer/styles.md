@@ -146,11 +146,13 @@ Slide-over presentation. Variables at the top: `--queue-panel-width`, `--queue-p
 `--queue-panel-current-background`, `--queue-panel-hover`, `--queue-panel-insert-color`,
 `--queue-panel-insert-height`, and `--queue-panel-insert-top`, `--queue-panel-row-shift`,
 `--queue-panel-drag-x`, `--queue-panel-drag-y`, `--queue-panel-drag-width`,
-`--queue-panel-drag-transition`, `--queue-panel-ghost-background`, and
-`--queue-panel-ghost-z-index`.
+`--queue-panel-drag-transition`, `--queue-panel-ghost-background`,
+`--queue-panel-ghost-z-index`, `--queue-panel-action-size`, and `--queue-panel-action-icon-size`.
 The panel is absolutely positioned on the right edge of the content area, above the views and Now
 Playing but below the player bar and the lyric source menu. The header is fixed; the row area scrolls.
-Entry rows use a grid of drag handle / small cover / title+artist / duration / remove. The current row
+Header actions are three 28 px icon-only buttons (floppy save, trash clear, X close) with accessible
+labels/tooltips and a shared hover/disabled treatment. Entry rows use a grid of drag handle / small
+cover / title+artist / duration / remove. The current row
 uses an accent left bar and tinted background; history rows dim. Section rows are uppercase muted
 labels with a count and optional chevron. The insertion indicator is a 2 px accent line positioned by
 `--queue-panel-insert-top`.

@@ -52,8 +52,9 @@ and components named below.
 - **Settings / About floating windows** — shared `ModalShell` dialogs with a backdrop, header title,
   close button, Lyrix eyebrow, and placeholder description. They float over the current library
   view without changing navigation or the active sidebar item.
-- **Queue panel** — slide-over inside the content area with context/summary header, Save as
-  playlist…, Clear/close, Now playing/Next up/History sections, and a virtualized entry list.
+- **Queue panel** — slide-over inside the content area with context/summary header, icon-only floppy
+  save / trash clear / X close actions, Now playing/Next up/History sections, and a virtualized entry
+  list.
 - **Player bar** - three-column footer: 64px cover with centered title/artist and a heart + expand
   chevron at the right edge, on the left; five transport buttons centered above
   current-time/seek/duration; volume and the queue toggle on the right. The card toggles Now

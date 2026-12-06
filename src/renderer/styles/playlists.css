@@ -349,28 +349,6 @@
   user-select: none;
 }
 
-/* Queue header action */
-
-.queue-panel-save {
-  padding: 4px 8px;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 11px;
-  cursor: pointer;
-}
-
-.queue-panel-save:hover:not(:disabled) {
-  background: var(--surface-hover);
-  color: var(--text);
-}
-
-.queue-panel-save:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
 /* Shared playlist dialogs */
 
 .playlist-picker,

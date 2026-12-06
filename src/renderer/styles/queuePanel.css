@@ -23,6 +23,8 @@
   --queue-panel-drag-transition: 140ms;
   --queue-panel-ghost-background: #262a33;
   --queue-panel-ghost-z-index: 40;
+  --queue-panel-action-size: 28px;
+  --queue-panel-action-icon-size: 16px;
 }
 
 .content {
@@ -78,36 +80,38 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
-.queue-panel-clear,
-.queue-panel-close {
-  padding: 5px 9px;
-  border: 1px solid var(--queue-panel-border);
+.queue-panel-icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--queue-panel-action-size);
+  height: var(--queue-panel-action-size);
+  padding: 0;
+  border: 0;
   border-radius: 5px;
   background: transparent;
   color: var(--queue-panel-muted);
-  font-size: 12px;
   cursor: pointer;
 }
 
-.queue-panel-clear:hover:not(:disabled),
-.queue-panel-close:hover {
+.queue-panel-icon-button:hover:not(:disabled) {
   background: var(--queue-panel-hover);
   color: var(--text);
 }
 
-.queue-panel-clear:disabled {
+.queue-panel-icon-button:disabled {
   opacity: 0.45;
   cursor: default;
 }
 
-.queue-panel-close {
-  width: 28px;
-  padding: 5px 0;
-  font-size: 15px;
-  line-height: 1;
+.queue-panel-icon {
+  width: var(--queue-panel-action-icon-size);
+  height: var(--queue-panel-action-icon-size);
+  fill: currentColor;
 }
 
 .queue-panel-scroll {

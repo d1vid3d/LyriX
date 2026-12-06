@@ -625,6 +625,16 @@ async function main(runner, ctx) {
         (label) => label.textContent === 'Next up'
       ),
       clearDisabled: document.querySelector('#queue-clear')?.disabled ?? true,
+      headerActions: ['queue-save', 'queue-clear', 'queue-close'].map((id) => {
+        const button = document.getElementById(id)
+        return {
+          id,
+          text: (button?.textContent ?? '').trim(),
+          icon: Boolean(button?.querySelector('svg.queue-panel-icon')),
+          label: button?.getAttribute('aria-label') ?? '',
+          title: button?.title ?? ''
+        }
+      }),
       spacerHeight: spacer ? parseFloat(spacer.style.height) : 0
     }
   })()`)
@@ -646,6 +656,18 @@ async function main(runner, ctx) {
   )
   runner.check('queue renders the Next up section', queue.hasNextUp)
   runner.equal('clear is enabled with upcoming tracks', queue.clearDisabled, false)
+  runner.check(
+    'queue header actions are icon-only with labels',
+    queue.headerActions.length === 3 &&
+      queue.headerActions.every((action) => action.text === '' && action.icon) &&
+      queue.headerActions[0].label === 'Save as playlist' &&
+      queue.headerActions[0].title === 'Save as playlist' &&
+      queue.headerActions[1].label === 'Clear queue' &&
+      queue.headerActions[1].title === 'Clear queue' &&
+      queue.headerActions[2].label === 'Close queue' &&
+      queue.headerActions[2].title === 'Close queue',
+    JSON.stringify(queue.headerActions)
+  )
   // 20 entries plus the Now playing and Next up headers, all at the shared 56px row height.
   runner.equal('queue spacer covers every row and header', queue.spacerHeight, 22 * 56)
 
