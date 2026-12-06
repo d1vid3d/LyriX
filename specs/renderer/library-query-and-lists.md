@@ -47,6 +47,8 @@ grouping is listed in [testing-and-verification.md](../testing-and-verification.
 ## Fixed-row virtual scroller (`src/renderer/ui/virtualList.ts`)
 
 - Builds a spacer with the full height and an absolutely positioned window inside it.
+- An optional sticky `header` element (the track column labels) is kept above the spacer so it stays
+  visible while the rows scroll.
 - Renders only the visible rows plus an overscan buffer (default 4) above and below.
 - Re-renders on scroll via `requestAnimationFrame` and on container resize via `ResizeObserver`.
 - `setItems(items, { preserveScroll })` resets scroll and invalidates by default, or keeps the current

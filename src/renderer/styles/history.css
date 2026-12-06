@@ -87,8 +87,11 @@
 }
 
 .track-row-meta {
+  min-width: 0;
+  overflow: hidden;
   color: var(--recent-muted);
   font-size: var(--recent-meta-size);
   font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }

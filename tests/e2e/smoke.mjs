@@ -306,6 +306,36 @@ async function main(runner, ctx) {
     runner.equal(`${view} collection title`, state.collection.title, title)
     runner.equal(`${view} search placeholder`, state.searchPlaceholder, placeholder)
     runner.check(`${view} collection header is visible`, !state.collection.hidden)
+
+    if (view === 'tracks' || view === 'favorites' || view === 'recent') {
+      const scroll = `#${view === 'tracks' ? 'track' : view}-scroll`
+      const listHeader = await cdp.evaluate(`(() => {
+        const root = document.querySelector('${scroll} .track-list-header')
+        const cells = [...root.querySelectorAll('.track-list-header__cell')]
+        const row = document.querySelector('${scroll} .track-row')
+        const left = (element) => element.getBoundingClientRect().left
+        return {
+          labels: cells.map((cell) => cell.textContent ?? ''),
+          meta: root.classList.contains('track-list-header--meta'),
+          aligned: row
+            ? Math.abs(left(cells[1]) - left(row.querySelector('.track-row-title'))) <= 2 &&
+              Math.abs(left(cells[2]) - left(row.querySelector('.track-row-artist'))) <= 2 &&
+              Math.abs(left(cells[3]) - left(row.querySelector('.track-row-album'))) <= 2
+            : null
+        }
+      })()`)
+      const expectedLabels =
+        view === 'recent'
+          ? ['', 'Title', 'Artist', 'Album', '', '']
+          : ['', 'Title', 'Artist', 'Album', '']
+      runner.check(
+        `${view} track list header has the expected columns`,
+        JSON.stringify(listHeader.labels) === JSON.stringify(expectedLabels) &&
+          listHeader.meta === (view === 'recent') &&
+          (view !== 'tracks' || listHeader.aligned === true),
+        JSON.stringify(listHeader)
+      )
+    }
   }
 
   await clickView(cdp, 'albums')

@@ -233,10 +233,10 @@ details. A future global search is not implemented yet.
 
 Artists are grouped by the exact album-artist string, so a value such as `"A, B"` remains one artist;
 each row shows the artist's album and track counts, and opening one lists that artist's albums in the
-normal grid. The tracks view is a flat, fixed-height list with a small cover, title, artist, album and
-duration; it is virtualized, so only the visible rows plus a small overscan buffer exist in the DOM.
-Clicking a track queues exactly the currently visible filtered and sorted list, and the playing row is
-highlighted.
+normal grid. The tracks view is a flat, fixed-height list with a sticky Title/Artist/Album header and
+a small cover, title, artist, album and duration column; it is virtualized, so only the visible rows
+plus a small overscan buffer exist in the DOM. Clicking a track queues exactly the currently visible
+filtered and sorted list, and the playing row is highlighted.
 
 ## Lyric core
 

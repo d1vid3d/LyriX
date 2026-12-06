@@ -19,7 +19,7 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run typecheck` | Passes (main/preload and renderer projects). |
 | `npm test` | 760 tests pass across 74 files. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
-| `npm run test:e2e` | Passes; 193 smoke checks plus 9 multi-artist checks (Tier 1). |
+| `npm run test:e2e` | Passes; 196 smoke checks plus 9 multi-artist checks (Tier 1). |
 | `npm run test:e2e:full` | Passes; 161 checks (Tier 2 regression). |
 | `npm run test:e2e:visual` | Passes; 29 checks (Tier 3 visual). |
 | `npm run dev` | Starts electron-vite and Electron. |
@@ -165,7 +165,9 @@ Each script runs `npm run build` first. The harness layout is:
   Playlist section-action checks assert the plus and upload buttons are icon-only with accessible
   labels, while the rest of the smoke flow covers the actual New/Import behavior through the picker
   and import modal. Sidebar icon checks assert the expanded Library rows are text-only, the compact
-  rail restores the nav icons, and reopening hides them again.
+  rail restores the nav icons, and reopening hides them again. Track-list checks assert the sticky
+  Title/Artist/Album header exists in Tracks, Favorites, and Recently played, that Recently played
+  reserves its meta column, and that the header columns align with the rendered track rows.
   App-bar checks verify the menu trigger, brand/status, and centered scoped search live in one
   drag-region bar; per-view checks verify the Library eyebrow, Library title, and
   search placeholder, the sort menu's radio state, rescan and keyboard shortcuts through the

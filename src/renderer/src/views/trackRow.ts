@@ -14,6 +14,8 @@ export interface TrackRowData {
   missing: boolean
   rowNumber: number | null
   meta?: string | null
+  /** Reserve the metadata column even when this row has no meta text (Recently played). */
+  metaSlot?: boolean
 }
 
 export interface TrackRowActions {
@@ -55,6 +57,7 @@ export function createTrackRow(data: TrackRowData, actions: TrackRowActions): HT
   const button = document.createElement('button')
   button.type = 'button'
   button.className = 'track-row'
+  if (data.metaSlot) button.classList.add('track-row--meta')
   if (data.playing) {
     button.classList.add('playing')
     button.setAttribute('aria-current', 'true')
@@ -94,7 +97,12 @@ export function createTrackRow(data: TrackRowData, actions: TrackRowActions): HT
   duration.textContent = formatTime(data.durationSec)
 
   button.append(thumb, title, artist, album)
-  if (data.meta) {
+  if (data.metaSlot) {
+    const meta = document.createElement('span')
+    meta.className = 'track-row-meta'
+    meta.textContent = data.meta ?? ''
+    button.append(meta)
+  } else if (data.meta) {
     const meta = document.createElement('span')
     meta.className = 'track-row-meta'
     meta.textContent = data.meta

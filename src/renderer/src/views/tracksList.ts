@@ -2,6 +2,7 @@ import type { Track } from '../../../shared/types'
 import type { TrackItem } from '../../library/query'
 import type { MenuPosition } from '../../ui/contextMenu'
 import { VirtualList } from '../../ui/virtualList'
+import { createTrackListHeader } from './trackListHeader'
 import { createTrackRow } from './trackRow'
 
 export interface TracksListOptions {
@@ -25,10 +26,15 @@ export class TracksList {
 
   constructor(options: TracksListOptions) {
     this.options = options
+    const hasMeta = Boolean(options.metaFor)
     this.virtualList = new VirtualList<TrackItem>({
       container: options.scroll,
       rowHeight: options.rowHeight,
       overscan: 4,
+      header: createTrackListHeader(
+        Boolean(options.isFavorite && options.onToggleFavorite),
+        hasMeta
+      ),
       renderRow: (item, index) => this.createRow(item, index)
     })
   }
@@ -83,7 +89,8 @@ export class TracksList {
         playing: this.options.getCurrentTrackId() === item.track.id,
         missing: false,
         rowNumber: null,
-        meta: this.options.metaFor?.(item) ?? null
+        meta: this.options.metaFor?.(item) ?? null,
+        metaSlot: Boolean(this.options.metaFor)
       },
       {
         onActivate: play,

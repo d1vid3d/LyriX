@@ -34,12 +34,15 @@ and components named below.
 - **Albums view** — album grid + empty state.
 - **Artists view** - artist list (one row per credited name; collab albums appear under each) +
   empty state.
-- **Tracks view** — virtualized track list + empty state.
-- **Favorites view** — status/action toolbar (the shared Library header owns the title), a
-  virtualized favorites list, an exact empty state, and a collapsed missing-favorites section.
-- **Recently played view** — status/action toolbar (the shared Library header owns the title),
-  Record-history toggle, Clear history, Play/Shuffle, a virtualized history list with
-  play-count/relative-time meta, and off/empty states with a Start-recording action.
+- **Tracks view** - virtualized track list with a sticky Title/Artist/Album column header + empty
+  state.
+- **Favorites view** - status/action toolbar (the shared Library header owns the title), a
+  virtualized favorites list with the same column header, an exact empty state, and a collapsed
+  missing-favorites section.
+- **Recently played view** - status/action toolbar (the shared Library header owns the title),
+  Record-history toggle, Clear history, Play/Shuffle, a virtualized history list with the same
+  column header plus a play-count/relative-time meta column, and off/empty states with a
+  Start-recording action.
 - **Album detail** — cover, title/artist/year, Play and Shuffle, ordered track list (no inline
   Back button; sidebar Back/Forward handle history).
 - **Artist detail** — artist name/counts, Play and Shuffle, album grid (no inline Back button).

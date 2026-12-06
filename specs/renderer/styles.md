@@ -53,6 +53,13 @@ Back/Forward), drop labels/headings/badges, and restore the nav icons. Rail rows
 squares: 24 px nav icons, or a 48 px playlist cover that fills the rail width with rounded corners
 and no extra padding. Below 900px the CSS forces the same rail and hides the resizer.
 
+Track lists: `--track-list-header-height`, `--track-list-header-font-size`,
+`--track-list-header-spacing`, `--track-list-header-action-width`, `--track-row-grid`, and
+`--track-row-grid-meta` define the sticky Title/Artist/Album header and the shared row grid.
+Tracks/Favorites use five columns (cover, title, artist, album, duration); Recently played adds the
+meta column. The header includes a trailing spacer matching the favorite button so its columns align
+with the rows.
+
 Player bar layout: `--player-height` is 96px at every supported width and
 `--player-card-max-width` is 420px. The footer is a three-column grid with equal flexible side
 columns and a center column of `clamp(240px, 36vw, 500px)`. The left block is a padded track card

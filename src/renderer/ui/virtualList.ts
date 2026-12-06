@@ -2,6 +2,8 @@ export interface VirtualListOptions<T> {
   container: HTMLElement
   rowHeight: number
   overscan?: number
+  /** Optional sticky header kept above the virtual spacer (e.g. track column labels). */
+  header?: HTMLElement
   renderRow(item: T, index: number): HTMLElement
 }
 
@@ -45,7 +47,7 @@ export class VirtualList<T> {
     this.windowElement.style.left = '0'
     this.windowElement.style.right = '0'
 
-    this.container.replaceChildren(this.spacer)
+    this.container.replaceChildren(...(options.header ? [options.header] : []), this.spacer)
     this.spacer.append(this.windowElement)
     this.container.addEventListener('scroll', this.handleScroll, { passive: true })
     this.resizeObserver = new ResizeObserver(() => this.render())

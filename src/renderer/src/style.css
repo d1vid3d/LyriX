@@ -26,6 +26,12 @@
   --collection-eyebrow-spacing: 0.08em;
   --collection-title-size: 28px;
   --sort-button-size: 32px;
+  --track-list-header-height: 30px;
+  --track-list-header-font-size: 10px;
+  --track-list-header-spacing: 0.08em;
+  --track-list-header-action-width: calc(var(--favorite-size, 28px) + 8px);
+  --track-row-grid: 44px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr) 44px;
+  --track-row-grid-meta: 44px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 0.8fr) 44px;
   --player-height: 96px;
   --player-card-max-width: 420px;
 }
@@ -890,9 +896,51 @@ body.is-resizing-sidebar {
   overflow-y: auto;
 }
 
+.track-list-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--track-list-header-height);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.track-list-header__grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: var(--track-row-grid);
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0 16px;
+}
+
+.track-list-header--meta .track-list-header__grid {
+  grid-template-columns: var(--track-row-grid-meta);
+}
+
+.track-list-header__cell {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--track-list-header-font-size);
+  font-weight: 600;
+  letter-spacing: var(--track-list-header-spacing);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.track-list-header__actions {
+  flex: none;
+  width: var(--track-list-header-action-width);
+}
+
 .track-row {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr) auto auto;
+  grid-template-columns: var(--track-row-grid);
   align-items: center;
   gap: 12px;
   width: 100%;
@@ -903,6 +951,10 @@ body.is-resizing-sidebar {
   color: var(--text);
   text-align: left;
   cursor: pointer;
+}
+
+.track-row--meta {
+  grid-template-columns: var(--track-row-grid-meta);
 }
 
 .track-row:hover {
@@ -941,6 +993,7 @@ body.is-resizing-sidebar {
   color: var(--muted);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .virtual-list-spacer {
