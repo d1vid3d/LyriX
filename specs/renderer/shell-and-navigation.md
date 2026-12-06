@@ -7,13 +7,15 @@ renderers.
 **Owning source paths:** `src/renderer/src/main.ts`, `src/renderer/src/dom.ts`,
 `src/renderer/src/navigation.ts`, `src/renderer/src/navigationScroll.ts`,
 `src/renderer/src/toolbar.ts`, `src/renderer/src/libraryController.ts`,
-`src/renderer/src/screen.ts`, `src/renderer/src/views/`, `src/renderer/src/format.ts`,
-`src/renderer/navigation/` (`navRegistry.ts`, `navModel.ts`, `navIcons.ts`, `sidebar.ts`,
-`sidebarResizer.ts`, `sidebarResizeModel.ts`, `navigationHistory.ts`, `detailKinds.ts`,
-`scrollRestore.ts`, `mouseNavigation.ts`), `src/renderer/library/artistTracks.ts`,
-`src/renderer/assets/lyrix-mark.svg`.
+`src/renderer/src/screen.ts`, `src/renderer/src/collectionHeader.ts`, `src/renderer/src/views/`,
+`src/renderer/src/format.ts`, `src/renderer/navigation/` (`navRegistry.ts`, `navModel.ts`,
+`navIcons.ts`, `sidebar.ts`, `sidebarResizer.ts`, `sidebarResizeModel.ts`,
+`navigationHistory.ts`, `detailKinds.ts`, `appPageModel.ts`, `scrollRestore.ts`,
+`mouseNavigation.ts`), `src/renderer/ui/appMenu.ts`, `src/renderer/ui/sortMenu.ts`,
+`src/renderer/ui/appPageDialog.ts`, `src/renderer/menus/appMenuModel.ts`,
+`src/renderer/library/artistTracks.ts`, `src/renderer/assets/lyrix-mark.svg`.
 
-**Last verified:** 2026-12-05 against LyriX 0.1.0.
+**Last verified:** 2026-12-06 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md) (invariants 8 and 10),
 [renderer/library-query-and-lists.md](library-query-and-lists.md),
@@ -26,17 +28,19 @@ The app is one CSS-grid shell (`.app-shell`) with five named areas:
 
 | Area | Element | Contents |
 | --- | --- | --- |
-| `header` | `<header class="toolbar app-header">` | Open Folder, Rescan, status/progress, sort, search, help. |
+| `header` | `<header class="app-bar">` | Application menu trigger, brand + folder/count status/progress, and the scoped search box. |
 | `sidebar` | `<aside id="sidebar">` containing `<nav aria-label="Library navigation">` | Brand mark + wordmark, Back/Forward, and registry-rendered sections/footer. |
 | `resizer` | `<div id="sidebar-resizer" role="separator">` | Draggable splitter between the sidebar and main. |
-| `main` | `<main class="content">` | Existing views, detail views, Now Playing, and the queue panel. |
+| `main` | `<main class="content">` | Collection header, library views, detail views, Now Playing, and the queue panel. |
 | `player` | `<footer class="player">` | Player bar, transport, seek/volume. |
 
 Shell sizes are variables only: `--sidebar-width` (live, default 224px), `--sidebar-min-width`
-(64px), `--sidebar-max-width` (360px), `--header-height` (56px), and `--player-height` (96px at
-every supported width). The
-grid uses `header`, `sidebar`, `resizer`, `main`, and `player` areas with
-`sidebar / 6px resizer / main` columns. `SidebarResizer` owns the live width: pointer drag,
+(64px), `--sidebar-max-width` (360px), `--app-bar-height` (48px), and `--player-height` (96px at
+every supported width). The grid uses `header`, `sidebar`, `resizer`, `main`, and `player` areas with
+`sidebar / 6px resizer / main` columns. The app bar is the window drag region and is a three-column
+grid: the menu/title starts on the left, the search is centered in the equal middle column, and the
+native caption buttons overlay the empty right column. Its buttons and search are `no-drag`. The
+main area is a column: a shared Collection header followed by exactly one visible view. `SidebarResizer` owns the live width: pointer drag,
 `←/→` steps, `Home`/`End`, and double-click/Enter toggle between the 64px rail and the last open
 width. Crossing below 184px collapses instantly to the 64px rail while the drag continues; dragging
 back past the threshold re-expands. The rail hides the entire top row (brand, wordmark, and
@@ -44,6 +48,12 @@ Back/Forward) and labels/headings/badges.
 Rail rows are uniform 48 px squares: 24 px nav icons, or a 48 px playlist cover with rounded corners
 and no inner padding. Below `900px` the CSS forces the rail width and hides the resizer; the
 persisted width returns when the window grows. The sidebar's `<nav>` is its own vertical scroller.
+
+The shared Collection header (`#collection-header`) sits above the list views, shows the active
+view's eyebrow/title, and owns the icon-only sort menu. It is hidden for detail views and Now
+Playing. The app bar's left trigger opens the application menu: Open folder, Rescan library,
+Settings, Keyboard shortcuts, disabled Check for updates, and About LyriX. Settings/About open as
+floating modal dialogs over the current view; they are not navigation destinations.
 
 The segmented view switcher is not part of the header anymore; the sidebar owns view selection.
 Back/Forward live in the sidebar top row and are the only navigation buttons. Detail views render no
@@ -59,6 +69,10 @@ separate Back button.
   `Sidebar`, and `ShortcutOverlay`.
 - Constructs every controller with explicit dependency interfaces and wires cross-controller calls
   through callbacks.
+- Builds the application menu, the shared Collection-header sort menu, and one
+  `closeFloatingMenus` helper so the context, app, sort, and lyric-source menus stay mutually
+  exclusive. Settings/About open the shared floating `AppPageDialog` modal (`ModalShell`); they do
+  not create navigation history.
 - Uses `contextMenus.ts` for every menu trigger and `shellFeatures.ts` for shortcut commands, the
   Escape layer stack, session tracking, and Media Session wiring.
 - Builds the sidebar model from the navigation registry, the current route, library counts, the
@@ -174,10 +188,10 @@ A detail is `{ kind: string, id: string }`. The open registry defines, per kind:
 - `findId(context, id)` (validates against albums/artists),
 - `render(id, handlers)` (dispatches to the detail renderer).
 
-Only `album`, `artist`, and `playlist` are registered. Adding another detail kind means adding one
-definition, a detail section element/key, a render handler, and the destination item. Navigation,
-pruning, and the sidebar do not check for hardcoded kinds. The playlist kind has a null
-`parentView`; its sidebar item is active by detail id instead of a library view.
+Only `album`, `artist`, and `playlist` are registered. Adding another detail
+kind means adding one definition, a detail section element/key, a render handler, and the destination
+item. Navigation, pruning, and the sidebar do not check for hardcoded kinds. The playlist kind has a
+null `parentView`; its sidebar item is active by detail id instead of a library view.
 
 ## Navigation history (`src/renderer/navigation/navigationHistory.ts`)
 
@@ -206,8 +220,11 @@ tests.
 
 Owns the current history and exposes `getActiveView`, `setActiveView`, `getDetail`,
 `showSection`, `currentSection`, `openAlbum`, `openArtist`, `openDetail`, `goBack`, `goForward`,
-`canGoBack`, `canGoForward`, `switchView`, `popRoute`, `resetStack`, and
-`pruneInvalidRoutes`.
+`canGoBack`, `canGoForward`, `switchView`, `popRoute`, `resetStack`, and `pruneInvalidRoutes`.
+
+- `showSection` makes exactly one section visible, closes floating menus when the visible section
+  actually changes, and synchronizes the shared Collection header (visible only for list views, with
+  the active view's eyebrow/title).
 
 - `openAlbum`/`openArtist` close Now Playing, store the current scroll offset, push a detail entry
   at scroll 0, refresh, and restore (top).
@@ -253,23 +270,30 @@ After navigation it restores on the next animation frame. For virtualized lists 
 otherwise it waits for a laid-out scroller. The stored target is clamped to the real range before
 assignment. A fresh push stores 0, so new navigations start at the top.
 
-## Toolbar (`src/renderer/src/toolbar.ts`)
+## Toolbar (`src/renderer/src/toolbar.ts`, `src/renderer/ui/sortMenu.ts`)
 
-Owns `sortByView`, `appliedSearch`, and the 150 ms search debounce. The header no longer contains a
-view switcher.
+Owns `sortByView`, `appliedSearch`, the 150 ms search debounce, and the Collection header's sort
+menu. The app bar no longer contains a view switcher, sort select, or help button.
 
 - `applyUiSettings` validates persisted view/sort keys, sets the restored view through navigation,
   and selects defaults.
-- `syncViewControls` rebuilds the sort options for the active view and selects its saved sort.
+- `syncViewControls` updates the scoped search placeholder/`aria-label` for the active view, closes a
+  stale sort menu if the view changed, and refreshes the sort button's label, `data-sort-key`, and
+  `aria-expanded`.
+- The sort button opens a radio-style `SortMenu` built from `getSortOptions(activeView)`, with the
+  current sort checked. Selection re-renders the active view and persists through `saveUiState`.
 - `applySearch` closes Now Playing if necessary, re-renders the active library view, then restores
-  the appropriate section.
+  the appropriate section. Search still applies only to the active view.
 - `focusSearch()` and `clearSearch()` are called by the shortcut command map and the search-clear
   Escape layer; the shortcut table owns Ctrl/Cmd+F, `/`, Q, and the Escape chain
   ([renderer/shortcuts.md](shortcuts.md)).
-- Sort changes persist through the `saveUiState` callback.
-- `dispose()` only clears the pending search timer; there is no global keydown handler here.
+- `dispose()` clears the pending search timer and destroys the sort menu; there is no global keydown
+  handler here.
 
-The search/sort definitions and validators live in
+The application menu is a separate `AppMenu` (`src/renderer/ui/appMenu.ts`) fed by the pure
+`buildAppMenuModel` (`src/renderer/menus/appMenuModel.ts`); its Open folder/Rescan actions call the
+library controller, Settings/About open the floating `AppPageDialog`, and Keyboard shortcuts opens
+the help overlay. The search/sort definitions and validators live in
 [renderer/library-query-and-lists.md](library-query-and-lists.md). The keyboard map is in
 [renderer/ui-map.md](ui-map.md).
 

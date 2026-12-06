@@ -17,10 +17,10 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run format:check` | Passes (Prettier, code and configuration only). |
 | `npm run lint` | Passes (ESLint flat config, including type-aware TypeScript rules). |
 | `npm run typecheck` | Passes (main/preload and renderer projects). |
-| `npm test` | 751 tests pass across 72 files. |
+| `npm test` | 759 tests pass across 74 files. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
-| `npm run test:e2e` | Passes; 161 smoke checks plus 9 multi-artist checks (Tier 1). |
-| `npm run test:e2e:full` | Passes; 158 checks (Tier 2 regression). |
+| `npm run test:e2e` | Passes; 184 smoke checks plus 9 multi-artist checks (Tier 1). |
+| `npm run test:e2e:full` | Passes; 161 checks (Tier 2 regression). |
 | `npm run test:e2e:visual` | Passes; 29 checks (Tier 3 visual). |
 | `npm run dev` | Starts electron-vite and Electron. |
 
@@ -55,7 +55,9 @@ workflow scope is owned by [build-and-config.md](build-and-config.md).
 | `tests/translationLabels.test.ts` | Language-tag detection; English `Intl.DisplayNames` labels; raw-variant fallback for invalid tags; sidecar example names with/without a sticky language. |
 | `tests/translationText.test.ts` | Per-line translation lookup: missing key, missing entry, blank text, matching plain text. |
 | `tests/sidecar.test.ts` | Exact/variant matching; case-insensitive names and extension; ignored names and directories; 1 MiB cap; UTF-8/UTF-16 BOM decoding; symlink skip where supported; unreadable directory. |
-| `tests/query.test.ts` | `normalizeText`; every-word and order-independent search; substring matching; empty search; all three views and every sort key; unknown-sort fallback; collab albums grouped under every credited artist with shared counts; album search by track title; view/sort validators and defaults. |
+| `tests/query.test.ts` | `normalizeText`; every-word and order-independent search; substring matching; empty search; all three views and every sort key; unknown-sort fallback; collab albums grouped under every credited artist with shared counts; album search by track title; view/sort validators and defaults; Collection headings and scoped search copy. |
+| `tests/appMenuModel.test.ts` | Application-menu order/separators, platform shortcut hints, disabled library actions while scanning/no folder, and the disabled updates placeholder. |
+| `tests/appPageModel.test.ts` | Settings/About placeholder copy and the page-kind guard. |
 | `tests/queue.test.ts` | Editable queue: start clamping, empty queue, advance/peek with repeat-one/all, shuffle on/off with injectable RNG, play-next/add ordering, remove/move/jump, clear/clear-upcoming, snapshot freezing/memoization/version, subscriptions, reconcile, and origins. |
 | `tests/queuePanelModel.test.ts` | Queue-panel rows and sections, collapsed/expanded history, current/upcoming/history classification, counts/duration/context labels, empty text, singular/plural labels, album-lookup fallbacks, and drag/remove affordances. |
 | `tests/dragReorder.test.ts` | Pointer row-gap rounding with scroll offset, upcoming-slot conversion, post-removal move destinations, drop-hole slots, per-row shift direction, keyboard move bounds, edge auto-scroll direction, and insertion-indicator offsets. |
@@ -157,17 +159,21 @@ Each script runs `npm run build` first. The harness layout is:
   PASS/FAIL runner with failure artifacts.
 - `tests/e2e/smoke.mjs` - Tier 1. Native file/folder dialogs are not driveable over CDP, so the
   playlist-cover checks seed the portable JSON stamp and JPEG, then rescan to exercise the sidebar,
-  header, media route, and removal fallback. Sidebar chrome checks move Back/Forward into the
+  app bar, media route, and removal fallback. Sidebar chrome checks move Back/Forward into the
   sidebar, drive the separator with Home/End/arrows and a pointer drag across the compact threshold,
   assert the compact rail hides the top row/nav, and confirm the width round-trips through settings.
-  Player-bar checks assert the new three-column layout: queue toggle in the right block, exactly
-  five centered transport buttons, the time/seek/duration progress row, the 64px cover, the 420px
-  card cap with a content-sized short card, and the heart + chevron action group at the card edge.
-  Responsive checks at 900/760/620px assert the bar stays one 96px row, volume hides first, the
-  right block hides at 760px, and the card/center never overlap or overflow. The Now Playing checks
-  toggle the overlay from the card/chevron, verify the header owns Close + Translation + source
-  controls on one row, confirm the duplicate heart is gone, and verify the track title opens the
-  album instead.
+  App-bar checks verify the menu trigger, brand/status, and centered scoped search live in one
+  drag-region bar; per-view checks verify the Collection title and search placeholder, the sort
+  menu's radio state, rescan and keyboard shortcuts through the application menu, and Settings/About
+  opening as centered floating dialogs with focus/backdrop and closing through Escape or their close
+  button. Player-bar checks assert the new three-column layout:
+  queue toggle in the right block, exactly five centered transport buttons, the time/seek/duration
+  progress row, the 64px cover, the 420px card cap with a content-sized short card, and the heart +
+  chevron action group at the card edge. Responsive checks at 900/760/620px assert the bar stays one
+  96px row, volume hides first, the right block hides at 760px, and the card/center never overlap or
+  overflow. The Now Playing checks toggle the overlay from the card/chevron, verify the header owns
+  Close + Translation + source controls on one row, confirm the duplicate heart is gone, and verify
+  the track title opens the album instead.
 - `tests/e2e/artists.mjs` - Tier 1 companion. Seeds `library-cache.json` with patched multi-artist
   credits, then checks split artist rows/counts, collab albums under both artists, the full display
   credit, per-name Now Playing/player-bar links, and first-credit `Go to artist`.

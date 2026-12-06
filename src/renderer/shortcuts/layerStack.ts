@@ -10,12 +10,15 @@ export interface EscapeLayer {
 
 export const ESCAPE_LAYER_PRIORITIES = {
   contextMenu: 60,
+  appMenu: 59,
+  sortMenu: 58,
   dataDisclaimer: 55,
   playlistNameDialog: 54,
   confirmDialog: 53,
   playlistImportResult: 52,
   playlistPicker: 51,
   shortcutsOverlay: 50,
+  appPageDialog: 49,
   lyricSourceMenu: 40,
   queuePanel: 30,
   nowPlaying: 20,

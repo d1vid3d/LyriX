@@ -66,7 +66,10 @@ export class ShortcutController {
     // Plain keys stay out of open floating menus; modified keys (Ctrl+F, Ctrl+L) still work.
     if (
       !isModifierChord(chord, this.deps.isMac) &&
-      (context.contextMenuOpen || context.sourceMenuOpen)
+      (context.contextMenuOpen ||
+        context.sourceMenuOpen ||
+        context.appMenuOpen ||
+        context.sortMenuOpen)
     ) {
       return
     }

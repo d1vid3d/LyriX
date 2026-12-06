@@ -11,32 +11,48 @@
   </head>
   <body>
     <div id="app-shell" class="app-shell">
-      <header class="toolbar app-header">
-        <button id="open-folder" type="button">Open Folder</button>
-        <button id="rescan" class="secondary" type="button" disabled>Rescan</button>
-        <span id="status" class="status" role="status">No folder selected</span>
-        <span id="scan-progress" class="scan-progress" role="status" hidden></span>
+      <header class="app-bar">
+        <div class="app-bar__start">
+          <button
+            id="app-menu-button"
+            class="icon-button app-bar__menu"
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label="Application menu"
+            title="Menu"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M4 6h16v2H4zM4 11h16v2H4zM4 16h16v2H4z" />
+            </svg>
+          </button>
 
-        <div class="toolbar-actions">
-          <select id="sort-select" aria-label="Sort by"></select>
+          <div class="app-bar__identity">
+            <span class="app-bar__brand">Lyrix</span>
+            <span class="app-bar__separator" aria-hidden="true">-</span>
+            <span id="status" class="status app-bar__status" role="status">No folder selected</span>
+            <span id="scan-progress" class="scan-progress" role="status" hidden></span>
+          </div>
+        </div>
+
+        <div class="app-bar__search">
+          <svg
+            class="app-bar__search-icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="10.5" cy="10.5" r="5.5"></circle>
+            <path d="m15 15 4.5 4.5"></path>
+          </svg>
           <input
             id="search"
             type="search"
-            placeholder="Search"
-            aria-label="Search library"
+            placeholder="Search album…"
+            aria-label="Search albums"
             autocomplete="off"
             spellcheck="false"
           />
-          <button
-            id="shortcuts-help"
-            class="secondary shortcuts-help"
-            type="button"
-            aria-label="Keyboard shortcuts"
-            aria-keyshortcuts="?"
-            title="Keyboard shortcuts (?)"
-          >
-            ?
-          </button>
         </div>
       </header>
 
@@ -91,6 +107,28 @@
       ></div>
 
       <main class="content app-main">
+        <header id="collection-header" class="collection-header">
+          <div class="collection-heading">
+            <span id="collection-eyebrow" class="collection-eyebrow">Collection</span>
+            <h1 id="collection-title" class="collection-title">Albums</h1>
+          </div>
+          <button
+            id="sort-button"
+            class="icon-button sort-button"
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label="Sort albums"
+            title="Sort by Title"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path
+                d="M4 6h10v2H4zM18 6h2v2h-2zM4 11h4v2H4zM12 11h8v2h-8zM4 16h10v2H4zM18 16h2v2h-2z"
+              />
+            </svg>
+          </button>
+        </header>
+
         <section id="grid-view" class="view grid-view">
           <div id="album-grid" class="album-grid"></div>
           <p id="empty-state" class="empty-state">Open a folder to list its .flac files.</p>
@@ -107,11 +145,8 @@
         </section>
 
         <section id="favorites-view" class="view favorites-view" hidden>
-          <header class="favorites-header">
-            <div class="favorites-heading">
-              <h1 class="favorites-title">Favorites</h1>
-              <p id="favorites-status" class="favorites-status"></p>
-            </div>
+          <header class="favorites-header view-toolbar">
+            <p id="favorites-status" class="favorites-status"></p>
             <div class="favorites-actions">
               <button id="favorites-why" class="favorites-why" type="button" hidden>Why?</button>
               <button
@@ -153,11 +188,8 @@
         </section>
 
         <section id="recent-view" class="view recent-view" hidden>
-          <header class="recent-header">
-            <div class="recent-heading">
-              <h1 class="recent-title">Recently played</h1>
-              <p id="recent-status" class="recent-status"></p>
-            </div>
+          <header class="recent-header view-toolbar">
+            <p id="recent-status" class="recent-status"></p>
             <div class="recent-actions">
               <button id="recent-why" class="recent-why" type="button" hidden>Why?</button>
               <button id="recent-record" class="recent-record" type="button" aria-pressed="false">

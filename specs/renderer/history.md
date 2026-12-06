@@ -10,7 +10,7 @@
 `src/renderer/ui/confirmDialog.ts`, `src/renderer/styles/confirmDialog.css`,
 `src/renderer/library/query.ts`, `src/renderer/favorites/dataDisclaimerModel.ts`.
 
-**Last verified:** 2026-11-10 against LyriX 0.1.0.
+**Last verified:** 2026-12-06 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md) (invariant 13),
 [main/history.md](../main/history.md), [renderer/favorites.md](favorites.md),
@@ -56,7 +56,8 @@ resolved history list. Sorts are Last played (default), Most played, Title, Arti
 uses the normal matcher. `buildLibraryIndex(albums, favorites?, history?)` takes plain history data so
 the registry stays DOM-free.
 
-`RecentView` renders the header (`Play`, `Shuffle`, Record-history toggle, Clear history, optional
+`RecentView` renders the status/action toolbar (`Play`, `Shuffle`, Record-history toggle, Clear
+history, optional
 `Why?`, status line), a virtualized `TracksList` with its optional meta slot (`N plays · relative`),
 the empty state, and a Start-recording button. Play/Shuffle queue the visible list with the new
 `{ kind: 'recent', label: 'Recently played' }` context. The playing-row highlight refreshes on every
@@ -68,6 +69,6 @@ Escape layer stack at priority 53, above the shortcuts overlay and below the dat
 
 ## Styling
 
-`styles/history.css` owns the Recent header/status/actions/start/meta variables and rules.
+`styles/history.css` owns the Recent status/action toolbar/start/meta variables and rules.
 `styles/confirmDialog.css` owns the modal variables/rules. Tracks rows gained one optional grid
 column for the meta slot; all visuals use classes and CSS variables.

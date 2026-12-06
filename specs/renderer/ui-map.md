@@ -15,8 +15,12 @@ and components named below.
 ## Markup regions (`src/renderer/index.html`)
 
 - **Shell** — `.app-shell` CSS grid with `header`, `sidebar`, `resizer`, `main`, and `player` areas.
-- **Header** — Open Folder, Rescan, status, scan progress, sort select, search, and a `?`
-  keyboard-shortcuts button. Back/Forward moved to the sidebar. The segmented view switcher is gone.
+- **App bar** — application-menu trigger, `Lyrix - <folder> · N albums · N tracks` info text
+  (same font/size/color for the name, hyphen, and data) plus scan progress, and the centered scoped
+  search box. The bar is the window drag region; the native caption buttons overlay the empty right
+  column. Back/Forward live in the sidebar; the segmented view switcher is gone.
+- **Collection header** — shared `COLLECTION / <view>` heading with the icon-only sort menu, shown
+  only for Albums, Artists, Tracks, Favorites, and Recently played.
 - **Sidebar** — draggable `<aside>` with a brand row (logo mark + “Lyrix” wordmark and Back/Forward)
   and a `<nav aria-label="Library navigation">` rendered from the navigation registry: Library
   (Albums, Artists, Tracks), Collections (Favorites, Recently played), and a dynamic Playlists
@@ -30,11 +34,11 @@ and components named below.
 - **Artists view** - artist list (one row per credited name; collab albums appear under each) +
   empty state.
 - **Tracks view** — virtualized track list + empty state.
-- **Favorites view** — header with title, status line, optional Why, Play/Shuffle, a virtualized
-  favorites list, an exact empty state, and a collapsed missing-favorites section.
-- **Recently played view** — header with title, status line, optional Why, Record-history toggle,
-  Clear history, Play/Shuffle, a virtualized history list with play-count/relative-time meta, and
-  off/empty states with a Start-recording action.
+- **Favorites view** — status/action toolbar (the shared Collection header owns the title), a
+  virtualized favorites list, an exact empty state, and a collapsed missing-favorites section.
+- **Recently played view** — status/action toolbar (the shared Collection header owns the title),
+  Record-history toggle, Clear history, Play/Shuffle, a virtualized history list with
+  play-count/relative-time meta, and off/empty states with a Start-recording action.
 - **Album detail** — cover, title/artist/year, Play and Shuffle, ordered track list (no inline
   Back button; sidebar Back/Forward handle history).
 - **Artist detail** — artist name/counts, Play and Shuffle, album grid (no inline Back button).
@@ -44,6 +48,9 @@ and components named below.
 - **Now Playing** - header row with Close on the left and the Translation quick toggle + lyric
   source chip on the right; body with large cover, title, per-name artist links, an album link, and
   the lyric status/scroller. No favorite heart on this screen.
+- **Settings / About floating windows** — shared `ModalShell` dialogs with a backdrop, header title,
+  close button, Lyrix eyebrow, and placeholder description. They float over the current library
+  view without changing navigation or the active sidebar item.
 - **Queue panel** — slide-over inside the content area with context/summary header, Save as
   playlist…, Clear/close, Now playing/Next up/History sections, and a virtualized entry list.
 - **Player bar** - three-column footer: 64px cover with centered title/artist and a heart + expand
@@ -88,12 +95,15 @@ listener; component-local keys are listed separately. The full table and matchin
 | `Q` | Toggle the queue panel when no text input has focus and no floating menu is open. |
 | `Ctrl/Cmd+F` | Focus and select search. |
 | `/` | Focus search when focus is not in a text-entry/range target. |
+| `Ctrl/Cmd+O` | Open a library folder. |
+| `Ctrl/Cmd+R` | Rescan the current folder. |
+| `Ctrl/Cmd+,` | Open the Settings page. |
 | `Ctrl/Cmd+L` | Toggle Now Playing. |
 | `T` | Toggle translation when Now Playing is open and the toggle is available. |
 | `F` | Toggle the current track's favorite (plain key, typing-guarded). |
 | `Ctrl/Cmd+Shift+P` | Add the current track to a playlist. |
 | `?` (Shift+/) | Open the keyboard-shortcuts overlay. |
-| `Escape` | Close the highest-priority open layer: context menu, data disclaimer, clear-history confirmation, shortcuts overlay, lyric source menu, queue panel, Now Playing, then clear search if focused/non-empty. |
+| `Escape` | Close the highest-priority open layer: context menu, app menu, sort menu, data disclaimer, clear-history confirmation, shortcuts overlay, Settings/About floating window, lyric source menu, queue panel, Now Playing, then clear search if focused/non-empty. |
 | `Tab` in the shortcuts overlay | Cycle focus inside the dialog; Escape or the backdrop closes it. |
 | `Shift+F10` / Menu key | Open the context menu for the focused track row, album card, artist row, queue row, or current-track target. |
 | `Enter`/`Space` | Activate a focused lyric line. |
@@ -112,6 +122,9 @@ listener; component-local keys are listed separately. The full table and matchin
 | `ArrowUp`/`ArrowDown` in a context menu | Move focus through enabled items, skipping disabled ones and wrapping. |
 | `Home`/`End` in a context menu | Focus the first/last enabled item. |
 | `Enter`/`Space` in a context menu | Activate the focused item. |
+| `ArrowUp`/`ArrowDown` in the app menu or sort menu | Move focus through enabled items, skipping disabled ones and wrapping. |
+| `Enter`/`Space` in the app menu or sort menu | Activate the focused command or sort radio option. |
+| `Escape` in the app menu or sort menu | Close it and restore focus to its trigger. |
 | `Escape`/`Tab` in a context menu | Close it; Escape restores focus to the origin. |
 | Click/Enter/Space on the translation quick toggle | Show or hide the selected translation. |
 | `Enter`/double-click on a queue row | Play that queue entry. |
@@ -130,10 +143,20 @@ listener; component-local keys are listed separately. The full table and matchin
 
 ## Accessibility details
 
+- The app-bar menu trigger exposes `aria-haspopup="menu"` and a synchronized `aria-expanded`; the
+  application menu is a labelled `role="menu"` with `menuitem` rows, disabled placeholders, and
+  shortcut hints. The sort trigger is an icon-only button with an accessible “Sort … by …” label,
+  `aria-haspopup="menu"`, and `aria-expanded`; its sort rows are `menuitemradio` with
+  `aria-checked`.
+- Settings/About use the shared `ModalShell`: `role="dialog"`, `aria-modal="true"`, a labelled title,
+  a Tab focus trap, backdrop/close-button dismissal, focus restore to the opener, and Escape through
+  the layer stack.
 - Sidebar items are buttons with an accessible label, a native `title` tooltip containing the label
   and shortcut, and `aria-current="page"` only on the active destination. Detail views keep their
-  parent item current. The sidebar separator uses `role="separator"` with
-  `aria-orientation="vertical"`, `aria-label`, `aria-valuemin/max/now`, and full keyboard control.
+  parent item current. Settings/About floating windows leave the library navigation untouched and
+  restore focus to the application-menu trigger when closed. The sidebar separator uses
+  `role="separator"` with `aria-orientation="vertical"`, `aria-label`, `aria-valuemin/max/now`, and
+  full keyboard control.
 - Sidebar Back/Forward buttons are disabled at the history edges and expose shortcut tooltips; they
   hide (with `Alt+←/→` still working) when the sidebar is a compact rail.
 - Playlist sidebar items use `aria-current="page"` when their detail is open; the section actions
@@ -152,7 +175,7 @@ listener; component-local keys are listed separately. The full table and matchin
   `data-repeat` and a decorative "1" badge for repeat-one.
 - The queue toggle uses `aria-pressed` and `aria-expanded`, synchronized with the panel, and exposes
   `aria-keyshortcuts="Q"`.
-- The shortcuts help button exposes `aria-keyshortcuts="?"`; the overlay uses `role="dialog"`,
+- The application menu's Keyboard shortcuts item exposes `?`; the overlay uses `role="dialog"`,
   `aria-modal="true"`, a labelled title, `kbd` chord labels, a Tab focus trap, and returns focus to
   its opener.
 - Favorite hearts use `aria-pressed` with state-driven `aria-label`/title; the Favorites missing

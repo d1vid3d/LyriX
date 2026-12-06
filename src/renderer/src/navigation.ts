@@ -3,6 +3,7 @@ import { getDetailKind } from '../navigation/detailKinds'
 import { NavigationHistory } from '../navigation/navigationHistory'
 import type { DetailRef } from '../navigation/navigationHistory'
 import type { NavigationScroll } from './navigationScroll'
+import { syncCollectionHeader } from './collectionHeader'
 import type { AppElements } from './dom'
 
 export interface NavigationDeps {
@@ -15,6 +16,7 @@ export interface NavigationDeps {
   getSearchValue(): string
   setAppliedSearch(value: string): void
   saveUiState(): void
+  closeFloatingMenus?(): void
   onChange?(): void
 }
 
@@ -33,6 +35,7 @@ const VIEW_SECTION_KEYS: Record<
 export class NavigationController {
   private readonly deps: NavigationDeps
   private readonly history: NavigationHistory
+  private visibleSection: HTMLElement | null = null
 
   constructor(deps: NavigationDeps) {
     this.deps = deps
@@ -58,6 +61,9 @@ export class NavigationController {
   }
 
   showSection(section: HTMLElement): void {
+    if (this.visibleSection !== section) this.deps.closeFloatingMenus?.()
+    this.visibleSection = section
+
     for (const view of [
       this.deps.elements.gridView,
       this.deps.elements.artistsView,
@@ -71,6 +77,8 @@ export class NavigationController {
     ]) {
       view.hidden = view !== section
     }
+
+    syncCollectionHeader(this.deps.elements, section, this.getActiveView())
   }
 
   currentSection(): HTMLElement {
@@ -93,6 +101,7 @@ export class NavigationController {
   }
 
   openDetail(detail: DetailRef): void {
+    this.deps.closeFloatingMenus?.()
     this.deps.leaveNowPlaying()
     this.storeCurrentScroll()
     this.history.push({ view: this.getActiveView(), detail, scrollTop: 0 })
@@ -138,6 +147,7 @@ export class NavigationController {
   }
 
   switchView(view: LibraryView): void {
+    this.deps.closeFloatingMenus?.()
     const current = this.history.current()
 
     if (current.view === view && current.detail === null) {

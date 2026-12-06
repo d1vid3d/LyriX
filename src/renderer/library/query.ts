@@ -64,6 +64,8 @@ export interface SortOption<Item> {
 
 interface ViewDefinition<Item> {
   label: string
+  eyebrow: string
+  searchPlaceholder: string
   defaultSort: string
   sorts: Record<string, SortOption<Item>>
   build(
@@ -264,6 +266,8 @@ function compareRecentMostPlayed(a: RecentItem, b: RecentItem): number {
 export const VIEWS: ViewDefinitions = {
   albums: {
     label: 'Albums',
+    eyebrow: 'Collection',
+    searchPlaceholder: 'Search album…',
     defaultSort: 'title',
     sorts: {
       title: { label: 'Title', compare: compareAlbumTitle },
@@ -274,6 +278,8 @@ export const VIEWS: ViewDefinitions = {
   },
   artists: {
     label: 'Artists',
+    eyebrow: 'Collection',
+    searchPlaceholder: 'Search artist…',
     defaultSort: 'name',
     sorts: {
       name: { label: 'Name', compare: (a, b) => compareText(a.name, b.name) },
@@ -286,6 +292,8 @@ export const VIEWS: ViewDefinitions = {
   },
   tracks: {
     label: 'Tracks',
+    eyebrow: 'Collection',
+    searchPlaceholder: 'Search track…',
     defaultSort: 'title',
     sorts: {
       title: { label: 'Title', compare: compareTrackTitle },
@@ -296,6 +304,8 @@ export const VIEWS: ViewDefinitions = {
   },
   favorites: {
     label: 'Favorites',
+    eyebrow: 'Collection',
+    searchPlaceholder: 'Search favorite…',
     defaultSort: 'recent',
     sorts: {
       recent: { label: 'Recently added', compare: compareFavoriteRecent },
@@ -306,7 +316,9 @@ export const VIEWS: ViewDefinitions = {
     build: buildFavoriteItems
   },
   recent: {
-    label: 'Recent',
+    label: 'Recently played',
+    eyebrow: 'Collection',
+    searchPlaceholder: 'Search recently played…',
     defaultSort: 'last',
     sorts: {
       last: { label: 'Last played', compare: compareRecentLastPlayed },
@@ -371,6 +383,24 @@ export function getSortOptions(view: LibraryView): Array<{ key: string; label: s
 
 export function getDefaultSort(view: LibraryView): string {
   return VIEWS[view].defaultSort
+}
+
+export interface ViewHeading {
+  eyebrow: string
+  title: string
+}
+
+/** The shared Collection header copy for a list view. */
+export function getViewHeading(view: LibraryView): ViewHeading {
+  return { eyebrow: VIEWS[view].eyebrow, title: VIEWS[view].label }
+}
+
+export function getSearchPlaceholder(view: LibraryView): string {
+  return VIEWS[view].searchPlaceholder
+}
+
+export function getSearchLabel(view: LibraryView): string {
+  return `Search ${VIEWS[view].label.toLowerCase()}`
 }
 
 export function isLibraryView(value: unknown): value is LibraryView {

@@ -10,7 +10,7 @@ stack, the generated shortcuts dialog, and the renderer's Media Session integrat
 `src/renderer/ui/shortcutOverlay.ts`, `src/renderer/styles/shortcutOverlay.css`,
 `src/renderer/src/shellFeatures.ts`, `src/renderer/session/`, `src/renderer/media/`.
 
-**Last verified:** 2026-11-10 against LyriX 0.1.0.
+**Last verified:** 2026-12-06 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md) (invariant 12),
 [renderer/ui-map.md](ui-map.md), [renderer/playback.md](playback.md),
@@ -41,6 +41,8 @@ interface ShortcutContext {
   translationAvailable: boolean
   contextMenuOpen: boolean
   sourceMenuOpen: boolean
+  appMenuOpen: boolean
+  sortMenuOpen: boolean
   shortcutsOverlayOpen: boolean
 }
 ```
@@ -69,6 +71,9 @@ shortcuts keep working while typing.
 | Volume up/down 5% | Ctrl/Cmd+↑ / Ctrl/Cmd+↓ | Playback |
 | Toggle shuffle | S | Playback |
 | Cycle repeat | R | Playback |
+| Open folder | Ctrl/Cmd+O | Application |
+| Rescan library | Ctrl/Cmd+R | Application |
+| Open settings | Ctrl/Cmd+, | Application |
 | Toggle queue panel | Q (not while a floating menu is open) | Queue |
 | Focus search | Ctrl/Cmd+F, `/` | Search |
 | Toggle Now Playing | Ctrl/Cmd+L | View |
@@ -91,7 +96,8 @@ One `window` keydown listener:
 1. Escape goes to the layer stack; it prevents the default only when a layer actually closed.
 2. While the shortcuts overlay is open, other commands are ignored.
 3. The event is matched against the registry. The typing guard runs against the event target.
-4. Plain-key commands are ignored while a context or source menu is open; Ctrl/Cmd commands are not.
+4. Plain-key commands are ignored while a context, source, application, or sort menu is open;
+   Ctrl/Cmd commands are not.
 5. `preventDefault()` is called only when a command runs.
 
 `shortcutCommands.ts` maps command ids to explicitly injected transport/queue/navigation/UI
@@ -116,17 +122,19 @@ class EscapeLayerStack {
 }
 ```
 
-Priorities, highest first: `contextMenu` 60, `dataDisclaimer` 55, `confirmDialog` 53,
-`shortcutsOverlay` 50, `lyricSourceMenu` 40, `queuePanel` 30, `nowPlaying` 20, `searchClear` 10.
-Later registrations win ties. `shellFeatures.ts` registers the owners; the context menu and source menu no longer close on
-Escape themselves, so behavior (including focus restore) matches the previous chain exactly.
+Priorities, highest first: `contextMenu` 60, `appMenu` 59, `sortMenu` 58, `dataDisclaimer` 55,
+`confirmDialog` 53, `shortcutsOverlay` 50, `appPageDialog` 49, `lyricSourceMenu` 40, `queuePanel` 30,
+`nowPlaying` 20, `searchClear` 10. Later registrations win ties. `shellFeatures.ts` registers the
+owners; the context menu and source menu no longer close on Escape themselves, so behavior
+(including focus restore) matches the previous chain exactly.
 
 ## Help overlay (`ui/shortcutOverlay.ts`, `overlayModel.ts`)
 
 The overlay is generated from the registry, never hand-written. `buildShortcutOverlayModel` groups
 definitions by category in table order and formats chords with platform labels (`Ctrl`/`Cmd`, arrow
 glyphs, `Space`). The dialog is `role="dialog"` with `aria-modal="true"`, a labelled title, and a
-close button. It opens with `?` or the toolbar `?` button, traps Tab inside the dialog, closes on the
+close button. It opens with `?` or the application-menu Keyboard shortcuts item, traps Tab inside the
+dialog, closes on the
 backdrop or Escape (through the layer stack), and returns focus to the opener. CSS variables live at
 the top of `styles/shortcutOverlay.css`.
 

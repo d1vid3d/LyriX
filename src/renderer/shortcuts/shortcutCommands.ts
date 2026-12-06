@@ -10,6 +10,9 @@ export type ShortcutCommandId =
   | 'volumeDown'
   | 'toggleShuffle'
   | 'cycleRepeat'
+  | 'openFolder'
+  | 'rescan'
+  | 'openSettings'
   | 'toggleQueue'
   | 'focusSearch'
   | 'toggleNowPlaying'
@@ -28,6 +31,9 @@ export interface ShortcutCommandDeps {
   adjustVolume(delta: number): void
   toggleShuffle(): void
   cycleRepeat(): void
+  openFolder(): void
+  rescan(): void
+  openSettings(): void
   toggleQueuePanel(): void
   focusSearch(): void
   toggleNowPlaying(): void
@@ -57,6 +63,9 @@ export function createShortcutCommands(
     volumeDown: () => deps.adjustVolume(-VOLUME_STEP),
     toggleShuffle: () => deps.toggleShuffle(),
     cycleRepeat: () => deps.cycleRepeat(),
+    openFolder: () => deps.openFolder(),
+    rescan: () => deps.rescan(),
+    openSettings: () => deps.openSettings(),
     toggleQueue: () => deps.toggleQueuePanel(),
     focusSearch: () => deps.focusSearch(),
     toggleNowPlaying: () => deps.toggleNowPlaying(),

@@ -5,7 +5,7 @@ of every module. Exact imports and call graphs belong to graphify, not to this f
 
 **Owning source paths:** `src/main/`, `src/preload/`, `src/renderer/`, `src/shared/`.
 
-**Last verified:** 2026-11-10 against LyriX 0.1.0.
+**Last verified:** 2026-12-06 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](TechnicalSpecs.md) (invariants), [build-and-config.md](build-and-config.md),
 [data-model.md](data-model.md), [flows.md](flows.md).
@@ -97,7 +97,9 @@ state, and lyric presentation.**
 │    ├─ navigation.ts ── history-backed routing                       │
 │    ├─ navigation/* ── registry, model, sidebar, detail kinds         │
 │    ├─ playlists/* ── controller, nav section, list/view models        │
-│    ├─ toolbar.ts ── search, sort, shortcuts                         │
+│    ├─ toolbar.ts + ui/sortMenu.ts ── scoped search + sort menu      │
+│    ├─ ui/appMenu.ts + menus/appMenuModel.ts ── application menu       │
+│    ├─ navigation/appPageModel.ts + ui/appPageDialog.ts ── floating pages │
 │    ├─ libraryController.ts ── snapshot, scan state, startup          │
 │    ├─ transport.ts ── queue + engine + seek + volume                 │
 │    ├─ nowPlaying.ts + playerBar.ts ── playback views                 │
@@ -228,16 +230,18 @@ who-depends-on-whom, run `graphify query "<question>"`, `graphify path "<A>" "<B
 | `src/format.ts` | Shared DOM/time helpers. |
 | `src/navigation.ts` | History-backed routing controller. |
 | `src/navigationScroll.ts` | Route-to-scroll-container capture/restore. |
-| `src/toolbar.ts` | Search, sort, shortcuts. |
+| `src/toolbar.ts` | Scoped search, sort state, and the Collection sort menu. |
+| `renderer/ui/appMenu.ts` + `menus/appMenuModel.ts` | Application menu trigger, pure item model, and command selection. |
+| `renderer/navigation/appPageModel.ts` + `renderer/ui/appPageDialog.ts` | Pure Settings/About copy + floating modal dialogs. |
 | `renderer/navigation/navRegistry.ts` | Declarative sidebar sections/items/icons/shortcut generation. |
 | `renderer/navigation/navModel.ts` | Pure sidebar model: active item, badges, collapsed state. |
 | `renderer/navigation/sidebar.ts` | Sidebar DOM + roving focus. |
 | `renderer/navigation/navigationHistory.ts` | Pure browser-like history stack. |
-| `renderer/navigation/detailKinds.ts` | Open detail-kind registry (album, artist, playlist). |
+| `renderer/navigation/detailKinds.ts` | Open detail-kind registry (album, artist, playlist, settings, about). |
 | `renderer/navigation/scrollRestore.ts` | Pure scroll clamp helper. |
 | `renderer/navigation/mouseNavigation.ts` | Mouse side-button mapping. |
 | `renderer/playlists/` | Playlist controller, dynamic nav section, list/view models, menus, conversions. |
-| `renderer/ui/playlistPicker.ts`, `playlistNameDialog.ts`, `playlistImportResult.ts`, `modalShell.ts` | Playlist dialogs and shared modal shell. |
+| `renderer/ui/playlistPicker.ts`, `playlistNameDialog.ts`, `playlistImportResult.ts`, `modalShell.ts`, `appPageDialog.ts` | Playlist dialogs, floating Settings/About, and the shared modal shell. |
 | `src/libraryController.ts` | Snapshot, scan state, startup ordering. |
 | `src/transport.ts` | Queue, engine, seek, volume. |
 | `src/nowPlaying.ts` | Now Playing lifecycle + lyric subscription. |

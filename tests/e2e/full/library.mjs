@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs'
 import { join } from 'node:path'
 import { delay } from '../lib/cdp.mjs'
-import { clickAlbum, clickSelector, readState } from '../lib/dom.mjs'
+import { clickAlbum, clickAppMenuItem, clickSelector, readAppMenu, readState } from '../lib/dom.mjs'
 import { copyRepeated } from '../lib/app.mjs'
 
 /** Startup, album detail, transport wiring, back navigation, and volume persistence. */
@@ -20,7 +20,12 @@ export async function runStartup(ctx) {
     Math.abs(ui.audioVolume - 0.35) < 1e-9,
     String(ui.audioVolume)
   )
-  runner.equal('rescan enabled after load', ui.rescanDisabled, false)
+  const startupMenu = await readAppMenu(cdp)
+  runner.equal(
+    'rescan enabled after load',
+    startupMenu?.find((item) => item.id === 'rescan')?.disabled,
+    false
+  )
 
   const shared = ui.albums.filter((album) => album.title === 'Shared Album')
   runner.equal('shared album appears twice', shared.length, 2)
@@ -158,13 +163,8 @@ export async function runRescan(ctx) {
   runner.step('full: rescan with changed file set')
   await copyRepeated(join(musicDir, 'NoTags', 'Untagged.flac'), join(musicDir, 'Bulk'), 600)
 
-  const rescanClicked = await cdp.evaluate(`(() => {
-    const button = document.querySelector('#rescan')
-    if (button.disabled) return false
-    button.click()
-    return true
-  })()`)
-  runner.check('rescan button clicked', rescanClicked)
+  const rescanClicked = await clickAppMenuItem(cdp, 'Rescan library')
+  runner.check('rescan menu item clicked', rescanClicked)
 
   const progress = await cdp.waitFor(
     'scan progress visible',
@@ -183,7 +183,12 @@ export async function runRescan(ctx) {
   )
   const ui = await readState(cdp)
   runner.equal('albums after rescan', ui.albums.length, 5)
-  runner.equal('rescan re-enabled', ui.rescanDisabled, false)
+  const afterRescanMenu = await readAppMenu(cdp)
+  runner.equal(
+    'rescan re-enabled',
+    afterRescanMenu?.find((item) => item.id === 'rescan')?.disabled,
+    false
+  )
   runner.check('progress hidden after rescan', ui.progress.hidden)
 
   const cacheDeadline = Date.now() + 5000

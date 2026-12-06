@@ -1,12 +1,16 @@
 import type { Settings, UiState } from '../../shared/types'
 import {
   getDefaultSort,
+  getSearchLabel,
+  getSearchPlaceholder,
   getSortOptions,
+  getViewHeading,
   getViewIds,
   isLibraryView,
   isSortKey
 } from '../library/query'
 import type { LibraryView } from '../library/query'
+import { SortMenu } from '../ui/sortMenu'
 import type { AppElements } from './dom'
 
 export interface ToolbarDeps {
@@ -19,9 +23,11 @@ export interface ToolbarDeps {
   renderLibraryView(view: LibraryView): void
   refreshDetail?(): void
   saveUiState(): void
+  /** Called before a toolbar floating menu opens so other menus can close. */
+  onMenuOpen?(): void
 }
 
-/** Header search box, sort dropdown, and keyboard shortcuts. */
+/** App-bar search plus the Collection header's sort menu. */
 export class ToolbarController {
   private readonly deps: ToolbarDeps
   private readonly sortByView: Record<LibraryView, string> = {
@@ -31,21 +37,22 @@ export class ToolbarController {
     favorites: getDefaultSort('favorites'),
     recent: getDefaultSort('recent')
   }
+  private readonly sortMenu: SortMenu
   private appliedSearch = ''
   private searchTimer: ReturnType<typeof setTimeout> | null = null
+  private menuView: LibraryView | null = null
 
   constructor(deps: ToolbarDeps) {
     this.deps = deps
-
-    deps.elements.sortSelect.addEventListener('change', () => {
-      const sort = deps.elements.sortSelect.value
-      const view = deps.getActiveView()
-      if (!isSortKey(view, sort)) return
-
-      this.sortByView[view] = sort
-      deps.renderLibraryView(view)
-      deps.saveUiState()
+    this.sortMenu = new SortMenu({
+      onOpen: () => deps.onMenuOpen?.(),
+      onClose: () => {
+        this.menuView = null
+        this.syncSortButton()
+      }
     })
+
+    deps.elements.sortButton.addEventListener('click', this.handleSortClick)
 
     deps.elements.searchInput.addEventListener('input', () => {
       if (this.searchTimer !== null) clearTimeout(this.searchTimer)
@@ -97,15 +104,13 @@ export class ToolbarController {
     const { elements } = this.deps
     const activeView = this.deps.getActiveView()
 
-    const fragment = document.createDocumentFragment()
-    for (const option of getSortOptions(activeView)) {
-      const element = document.createElement('option')
-      element.value = option.key
-      element.textContent = option.label
-      fragment.append(element)
+    if (this.sortMenu.isOpen() && this.menuView !== activeView) {
+      this.sortMenu.close(false)
     }
-    elements.sortSelect.replaceChildren(fragment)
-    elements.sortSelect.value = this.sortByView[activeView]
+
+    elements.searchInput.placeholder = getSearchPlaceholder(activeView)
+    elements.searchInput.setAttribute('aria-label', getSearchLabel(activeView))
+    this.syncSortButton()
   }
 
   applySearch(search: string): void {
@@ -133,7 +138,54 @@ export class ToolbarController {
     this.applySearch('')
   }
 
+  isSortMenuOpen(): boolean {
+    return this.sortMenu.isOpen()
+  }
+
+  closeSortMenu(restoreFocus = false): void {
+    this.sortMenu.close(restoreFocus)
+  }
+
   dispose(): void {
     this.clearPendingSearch()
+    this.deps.elements.sortButton.removeEventListener('click', this.handleSortClick)
+    this.sortMenu.destroy()
+  }
+
+  private readonly handleSortClick = (): void => {
+    if (this.sortMenu.isOpen()) {
+      this.sortMenu.close(true)
+      return
+    }
+
+    const view = this.deps.getActiveView()
+    this.menuView = view
+    this.sortMenu.open(this.deps.elements.sortButton, view, this.sortByView[view], (sortKey) =>
+      this.setSort(sortKey)
+    )
+    this.syncSortButton()
+  }
+
+  private setSort(sort: string): void {
+    const view = this.deps.getActiveView()
+    if (!isSortKey(view, sort)) return
+
+    this.sortByView[view] = sort
+    this.deps.renderLibraryView(view)
+    this.deps.saveUiState()
+    this.syncViewControls()
+  }
+
+  private syncSortButton(): void {
+    const view = this.deps.getActiveView()
+    const sort = this.sortByView[view]
+    const option = getSortOptions(view).find((candidate) => candidate.key === sort)
+    const label = option?.label ?? sort
+    const button = this.deps.elements.sortButton
+
+    button.dataset.sortKey = sort
+    button.setAttribute('aria-label', `Sort ${getViewHeading(view).title} by ${label}`)
+    button.title = `Sort by ${label}`
+    button.setAttribute('aria-expanded', String(this.sortMenu.isOpen() && this.menuView === view))
   }
 }

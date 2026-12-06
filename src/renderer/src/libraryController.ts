@@ -49,15 +49,22 @@ export class LibraryController {
   private libraryIndex: LibraryIndex = buildLibraryIndex([])
   private folderName: string | null = null
   private libraryEventReceived = false
+  private scanning = false
 
   constructor(deps: LibraryDeps) {
     this.deps = deps
-    deps.elements.openFolderButton.addEventListener('click', () => {
-      void this.openFolder()
-    })
-    deps.elements.rescanButton.addEventListener('click', () => {
-      void this.rescanLibrary()
-    })
+  }
+
+  isScanning(): boolean {
+    return this.scanning
+  }
+
+  canOpenFolder(): boolean {
+    return !this.scanning
+  }
+
+  canRescan(): boolean {
+    return !this.scanning && this.folderName !== null
   }
 
   getAlbums(): LibrarySnapshot['albums'] {
@@ -113,8 +120,6 @@ export class LibraryController {
 
   handleProgress(progress: ScanProgress): void {
     const { elements } = this.deps
-    elements.openFolderButton.disabled = true
-    elements.rescanButton.disabled = true
     elements.progressLabel.hidden = false
     elements.progressLabel.textContent =
       progress.total > 0 ? `Scanning ${progress.scanned} / ${progress.total}` : 'Scanning…'
@@ -152,7 +157,8 @@ export class LibraryController {
     }
   }
 
-  private async openFolder(): Promise<void> {
+  async openFolder(): Promise<void> {
+    if (this.scanning) return
     this.setScanning(true)
 
     try {
@@ -173,7 +179,8 @@ export class LibraryController {
     }
   }
 
-  private async rescanLibrary(): Promise<void> {
+  async rescanLibrary(): Promise<void> {
+    if (this.scanning || this.folderName === null) return
     this.setScanning(true)
 
     try {
@@ -208,9 +215,8 @@ export class LibraryController {
   }
 
   private setScanning(scanning: boolean): void {
+    this.scanning = scanning
     const { elements } = this.deps
-    elements.openFolderButton.disabled = scanning
-    elements.rescanButton.disabled = scanning || this.folderName === null
 
     if (!scanning) {
       elements.progressLabel.hidden = true

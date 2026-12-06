@@ -72,12 +72,34 @@ export const DEFAULT_SHORTCUTS: readonly ShortcutDefinition[] = [
     keys: [{ key: 'r' }]
   },
   {
+    id: 'openFolder',
+    label: 'Open folder',
+    category: 'Application',
+    keys: [{ key: 'o', mod: true }]
+  },
+  {
+    id: 'rescan',
+    label: 'Rescan library',
+    category: 'Application',
+    keys: [{ key: 'r', mod: true }]
+  },
+  {
+    id: 'openSettings',
+    label: 'Open settings',
+    category: 'Application',
+    keys: [{ key: ',', mod: true }]
+  },
+  {
     id: 'toggleQueue',
     label: 'Toggle queue panel',
     category: 'Queue',
     keys: [{ key: 'q' }],
     when: (context) =>
-      !context.contextMenuOpen && !context.sourceMenuOpen && !context.shortcutsOverlayOpen
+      !context.contextMenuOpen &&
+      !context.sourceMenuOpen &&
+      !context.appMenuOpen &&
+      !context.sortMenuOpen &&
+      !context.shortcutsOverlayOpen
   },
   {
     id: 'focusSearch',

@@ -38,7 +38,7 @@ export interface NowPlayingDeps {
   currentSection(): HTMLElement
   refreshScreen(): void
   renderNowPlaying(): void
-  closeContextMenu(): void
+  closeFloatingMenus(): void
   onOpenArtist(artistName: string): void
   onOpenAlbum(albumId: string): void
 }
@@ -60,7 +60,7 @@ export class NowPlayingController {
       onTranslationToggle: (enabled) => deps.setTranslationEnabled(enabled),
       onTranslationSelect: (id) => deps.selectTranslation(id),
       onReload: () => deps.reloadLyrics(),
-      onOpen: () => deps.closeContextMenu()
+      onOpen: () => deps.closeFloatingMenus()
     })
     this.translationToggle = new TranslationToggle(deps.elements.translationToggle, {
       onToggle: (enabled) => deps.setTranslationEnabled(enabled)

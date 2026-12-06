@@ -10,6 +10,7 @@ import '../styles/dataDisclaimer.css'
 import '../styles/history.css'
 import '../styles/playlists.css'
 import '../styles/confirmDialog.css'
+import '../styles/appPageDialog.css'
 import { buildDataDisclaimerModel } from '../favorites/dataDisclaimerModel'
 import { FavoritesController } from '../favorites/favoritesController'
 import { buildFavoritesStatusModel } from '../favorites/favoritesStatusModel'
@@ -36,6 +37,8 @@ import { SidebarResizer } from '../navigation/sidebarResizer'
 import { HtmlAudioEngine } from '../player/engine'
 import { PlaybackQueue } from '../player/queue'
 import { DEFAULT_SHORTCUTS } from '../shortcuts/defaultShortcuts'
+import { AppMenu } from '../ui/appMenu'
+import { AppPageDialog } from '../ui/appPageDialog'
 import { ContextMenu } from '../ui/contextMenu'
 import type { MenuPosition } from '../ui/contextMenu'
 import { ConfirmDialog } from '../ui/confirmDialog'
@@ -96,17 +99,28 @@ let openers: ContextMenuOpeners
 let sidebar: Sidebar
 let sidebarResizer: SidebarResizer
 let sidebarWidth = SIDEBAR_DEFAULT_WIDTH
+let appMenu: AppMenu
 
 const isMac = /mac/i.test(navigator.platform)
+document.body.dataset.platform = isMac ? 'darwin' : 'default'
 const navItems = getAllNavItems()
 const shortcutDefinitions = [...DEFAULT_SHORTCUTS, ...buildNavShortcuts(navItems)]
 
 const toast = new Toast({ container: elements.toastRegion })
 const shortcutOverlay = new ShortcutOverlay(shortcutDefinitions, isMac)
+const appPageDialog = new AppPageDialog()
 const contextMenu = new ContextMenu<ContextMenuItem>({
   onSelect: (item) => contextActions.run(item),
-  onOpen: () => nowPlaying.closeSourceMenu()
+  onOpen: () => closeFloatingMenus()
 })
+
+/** Closes every floating menu except the one that is about to open. */
+function closeFloatingMenus(): void {
+  contextMenu.close(false)
+  if (appMenu) appMenu.close(false)
+  if (toolbar) toolbar.closeSortMenu()
+  if (nowPlaying) nowPlaying.closeSourceMenu()
+}
 
 const statusController = new LyrixDataStatusController({
   api: window.library,
@@ -461,7 +475,8 @@ navigation = new NavigationController({
   clearPendingSearch: () => toolbar.clearPendingSearch(),
   getSearchValue: () => elements.searchInput.value,
   setAppliedSearch: (value) => toolbar.setAppliedSearch(value),
-  saveUiState: () => saveUiState()
+  saveUiState: () => saveUiState(),
+  closeFloatingMenus: () => closeFloatingMenus()
 })
 
 nowPlaying = new NowPlayingController({
@@ -480,7 +495,7 @@ nowPlaying = new NowPlayingController({
   currentSection: () => navigation.currentSection(),
   refreshScreen: () => screen.refresh(),
   renderNowPlaying,
-  closeContextMenu: () => contextMenu.close(false),
+  closeFloatingMenus: () => closeFloatingMenus(),
   onOpenArtist: (artistName) => contextActions.goToArtistName(artistName),
   onOpenAlbum: (albumId) => contextActions.goToAlbumId(albumId)
 })
@@ -494,7 +509,8 @@ toolbar = new ToolbarController({
   showCurrentSection: () => navigation.showSection(navigation.currentSection()),
   renderLibraryView: (view) => screen.renderLibraryView(view),
   refreshDetail: () => screen.refreshPlaylistView(false),
-  saveUiState: () => saveUiState()
+  saveUiState: () => saveUiState(),
+  onMenuOpen: () => closeFloatingMenus()
 })
 
 screen = new ScreenController({
@@ -640,6 +656,37 @@ library = new LibraryController({
   onSnapshotApplied: () => {
     historyController.noteLibraryChanged()
     playlistsController.noteLibraryChanged()
+  }
+})
+
+appMenu = new AppMenu({
+  trigger: elements.appMenuButton,
+  isMac,
+  getState: () => ({
+    canOpenFolder: library.canOpenFolder(),
+    canRescan: library.canRescan()
+  }),
+  onOpen: () => closeFloatingMenus(),
+  onSelect: (command) => {
+    switch (command) {
+      case 'openFolder':
+        closeFloatingMenus()
+        void library.openFolder()
+        break
+      case 'rescan':
+        closeFloatingMenus()
+        void library.rescanLibrary()
+        break
+      case 'settings':
+        appPageDialog.open('settings')
+        break
+      case 'shortcuts':
+        shortcutOverlay.open()
+        break
+      case 'about':
+        appPageDialog.open('about')
+        break
+    }
   }
 })
 
@@ -948,6 +995,7 @@ shellFeatures = createShellFeatures({
   transport,
   nowPlaying,
   contextMenu,
+  appMenu,
   toolbar,
   navigation: {
     back: () => navigation.goBack(),
@@ -963,6 +1011,19 @@ shellFeatures = createShellFeatures({
   playlistImportResult,
   disclaimer,
   confirmDialog,
+  appPageDialog: {
+    isOpen: () => appPageDialog.isOpen(),
+    close: () => appPageDialog.close()
+  },
+  openFolder: () => {
+    closeFloatingMenus()
+    void library.openFolder()
+  },
+  rescan: () => {
+    closeFloatingMenus()
+    void library.rescanLibrary()
+  },
+  openSettings: () => appPageDialog.open('settings'),
   toggleCurrentFavorite: () => {
     const track = transport.getCurrentTrack()
     if (track) void favoritesController.toggle(track.id)
@@ -975,8 +1036,6 @@ shellFeatures = createShellFeatures({
   subscribeMediaKey: (listener) => window.library.onMediaKey(listener),
   isMac
 })
-
-elements.shortcutsHelpButton.addEventListener('click', () => shortcutOverlay.open())
 
 engine.setVolume(Number(elements.volumeSlider.value))
 
@@ -1046,6 +1105,8 @@ window.addEventListener('beforeunload', () => {
   playlistImportResult.destroy()
   queuePanel.destroy()
   contextMenu.destroy()
+  appMenu.destroy()
+  appPageDialog.destroy()
   shortcutOverlay.destroy()
   disclaimer.destroy()
   confirmDialog.destroy()

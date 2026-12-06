@@ -10,6 +10,7 @@ import {
   clickSelector,
   clickView,
   pressKey,
+  readSortOptions,
   readState,
   setSearch,
   setSort
@@ -41,7 +42,17 @@ export async function run(ctx) {
 
   runner.step('full: view defaults and artists')
   runner.equal('default library view', ui.activeView, 'albums')
-  runner.equal('album sort options', ui.sortOptions, ['title', 'artist', 'year'])
+  const albumSortOptions = await readSortOptions(cdp)
+  runner.equal(
+    'album sort options',
+    albumSortOptions.map((option) => option.key),
+    ['title', 'artist', 'year']
+  )
+  runner.equal(
+    'album default sort is checked',
+    albumSortOptions.find((option) => option.checked)?.key,
+    'title'
+  )
   runner.equal('albums sorted by title by default', ui.sort, 'title')
 
   runner.check('artists view clicked', await clickView(cdp, 'artists'))
@@ -53,7 +64,17 @@ export async function run(ctx) {
   runner.equal('artists view active', ui.activeView, 'artists')
   runner.equal('artists view visible', ui.artistsViewHidden, false)
   runner.equal('albums view hidden', ui.gridHidden, true)
-  runner.equal('artist sort options', ui.sortOptions, ['name', 'tracks'])
+  const artistSortOptions = await readSortOptions(cdp)
+  runner.equal(
+    'artist sort options',
+    artistSortOptions.map((option) => option.key),
+    ['name', 'tracks']
+  )
+  runner.equal(
+    'artist default sort is checked',
+    artistSortOptions.find((option) => option.checked)?.key,
+    'name'
+  )
   runner.equal('artist default sort', ui.sort, 'name')
   runner.equal(
     'artist names grouped exactly',
@@ -214,7 +235,17 @@ export async function run(ctx) {
   ui = await readState(cdp)
   runner.equal('tracks view active', ui.activeView, 'tracks')
   runner.equal('tracks view visible', ui.tracksViewHidden, false)
-  runner.equal('track sort options', ui.sortOptions, ['title', 'artist', 'album'])
+  const trackSortOptions = await readSortOptions(cdp)
+  runner.equal(
+    'track sort options',
+    trackSortOptions.map((option) => option.key),
+    ['title', 'artist', 'album']
+  )
+  runner.equal(
+    'track default sort is checked',
+    trackSortOptions.find((option) => option.checked)?.key,
+    'title'
+  )
   runner.equal('track default sort', ui.sort, 'title')
   runner.equal('virtual spacer covers all tracks', Math.round(ui.spacerHeight / 52), 607)
   runner.check(

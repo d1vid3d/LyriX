@@ -16,30 +16,33 @@ the tracks view.
 - `normalizeText` strips diacritics, lowercases, trims, and collapses whitespace.
 - `filterBySearch` requires **every** query word to appear in the item's precomputed `searchText`.
 - `VIEWS` is the registry for albums, artists, tracks, favorites, and recent:
-  - Each view has a label, default sort, sort map, and item builder.
+  - Each view has a label, Collection eyebrow, search placeholder, default sort, sort map, and item
+    builder.
   - Albums: title, artist, year.
   - Artists: name, track count.
   - Tracks: title, artist, album.
   - Favorites: Recently added (default), title, artist, album; items are built from the current
     albums filtered by the favorites ids and carry `addedAt`.
   - Recent: Last played (default), Most played, title, artist, album; items are built from the
-    resolved history list and carry `lastPlayedAt`/`playCount`.
+    resolved history list and carry `lastPlayedAt`/`playCount`. Its display label is
+    **Recently played**.
 - `buildLibraryIndex(albums, favorites?, history?)` precomputes items for all views once per
   snapshot. Favorites and history inputs are plain `{ ids, addedAt }` / `{ items }`; the registry
   never depends on the DOM or controllers.
 - `queryLibrary(index, { view, search, sort })` filters and sorts without touching the DOM.
 - `getViewIds`, `getSortOptions`, `getDefaultSort`, `isLibraryView`, `isSortKey` support the UI and
-  validate persisted values.
+  validate persisted values. `getViewHeading` returns the shared Collection eyebrow/title;
+  `getSearchPlaceholder`/`getSearchLabel` supply the scoped app-bar search copy.
 - Artists are grouped by every name in `album.albumArtistNames` (falling back to the raw album
   artist). A collab album appears once under each credited artist and counts toward each one's album
   and track totals. Display strings keep the full credit.
 
 The persisted view/sort values that these helpers validate are written by the toolbar
 ([renderer/shell-and-navigation.md](shell-and-navigation.md)) and normalized by
-[persistence.md](../persistence.md). View selection is rendered by the registry-driven sidebar,
-which maps each item to a `viewId` from `getViewIds()`. The test coverage for every view, sort key,
-and artist grouping is listed in
-[testing-and-verification.md](../testing-and-verification.md).
+[persistence.md](../persistence.md). The shared Collection header's sort button opens a radio menu
+built from `getSortOptions`; view selection is rendered by the registry-driven sidebar, which maps
+each item to a `viewId` from `getViewIds()`. The test coverage for every view, sort key, and artist
+grouping is listed in [testing-and-verification.md](../testing-and-verification.md).
 
 ## Fixed-row virtual scroller (`src/renderer/ui/virtualList.ts`)
 

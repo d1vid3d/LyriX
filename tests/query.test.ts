@@ -3,7 +3,10 @@ import {
   buildLibraryIndex,
   filterBySearch,
   getDefaultSort,
+  getSearchLabel,
+  getSearchPlaceholder,
   getSortOptions,
+  getViewHeading,
   getViewIds,
   isLibraryView,
   isSortKey,
@@ -361,5 +364,25 @@ describe('view and sort helpers', () => {
   it('rejects non-string and empty sort keys', () => {
     expect(isSortKey('albums', null)).toBe(false)
     expect(isSortKey('albums', '')).toBe(false)
+  })
+})
+
+describe('view headings and search copy', () => {
+  it('maps every list view to its Collection header and search placeholder', () => {
+    expect(getViewHeading('albums')).toEqual({ eyebrow: 'Collection', title: 'Albums' })
+    expect(getViewHeading('artists')).toEqual({ eyebrow: 'Collection', title: 'Artists' })
+    expect(getViewHeading('tracks')).toEqual({ eyebrow: 'Collection', title: 'Tracks' })
+    expect(getViewHeading('favorites')).toEqual({ eyebrow: 'Collection', title: 'Favorites' })
+    expect(getViewHeading('recent')).toEqual({
+      eyebrow: 'Collection',
+      title: 'Recently played'
+    })
+
+    expect(getSearchPlaceholder('albums')).toBe('Search album…')
+    expect(getSearchPlaceholder('artists')).toBe('Search artist…')
+    expect(getSearchPlaceholder('tracks')).toBe('Search track…')
+    expect(getSearchPlaceholder('favorites')).toBe('Search favorite…')
+    expect(getSearchPlaceholder('recent')).toBe('Search recently played…')
+    expect(getSearchLabel('recent')).toBe('Search recently played')
   })
 })

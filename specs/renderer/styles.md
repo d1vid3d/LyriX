@@ -9,7 +9,7 @@ source menu, and translation controls.
 `src/renderer/styles/queuePanel.css`, `src/renderer/styles/toast.css`,
 `src/renderer/styles/shortcutOverlay.css`, `src/renderer/styles/favorites.css`,
 `src/renderer/styles/dataDisclaimer.css`, `src/renderer/styles/history.css`,
-`src/renderer/styles/confirmDialog.css`.
+`src/renderer/styles/confirmDialog.css`, `src/renderer/styles/appPageDialog.css`.
 
 **Last verified:** 2026-12-06 against LyriX 0.1.0.
 
@@ -22,8 +22,25 @@ source menu, and translation controls.
 
 ## App shell and layout (`src/renderer/src/style.css`)
 
-Theme variables (`--bg`, `--panel`, `--border`, `--text`, `--muted`, `--accent`), toolbar, views,
-album grid, artist rows, track lists, detail views, player bar, and scrollbars.
+Theme variables (`--bg`, `--panel`, `--border`, `--text`, `--muted`, `--accent`), app bar,
+Collection header, views, album grid, artist rows, track lists, detail views, floating dialogs,
+player bar, and scrollbars.
+
+App bar: `--app-bar-height` is 48px (matched by the main-process title-bar overlay), with
+`--app-bar-gap`, `--app-bar-padding`, `--app-bar-search-width`,
+`--app-bar-search-min-width`, `--app-bar-search-height`, `--app-bar-search-font-size`, and
+`--app-bar-menu-size` for the layout. The bar is a three-column grid with equal side columns, so the
+search is centered in the window; the native caption buttons overlay the empty right column. The bar
+is the drag region (`-webkit-app-region: drag`); buttons/inputs are `no-drag`. macOS adds left/right
+traffic-light padding. The search wrapper is a positioned pill with a decorative magnifier icon.
+The app name, regular hyphen separator, and folder/count data are one muted 12px info style (same
+font, size, weight, and color); the name is not styled as branding.
+
+Collection header: `--collection-header-padding`, `--collection-eyebrow-size`,
+`--collection-eyebrow-spacing`, `--collection-title-size`, and `--sort-button-size` size the shared
+heading above list views. The eyebrow is a small uppercase muted label, the title is the view
+heading, and the icon-only sort button sits at the right. The header is hidden for detail views and
+Now Playing. Favorites/Recently played keep only their status/action toolbar below it.
 
 Sidebar geometry variables: `--sidebar-width` (live, default 224px), `--sidebar-min-width` (64px),
 `--sidebar-max-width` (360px), and the 6 px resizer column. The resizer draws a 1 px resting line and
@@ -53,6 +70,12 @@ Now Playing layout: `.now-playing-view` is a column with a fixed header row and 
 The header is `space-between` (Close left, `.now-playing-toolbar` with Translation + lyric source
 right) and sits above the body. The body is a flex row with the 280px cover/meta column and the
 lyric column; below 820px it stacks. There is no favorite heart in this screen.
+
+Settings/About floating windows reuse the modal conventions from the shortcut overlay: a fixed
+full-viewport layer with a dim backdrop and a centered dialog. Variables at the top of
+`styles/appPageDialog.css` cover the z-index, backdrop, width, padding, radius, background, border,
+shadow, muted text, eyebrow, and description line height. The dialog has a header/title/close row and
+a scrollable body with the Lyrix eyebrow and placeholder description.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
@@ -108,7 +131,9 @@ Floating menu presentation. Variables at the top: `--context-menu-x`, `--context
 The menu is `position: fixed` at the `--context-menu-x/y` custom properties (set by JS), sits above
 the queue panel and source menu, and animates in with a short fade/slide. Items are full-width
 buttons with hover and accent focus-visible states; disabled items dim and lose the pointer cursor;
-hints are small muted text; separators are 1 px inset lines.
+hints are small muted text; separators are 1 px inset lines. Items with `checked` reserve a
+`--context-menu-check-width` slot and use `--context-menu-check-color` for the check glyph; they are
+`menuitemradio` rows in the sort menu. Closing a menu clears its rendered items.
 
 ## Queue panel (`src/renderer/styles/queuePanel.css`)
 
@@ -164,8 +189,9 @@ Variables at the top: `--favorite-size`, `--favorite-icon-size`, `--favorite-col
 The heart is a borderless 28 px button; its inline SVG uses `currentColor`, fills only for
 `aria-pressed="true"`, and keeps a focus-visible ring. Tracks-view rows use a flex wrapper with the
 row button and heart as siblings; album-detail list items and queue rows place the heart next to the
-row. The Favorites view is a column with a fixed header/status/actions, a scrolling virtual list, an
-empty state, and a bordered missing section with a disclosure toggle.
+row. The Favorites view is a column with a fixed status/action toolbar (the shared Collection header
+owns the title), a scrolling virtual list, an empty state, and a bordered missing section with a
+disclosure toggle.
 
 ## Data disclaimer (`src/renderer/styles/dataDisclaimer.css`)
 
@@ -178,8 +204,9 @@ header/close, message, warning-toned feature list, and right-aligned Retry/Close
 ## Recently played and confirmation (`history.css`, `confirmDialog.css`)
 
 `history.css` variables: `--recent-header-padding`, `--recent-muted`, `--recent-warning`,
-`--recent-error`, `--recent-meta-size`. It styles the Recent header/status/actions, the Record-history
-pressed state, the Clear button, the Start-recording action, and the optional `.track-row-meta` slot.
+`--recent-error`, `--recent-meta-size`. It styles the Recent status/action toolbar (the shared
+Collection header owns the title), the Record-history pressed state, the Clear button, the
+Start-recording action, and the optional `.track-row-meta` slot.
 
 `confirmDialog.css` variables: `--confirm-dialog-z-index`, `--confirm-dialog-backdrop`,
 `--confirm-dialog-width`, `--confirm-dialog-padding`, `--confirm-dialog-radius`,

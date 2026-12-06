@@ -7,6 +7,10 @@ import type { StoredWindowState } from './windowState'
 
 const DEFAULT_BOUNDS: Rect = { x: 0, y: 0, width: 1040, height: 760 }
 const MIN_SIZE = { width: 620, height: 440 }
+// Keep this in sync with --app-bar-height in src/renderer/src/style.css.
+const APP_BAR_HEIGHT = 48
+const APP_BAR_COLOR = '#1c1c1f'
+const APP_BAR_SYMBOL_COLOR = '#ececec'
 
 /** Owns the single application window and all sends to its renderer. */
 export class WindowManager {
@@ -35,6 +39,16 @@ export class WindowManager {
       minHeight: MIN_SIZE.height,
       show: false,
       autoHideMenuBar: true,
+      titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'hidden',
+      ...(process.platform === 'darwin'
+        ? {}
+        : {
+            titleBarOverlay: {
+              color: APP_BAR_COLOR,
+              symbolColor: APP_BAR_SYMBOL_COLOR,
+              height: APP_BAR_HEIGHT
+            }
+          }),
       backgroundColor: '#141414',
       webPreferences: {
         preload: join(__dirname, '../preload/index.js'),

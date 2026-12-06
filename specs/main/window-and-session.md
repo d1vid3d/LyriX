@@ -8,7 +8,7 @@ single-instance lock, the resume session files and flow, and the main-process me
 `src/main/sessionWritePolicy.ts`, `src/main/sessionStore.ts`, `src/main/mediaKeys.ts`,
 `src/shared/mediaKeys.ts`.
 
-**Last verified:** 2026-11-08 against LyriX 0.1.0.
+**Last verified:** 2026-12-06 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md) (invariants 2, 6, 8, and 12),
 [persistence.md](../persistence.md), [main/lifecycle-and-ipc.md](lifecycle-and-ipc.md),
@@ -36,6 +36,18 @@ or malformed data means "no saved state".
 `WindowManager.createWindow(saved)` restores the resolved bounds, maximizes before showing when
 requested, and wires the debounced writer. `focusOrCreate()` restores a minimized window, shows and
 focuses it, or recreates it when needed.
+
+### Custom title bar
+
+The window is frameless in the app-bar sense: `titleBarStyle: 'hidden'` with `titleBarOverlay` on
+Windows/Linux keeps the native minimize/maximize/close controls over a 48 px overlay, and macOS uses
+`hiddenInset` traffic lights. The renderer's `.app-bar` is the drag region and a three-column grid:
+the menu/title starts left, the search is centered, and the native controls overlay the empty right
+column. Its interactive children are `no-drag`. The overlay height/colors are the `APP_BAR_*`
+constants in `window.ts` and must stay in sync with `--app-bar-height`/the app-bar theme in
+`src/renderer/src/style.css`. On Windows/Linux the default application menu is removed so no second
+menu bar or native reload/open accelerator competes with the app's own shortcuts; macOS keeps its
+application menu.
 
 ## Single instance (`src/main/index.ts`)
 

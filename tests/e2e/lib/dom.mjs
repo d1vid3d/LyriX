@@ -12,6 +12,12 @@ export const LIBRARY_STATE_EXPRESSION = `(() => {
       coverLoaded: imgLoaded(card.querySelector('img'))
     })),
     status: document.querySelector('#status')?.textContent ?? '',
+    searchPlaceholder: document.querySelector('#search')?.placeholder ?? '',
+    collection: {
+      hidden: document.querySelector('#collection-header')?.hidden ?? true,
+      eyebrow: document.querySelector('#collection-eyebrow')?.textContent ?? '',
+      title: document.querySelector('#collection-title')?.textContent ?? ''
+    },
     progress: {
       hidden: document.querySelector('#scan-progress')?.hidden ?? true,
       text: document.querySelector('#scan-progress')?.textContent ?? ''
@@ -53,10 +59,8 @@ export const LIBRARY_STATE_EXPRESSION = `(() => {
       max: Number(document.querySelector('#seek')?.max ?? 0)
     },
     currentTime: document.querySelector('#current-time')?.textContent ?? '',
-    rescanDisabled: document.querySelector('#rescan')?.disabled ?? true,
     activeView: document.querySelector('#sidebar-nav [aria-current="page"]')?.dataset.view ?? '',
-    sort: document.querySelector('#sort-select')?.value ?? '',
-    sortOptions: [...document.querySelectorAll('#sort-select option')].map((option) => option.value),
+    sort: document.querySelector('#sort-button')?.dataset.sortKey ?? '',
     search: document.querySelector('#search')?.value ?? '',
     activeElementId: document.activeElement?.id ?? '',
     artists: [...document.querySelectorAll('#artist-list .artist-row')].map((row) => ({
@@ -246,12 +250,75 @@ export async function setSearch(cdp, text) {
   await delay(250)
 }
 
+export async function openAppMenu(cdp) {
+  return clickSelector(cdp, '#app-menu-button')
+}
+
+/** Opens the app menu, reads its items, and closes it again. */
+export async function readAppMenu(cdp) {
+  const opened = await openAppMenu(cdp)
+  if (!opened) return null
+  await delay(50)
+  const items = await cdp.evaluate(`(() => {
+    const menu = document.querySelector('.context-menu[aria-label="Application menu"]')
+    if (!menu) return null
+    return [...menu.querySelectorAll('[data-menu-item]')].map((item) => ({
+      id: item.dataset.itemId ?? '',
+      label: item.querySelector('.context-menu__label')?.textContent ?? '',
+      hint: item.querySelector('.context-menu__hint')?.textContent ?? '',
+      disabled: item.disabled
+    }))
+  })()`)
+  await pressKey(cdp, 'Escape')
+  await delay(50)
+  return items
+}
+
+export async function clickAppMenuItem(cdp, label) {
+  const opened = await openAppMenu(cdp)
+  if (!opened) return false
+  await delay(50)
+  return cdp.evaluate(`(() => {
+    const menu = document.querySelector('.context-menu[aria-label="Application menu"]')
+    if (!menu) return false
+    const item = [...menu.querySelectorAll('[data-menu-item]')].find(
+      (value) => value.querySelector('.context-menu__label')?.textContent === ${JSON.stringify(label)}
+    )
+    if (!item || item.disabled) return false
+    item.click()
+    return true
+  })()`)
+}
+
+/** Opens the sort menu, reads its radio options, and closes it again. */
+export async function readSortOptions(cdp) {
+  const opened = await clickSelector(cdp, '#sort-button')
+  if (!opened) return []
+  await delay(50)
+  const options = await cdp.evaluate(`(() => {
+    const menu = document.querySelector('.context-menu[aria-label="Sort options"]')
+    if (!menu) return []
+    return [...menu.querySelectorAll('[data-menu-item]')].map((item) => ({
+      key: item.dataset.itemId ?? '',
+      label: item.querySelector('.context-menu__label')?.textContent ?? '',
+      checked: item.getAttribute('aria-checked') === 'true'
+    }))
+  })()`)
+  await pressKey(cdp, 'Escape')
+  await delay(50)
+  return options
+}
+
 export async function setSort(cdp, sort) {
+  const opened = await clickSelector(cdp, '#sort-button')
+  if (!opened) return false
+  await delay(50)
   const changed = await cdp.evaluate(`(() => {
-    const select = document.querySelector('#sort-select')
-    if (![...select.options].some((option) => option.value === ${JSON.stringify(sort)})) return false
-    select.value = ${JSON.stringify(sort)}
-    select.dispatchEvent(new Event('change', { bubbles: true }))
+    const menu = document.querySelector('.context-menu[aria-label="Sort options"]')
+    if (!menu) return false
+    const item = menu.querySelector('[data-item-id=${JSON.stringify(sort)}]')
+    if (!item || item.disabled) return false
+    item.click()
     return true
   })()`)
   await delay(50)

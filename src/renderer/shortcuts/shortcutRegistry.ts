@@ -24,6 +24,8 @@ export interface ShortcutContext {
   translationAvailable: boolean
   contextMenuOpen: boolean
   sourceMenuOpen: boolean
+  appMenuOpen: boolean
+  sortMenuOpen: boolean
   shortcutsOverlayOpen: boolean
 }
 

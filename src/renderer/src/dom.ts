@@ -1,15 +1,17 @@
 export interface AppElements {
   audio: HTMLAudioElement
 
-  openFolderButton: HTMLButtonElement
-  rescanButton: HTMLButtonElement
+  appMenuButton: HTMLButtonElement
   statusLabel: HTMLSpanElement
   progressLabel: HTMLSpanElement
   backButton: HTMLButtonElement
   forwardButton: HTMLButtonElement
-  sortSelect: HTMLSelectElement
   searchInput: HTMLInputElement
-  shortcutsHelpButton: HTMLButtonElement
+
+  collectionHeader: HTMLElement
+  collectionEyebrow: HTMLSpanElement
+  collectionTitle: HTMLHeadingElement
+  sortButton: HTMLButtonElement
 
   sidebarRoot: HTMLElement
   sidebarNav: HTMLElement
@@ -132,15 +134,17 @@ export function getAppElements(): AppElements {
   return {
     audio: getElement<HTMLAudioElement>('audio'),
 
-    openFolderButton: getElement<HTMLButtonElement>('open-folder'),
-    rescanButton: getElement<HTMLButtonElement>('rescan'),
+    appMenuButton: getElement<HTMLButtonElement>('app-menu-button'),
     statusLabel: getElement<HTMLSpanElement>('status'),
     progressLabel: getElement<HTMLSpanElement>('scan-progress'),
     backButton: getElement<HTMLButtonElement>('nav-back'),
     forwardButton: getElement<HTMLButtonElement>('nav-forward'),
-    sortSelect: getElement<HTMLSelectElement>('sort-select'),
     searchInput: getElement<HTMLInputElement>('search'),
-    shortcutsHelpButton: getElement<HTMLButtonElement>('shortcuts-help'),
+
+    collectionHeader: getElement<HTMLElement>('collection-header'),
+    collectionEyebrow: getElement<HTMLSpanElement>('collection-eyebrow'),
+    collectionTitle: getElement<HTMLHeadingElement>('collection-title'),
+    sortButton: getElement<HTMLButtonElement>('sort-button'),
 
     sidebarRoot: getElement<HTMLElement>('sidebar'),
     sidebarNav: getElement<HTMLElement>('sidebar-nav'),

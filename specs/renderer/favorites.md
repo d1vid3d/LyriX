@@ -56,7 +56,8 @@ closes, re-runs the pending action once, and lets the normal toast report the re
 favorites ids and carries `addedAt`. Sorts are Recently added (default, newest first), Title, Artist,
 and Album. Search uses the normal library matcher.
 
-`FavoritesView` renders the header (`Play`, `Shuffle`, optional `Why?`, status line), the virtualized
+`FavoritesView` renders the status/action toolbar (`Play`, `Shuffle`, optional `Why?`, status line);
+the shared Collection header owns the page title. The virtualized
 row list via a dedicated `TracksList`, the exact empty state
 `No favorites yet. Press the heart on any track.`, and a collapsed missing section:
 `N favorites couldn't be found in this library`, expanding to a read-only title/artist/album list
@@ -83,6 +84,7 @@ the conflict test.
 
 ## Styling
 
-`styles/favorites.css` owns the heart, row-wrapper/heart spacing, Favorites header/status/missing
+`styles/favorites.css` owns the heart, row-wrapper/heart spacing, Favorites status/action toolbar,
+missing-section
 section variables and rules. `styles/dataDisclaimer.css` owns the modal variables and rules. All
 dynamic values use classes and CSS variables; no inline visual styles are set from JS.

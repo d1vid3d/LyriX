@@ -15,6 +15,8 @@ const context: ShortcutContext = {
   translationAvailable: false,
   contextMenuOpen: false,
   sourceMenuOpen: false,
+  appMenuOpen: false,
+  sortMenuOpen: false,
   shortcutsOverlayOpen: false
 }
 

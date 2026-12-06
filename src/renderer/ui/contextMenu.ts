@@ -8,6 +8,8 @@ export interface MenuItem {
   separator?: boolean
   hint?: string
   submenu?: readonly MenuItem[]
+  /** When defined, the item renders as a radio option with a check slot. */
+  checked?: boolean
 }
 
 export type MenuPosition = { x: number; y: number } | { anchor: HTMLElement }
@@ -17,12 +19,16 @@ export interface MenuShowOptions {
   onClose?(): void
   /** Extra scroll container to watch; the nearest scroll parent of an anchor is watched too. */
   scrollTarget?: HTMLElement | null
+  /** Keep the menu open when its own anchor is pressed, so the trigger click can toggle it. */
+  keepOpenOnOriginPointerDown?: boolean
 }
 
 export interface ContextMenuOptions<Item extends MenuItem> {
   onSelect(item: Item): void
   /** Called before a new menu opens, so another popover can close itself. */
   onOpen?(): void
+  /** Accessible name for the floating menu. */
+  label?: string
 }
 
 const EDGE_PADDING = 8
@@ -48,7 +54,7 @@ export class ContextMenu<Item extends MenuItem = MenuItem> {
     this.element = document.createElement('div')
     this.element.className = 'context-menu'
     this.element.setAttribute('role', 'menu')
-    this.element.setAttribute('aria-label', 'Context menu')
+    this.element.setAttribute('aria-label', options.label ?? 'Context menu')
     this.element.hidden = true
     document.body.append(this.element)
 
@@ -86,6 +92,7 @@ export class ContextMenu<Item extends MenuItem = MenuItem> {
 
     this.openState = false
     this.element.hidden = true
+    this.element.replaceChildren()
     this.element.classList.remove('context-menu--open')
     this.unbindTransientListeners()
 
@@ -125,9 +132,13 @@ export class ContextMenu<Item extends MenuItem = MenuItem> {
       const button = document.createElement('button')
       button.type = 'button'
       button.className = 'context-menu__item'
-      button.setAttribute('role', 'menuitem')
+      button.setAttribute('role', item.checked === undefined ? 'menuitem' : 'menuitemradio')
       button.dataset.menuItem = ''
+      button.dataset.itemId = item.id
       button.dataset.index = String(index)
+      if (item.checked !== undefined) {
+        button.setAttribute('aria-checked', String(item.checked))
+      }
       if (item.disabled) {
         button.disabled = true
         button.setAttribute('aria-disabled', 'true')
@@ -146,7 +157,15 @@ export class ContextMenu<Item extends MenuItem = MenuItem> {
       hint.textContent = item.hint ?? ''
       hint.hidden = !item.hint
 
-      button.append(label, hint)
+      if (item.checked !== undefined) {
+        const check = document.createElement('span')
+        check.className = 'context-menu__check'
+        check.setAttribute('aria-hidden', 'true')
+        check.textContent = item.checked ? '✓' : ''
+        button.append(check, label, hint)
+      } else {
+        button.append(label, hint)
+      }
       return button
     })
   }
@@ -287,6 +306,13 @@ export class ContextMenu<Item extends MenuItem = MenuItem> {
     if (!this.openState) return
     const target = event.target
     if (target instanceof Node && this.element.contains(target)) return
+    if (
+      this.showOptions.keepOpenOnOriginPointerDown &&
+      target instanceof Node &&
+      this.origin?.contains(target)
+    ) {
+      return
+    }
     this.close(false)
   }
 

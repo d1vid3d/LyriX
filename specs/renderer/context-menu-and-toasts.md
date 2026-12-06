@@ -27,16 +27,21 @@ It knows nothing about tracks or queues.
 - `close(restoreFocus = false)` hides the menu, unbinds listeners, and calls the per-show `onClose`
   exactly once; it restores focus to the origin only when asked and the origin is still visible.
 - `isOpen()` and `destroy()` complete the lifecycle.
-- Items are `{ id, label, disabled?, separator?, hint?, submenu? }`. `submenu` is reserved for a
-  later feature and currently only adds `aria-haspopup="menu"`/`aria-expanded="false"`; no submenu is
-  rendered.
+- Items are `{ id, label, disabled?, separator?, hint?, submenu?, checked? }`. `submenu` is reserved
+  for a later feature and currently only adds `aria-haspopup="menu"`/`aria-expanded="false"`; no
+  submenu is rendered. A defined `checked` makes a row `role="menuitemradio"` with `aria-checked`
+  and a check slot; the sort menu uses this. Every item button carries `data-item-id`.
+- The constructor accepts an accessible `label` (default “Context menu”); the application menu and
+  sort menu pass their own names.
 - Positioning flips/clamps at the viewport edges (8 px padding), adding a 4 px gap below an anchor.
 - `Escape` closes and restores focus; `Tab`, outside pointer-down, window blur, window resize, and
   scrolling of the origin's scroll parent close without restoring focus. `ArrowUp`/`ArrowDown`,
   `Home`/`End`, and `Enter`/`Space` use the shared enabled-index helpers from
-  `lyrics/sourceMenuModel.ts` and skip disabled items.
-- Only one menu may be open. The context menu's `onOpen` closes the lyric source menu, and the lyric
-  source menu's `onOpen` closes the context menu.
+  `lyrics/sourceMenuModel.ts` and skip disabled items. `keepOpenOnOriginPointerDown` lets a menu
+  trigger act as a toggle instead of closing and reopening. `close()` also clears the rendered
+  items.
+- Only one floating menu may be open. The composition root passes one `closeFloatingMenus` helper to
+  the context menu, application menu, sort menu, and lyric source menu `onOpen` hooks.
 
 `attachMenuTrigger(element, open)` wires `contextmenu` (prevented, focuses the target, opens at the
 pointer) and `Shift+F10`/`ContextMenu` (opens anchored to the element). It is never attached to text

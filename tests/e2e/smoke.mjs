@@ -8,13 +8,16 @@ import { copyFixtureTree, launchApp, makeTempRoot, stopAllApps } from './lib/app
 import { delay } from './lib/cdp.mjs'
 import {
   clickAlbum,
+  clickAppMenuItem,
   clickMenuItem,
   clickSelector,
   clickTrack,
   clickView,
   NOW_PLAYING_STATE_EXPRESSION,
   pressKey,
+  readAppMenu,
   readNowPlaying,
+  readSortOptions,
   readState,
   rightClickSelector,
   setSearch
@@ -41,7 +44,50 @@ async function main(runner, ctx) {
     /^music · 1 album · 20 tracks$/.test(ui.status),
     ui.status
   )
-  runner.equal('rescan enabled', ui.rescanDisabled, false)
+  const appMenuItems = await readAppMenu(cdp)
+  const rescanItem = appMenuItems?.find((item) => item.id === 'rescan')
+  runner.equal('app menu enables rescan once a folder is loaded', rescanItem?.disabled, false)
+
+  const appBar = await cdp.evaluate(`(() => {
+    const bar = document.querySelector('.app-bar')
+    const barRect = bar.getBoundingClientRect()
+    const searchRect = document.querySelector('.app-bar__search').getBoundingClientRect()
+    const brandStyle = getComputedStyle(document.querySelector('.app-bar__brand'))
+    const statusStyle = getComputedStyle(document.querySelector('#status'))
+    return {
+      hasBar: Boolean(bar),
+      menu: Boolean(document.querySelector('#app-menu-button')),
+      brand: document.querySelector('.app-bar__brand')?.textContent ?? '',
+      statusInBar: Boolean(document.querySelector('#status')?.closest('.app-bar')),
+      searchInBar: Boolean(document.querySelector('#search')?.closest('.app-bar')),
+      separator: document.querySelector('.app-bar__separator')?.textContent ?? '',
+      sameInfoStyle:
+        brandStyle.fontFamily === statusStyle.fontFamily &&
+        brandStyle.fontSize === statusStyle.fontSize &&
+        brandStyle.fontWeight === statusStyle.fontWeight &&
+        brandStyle.color === statusStyle.color,
+      searchCentered:
+        Math.abs(
+          (searchRect.left + searchRect.right) / 2 - (barRect.left + barRect.right) / 2
+        ) <= 2,
+      legacyControls: Boolean(
+        document.querySelector('#open-folder, #rescan, #sort-select, #shortcuts-help')
+      )
+    }
+  })()`)
+  runner.check(
+    'app bar owns the menu, title, status, and centered search',
+    appBar.hasBar &&
+      appBar.menu &&
+      appBar.brand === 'Lyrix' &&
+      appBar.statusInBar &&
+      appBar.searchInBar &&
+      appBar.separator === '-' &&
+      appBar.sameInfoStyle &&
+      appBar.searchCentered &&
+      !appBar.legacyControls,
+    JSON.stringify(appBar)
+  )
 
   const sidebarState = await cdp.evaluate(`(() => ({
     items: document.querySelectorAll('#sidebar-nav button[data-view]').length,
@@ -61,7 +107,7 @@ async function main(runner, ctx) {
     wordmark: document.querySelector('#sidebar .sidebar__brand-text')?.textContent ?? '',
     backInSidebar: Boolean(document.querySelector('#sidebar #nav-back')),
     forwardInSidebar: Boolean(document.querySelector('#sidebar #nav-forward')),
-    navInHeader: Boolean(document.querySelector('.app-header #nav-back')),
+    navInHeader: Boolean(document.querySelector('.app-bar #nav-back')),
     width: getComputedStyle(document.querySelector('#app-shell')).getPropertyValue('--sidebar-width').trim()
   }))()`)
   runner.check(
@@ -173,10 +219,120 @@ async function main(runner, ctx) {
     `document.querySelector('#sidebar-resizer').getAttribute('aria-valuenow') === '328'`
   )
 
+  runner.step('app bar, collection header, sorting, and app pages')
+  const albumHeader = await readState(cdp)
+  runner.check(
+    'Collection header shows Albums above the grid',
+    !albumHeader.collection.hidden &&
+      albumHeader.collection.eyebrow === 'Collection' &&
+      albumHeader.collection.title === 'Albums',
+    JSON.stringify(albumHeader.collection)
+  )
+  runner.equal(
+    'albums use the album search placeholder',
+    albumHeader.searchPlaceholder,
+    'Search album…'
+  )
+
+  const albumSorts = await readSortOptions(cdp)
+  runner.equal(
+    'sort menu lists the album sorts',
+    albumSorts.map((option) => option.key),
+    ['title', 'artist', 'year']
+  )
+  runner.equal(
+    'sort menu checks the current sort',
+    albumSorts.find((option) => option.checked)?.key,
+    'title'
+  )
+
+  for (const [view, title, placeholder] of [
+    ['artists', 'Artists', 'Search artist…'],
+    ['tracks', 'Tracks', 'Search track…'],
+    ['favorites', 'Favorites', 'Search favorite…'],
+    ['recent', 'Recently played', 'Search recently played…']
+  ]) {
+    await clickView(cdp, view)
+    await cdp.waitFor(
+      `${view} view visible`,
+      `document.querySelector('#sidebar-nav [aria-current="page"]')?.dataset.view === ${JSON.stringify(view)}`
+    )
+    const state = await readState(cdp)
+    runner.equal(`${view} collection title`, state.collection.title, title)
+    runner.equal(`${view} search placeholder`, state.searchPlaceholder, placeholder)
+    runner.check(`${view} collection header is visible`, !state.collection.hidden)
+  }
+
+  await clickView(cdp, 'albums')
+  await cdp.waitFor(
+    'albums restored after the header tour',
+    `document.querySelector('#grid-view').hidden === false`
+  )
+
+  runner.check('Settings opens from the app menu', await clickAppMenuItem(cdp, 'Settings'))
+  await cdp.waitFor(
+    'Settings dialog visible',
+    `document.querySelector('#app-page-settings').hidden === false`
+  )
+  const settingsDialog = await cdp.evaluate(`(() => {
+    const root = document.querySelector('#app-page-settings')
+    const dialog = root.querySelector('.app-page-dialog__dialog')
+    const rect = dialog.getBoundingClientRect()
+    return {
+      role: dialog.getAttribute('role'),
+      modal: dialog.getAttribute('aria-modal'),
+      title: dialog.querySelector('.app-page-dialog__title')?.textContent ?? '',
+      centered:
+        Math.abs(rect.left + rect.width / 2 - window.innerWidth / 2) <= 2 &&
+        Math.abs(rect.top + rect.height / 2 - window.innerHeight / 2) <= 2,
+      focused: document.activeElement === dialog,
+      collectionHidden: document.querySelector('#collection-header').hidden,
+      activeView: document.querySelector('#sidebar-nav [aria-current="page"]')?.dataset.view ?? ''
+    }
+  })()`)
+  runner.check(
+    'Settings is a focused floating modal over the library',
+    settingsDialog.role === 'dialog' &&
+      settingsDialog.modal === 'true' &&
+      settingsDialog.title === 'Settings' &&
+      settingsDialog.centered &&
+      settingsDialog.focused &&
+      !settingsDialog.collectionHidden &&
+      settingsDialog.activeView === 'albums',
+    JSON.stringify(settingsDialog)
+  )
+  await pressKey(cdp, 'Escape')
+  await cdp.waitFor(
+    'Settings dialog closed',
+    `document.querySelector('#app-page-settings').hidden === true`
+  )
+
+  runner.check('About opens from the app menu', await clickAppMenuItem(cdp, 'About LyriX'))
+  await cdp.waitFor(
+    'About dialog visible',
+    `document.querySelector('#app-page-about').hidden === false`
+  )
+  const aboutTitle = await cdp.evaluate(
+    `document.querySelector('#app-page-about .app-page-dialog__title')?.textContent ?? ''`
+  )
+  runner.equal('About dialog title', aboutTitle, 'About LyriX')
+  runner.check(
+    'About closes from its floating window',
+    await clickSelector(cdp, '#app-page-about .app-page-dialog__close')
+  )
+  await cdp.waitFor(
+    'About dialog closed',
+    `document.querySelector('#app-page-about').hidden === true`
+  )
+
   runner.step('open album and start playback')
   const opened = await clickAlbum(cdp, 'Lyric Album', 'Lyric Artist')
   runner.check('album opened', opened)
   await cdp.waitFor('detail view', `document.querySelector('#detail-view').hidden === false`)
+  runner.check(
+    'detail view hides the Collection header',
+    await cdp.evaluate(`document.querySelector('#collection-header').hidden === true`)
+  )
   runner.check(
     'header back is enabled after opening a detail',
     await cdp.evaluate(`!document.querySelector('#nav-back').disabled`)
@@ -710,6 +866,7 @@ async function main(runner, ctx) {
     const bodyRect = body.getBoundingClientRect()
     return {
       heartAbsent: !document.querySelector('#favorite-now-playing-host'),
+      collectionHidden: document.querySelector('#collection-header').hidden,
       closeInHeader: close.closest('.now-playing-header') === header,
       translationInHeader: translation.closest('.now-playing-header') === header,
       sourceInHeader: source.closest('.now-playing-header') === header,
@@ -724,6 +881,7 @@ async function main(runner, ctx) {
   runner.check(
     'Now Playing header drops the duplicate heart and owns the controls',
     nowHeader.heartAbsent &&
+      nowHeader.collectionHidden &&
       nowHeader.closeInHeader &&
       nowHeader.translationInHeader &&
       nowHeader.sourceInHeader &&
@@ -1112,7 +1270,7 @@ async function main(runner, ctx) {
     title: document.querySelector('#favorites-scroll .track-row-title')?.textContent ?? '',
     status: document.querySelector('#favorites-status')?.textContent ?? '',
     playDisabled: document.querySelector('#favorites-play')?.disabled ?? true,
-    askKeys: document.querySelector('#sort-select')?.options[0]?.value ?? ''
+    askKeys: document.querySelector('#sort-button')?.dataset.sortKey ?? ''
   }))()`)
   runner.equal('favorites view lists the added track', favoritesView.title, favoriteClicked)
   runner.equal(
@@ -1455,7 +1613,7 @@ async function main(runner, ctx) {
   rawPlaylist.cover = { version: 'a1b2c3d4' }
   await fs.writeFile(playlistJsonPath, JSON.stringify(rawPlaylist), 'utf8')
 
-  await clickSelector(cdp, '#rescan')
+  await clickAppMenuItem(cdp, 'Rescan library')
   await cdp.waitFor(
     'playlist cover appears in the sidebar',
     `[...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')]
@@ -1619,7 +1777,7 @@ async function main(runner, ctx) {
     `document.querySelector('#queue-panel').hidden === true`
   )
 
-  const helpOpened = await clickSelector(cdp, '#shortcuts-help')
+  const helpOpened = await clickAppMenuItem(cdp, 'Keyboard shortcuts')
   runner.check('toolbar help button opens the overlay', helpOpened)
   await cdp.waitFor(
     'help button overlay visible',

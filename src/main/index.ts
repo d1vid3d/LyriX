@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, Menu } from 'electron'
 import { promises as fs } from 'node:fs'
 import { join } from 'node:path'
 import { MEDIA_KEY_MODE } from '../shared/mediaKeys'
@@ -31,6 +31,10 @@ if (process.env['ELECTRON_RENDERER_URL']) {
 
 // Privileged schemes must be registered before the app is ready.
 registerMediaScheme()
+
+// The app bar is the only chrome on Windows/Linux: no Application menu means no Alt menu bar and
+// no native reload/open accelerators competing with the app's own shortcuts.
+if (process.platform !== 'darwin') Menu.setApplicationMenu(null)
 
 // Only one process may own the data files (settings, cache, session, window state).
 const primaryInstance = app.requestSingleInstanceLock()

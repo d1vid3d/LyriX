@@ -52,9 +52,10 @@ size cap, NFC/case-insensitive matching, and UTF-8/UTF-16 BOM decoding.
 ## Add a library view
 
 1. Extend `LibraryView` and add an entry to `VIEWS` in `src/renderer/library/query.ts` with a label,
-   default sort, sort map, and item builder.
+   Collection eyebrow, search placeholder, default sort, sort map, and item builder.
 2. Add a section to `index.html`, include it in `NavigationController.showSection`/`currentSection`,
-   and render it in `src/renderer/src/screen.ts` (plus a `src/renderer/src/views/` renderer).
+   and render it in `src/renderer/src/screen.ts` (plus a `src/renderer/src/views/` renderer). The
+   shared Collection header and scoped search copy pick up the registry metadata automatically.
 3. Add a `NavItemDefinition` to the matching section in
    `src/renderer/navigation/navRegistry.ts` with the new `viewId`, icon key, and optional badge.
    The sidebar item and generated Ctrl/Cmd shortcut appear without shell changes.
@@ -73,7 +74,7 @@ size cap, NFC/case-insensitive matching, and UTF-8/UTF-16 BOM decoding.
 ## Add a sort option
 
 1. Add a `SortOption` entry to the relevant `VIEWS[view].sorts`.
-2. The dropdown, validation, and persistence pick it up automatically.
+2. The Collection sort menu, validation, and persistence pick it up automatically.
 
 ## Replace the playback backend
 

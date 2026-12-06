@@ -51,6 +51,8 @@ export interface ShellContextMenu {
 export interface ShellToolbar {
   focusSearch(): void
   clearSearch(): void
+  isSortMenuOpen(): boolean
+  closeSortMenu(restoreFocus?: boolean): void
 }
 
 export interface ShellNavigation {
@@ -66,6 +68,7 @@ export interface ShellFeatureDeps {
   transport: ShellTransport
   nowPlaying: ShellNowPlaying
   contextMenu: ShellContextMenu
+  appMenu: ShellContextMenu
   toolbar: ShellToolbar
   navigation: ShellNavigation
   navigationItems: readonly NavItemDefinition[]
@@ -77,6 +80,10 @@ export interface ShellFeatureDeps {
   playlistImportResult: { isOpen(): boolean; close(): void }
   disclaimer: { isOpen(): boolean; close(): void }
   confirmDialog: { isOpen(): boolean; close(): void }
+  appPageDialog: { isOpen(): boolean; close(): void }
+  openFolder(): void
+  rescan(): void
+  openSettings(): void
   toggleCurrentFavorite(): void
   addToPlaylist(): void
   getAlbumForTrack(track: Track): Album | null
@@ -103,6 +110,8 @@ export function createShellFeatures(deps: ShellFeatureDeps): ShellFeatures {
     translationAvailable: deps.nowPlaying.isTranslationAvailable(),
     contextMenuOpen: deps.contextMenu.isOpen(),
     sourceMenuOpen: deps.nowPlaying.isSourceMenuOpen(),
+    appMenuOpen: deps.appMenu.isOpen(),
+    sortMenuOpen: deps.toolbar.isSortMenuOpen(),
     shortcutsOverlayOpen: deps.overlay.isOpen()
   })
 
@@ -117,6 +126,9 @@ export function createShellFeatures(deps: ShellFeatureDeps): ShellFeatures {
       adjustVolume: (delta) => deps.transport.adjustVolume(delta),
       toggleShuffle: () => deps.transport.toggleShuffle(),
       cycleRepeat: () => deps.transport.cycleRepeat(),
+      openFolder: () => deps.openFolder(),
+      rescan: () => deps.rescan(),
+      openSettings: () => deps.openSettings(),
       toggleQueuePanel: () => deps.queuePanel.toggle(),
       focusSearch: () => deps.toolbar.focusSearch(),
       toggleNowPlaying: () => deps.nowPlaying.toggle(),
@@ -144,6 +156,18 @@ export function createShellFeatures(deps: ShellFeatureDeps): ShellFeatures {
     priority: ESCAPE_LAYER_PRIORITIES.contextMenu,
     isOpen: () => deps.contextMenu.isOpen(),
     close: () => deps.contextMenu.close(true)
+  })
+  layers.register({
+    id: 'appMenu',
+    priority: ESCAPE_LAYER_PRIORITIES.appMenu,
+    isOpen: () => deps.appMenu.isOpen(),
+    close: () => deps.appMenu.close(true)
+  })
+  layers.register({
+    id: 'sortMenu',
+    priority: ESCAPE_LAYER_PRIORITIES.sortMenu,
+    isOpen: () => deps.toolbar.isSortMenuOpen(),
+    close: () => deps.toolbar.closeSortMenu(true)
   })
   layers.register({
     id: 'dataDisclaimer',
@@ -198,6 +222,12 @@ export function createShellFeatures(deps: ShellFeatureDeps): ShellFeatures {
     priority: ESCAPE_LAYER_PRIORITIES.nowPlaying,
     isOpen: () => deps.nowPlaying.isOpen(),
     close: () => deps.nowPlaying.closeNowPlaying()
+  })
+  layers.register({
+    id: 'appPageDialog',
+    priority: ESCAPE_LAYER_PRIORITIES.appPageDialog,
+    isOpen: () => deps.appPageDialog.isOpen(),
+    close: () => deps.appPageDialog.close()
   })
   layers.register({
     id: 'searchClear',

@@ -77,7 +77,7 @@ npm run test:e2e:visual # CSS/visual CDP suite
 | `src/main/range.ts` | Parses `Range` headers for partial-content responses. |
 | `src/preload/index.ts` | Exposes the typed `window.library` API via `contextBridge`. |
 | `src/preload/index.d.ts` | Global `Window` typing for the preload API. |
-| `src/renderer/index.html` | App shell: toolbar with view/sort/search, album grid, artists, tracks, detail views and player controls. |
+| `src/renderer/index.html` | App shell: app bar with application menu + centered scoped search, Collection header, album grid, artists, tracks, detail views, floating Settings/About dialogs and player controls. |
 | `src/renderer/library/query.ts` | Pure library index, view/sort registry, normalized search and filtering (no DOM). |
 | `src/renderer/ui/virtualList.ts` | Fixed-row virtual scroller used by the tracks view. |
 | `src/renderer/player/engine.ts` | `PlaybackEngine` interface and the single-`HTMLAudioElement` implementation. |
@@ -93,12 +93,12 @@ npm run test:e2e:visual # CSS/visual CDP suite
 | `src/renderer/favorites/` | DOM-free status/favorites controllers and the pure status/disclaimer models. |
 | `src/renderer/history/` | Pure play tracker, history controller, status/empty/quiet-notifier models, relative time formatter. |
 | `src/renderer/ui/confirmDialog.ts` | Focus-trapped clear-history confirmation. |
-| `src/renderer/src/views/recentView.ts` | Recently played header/status/empty-state rendering. |
+| `src/renderer/src/views/recentView.ts` | Recently played status/action toolbar/empty-state rendering. |
 | `src/renderer/styles/history.css` | Recently played and row-meta styling. |
 | `src/renderer/styles/confirmDialog.css` | Confirmation modal styling. |
 | `src/renderer/ui/favoriteButton.ts` | Inline-SVG heart toggle with ARIA state. |
 | `src/renderer/ui/dataDisclaimer.ts` | Focus-trapped LyrixData disclaimer with Retry. |
-| `src/renderer/src/views/favoritesView.ts` | Favorites header/status/missing-section rendering. |
+| `src/renderer/src/views/favoritesView.ts` | Favorites status/action toolbar/missing-section rendering. |
 | `src/renderer/styles/favorites.css` | Heart, row, and Favorites-view styling. |
 | `src/renderer/styles/dataDisclaimer.css` | Disclaimer modal styling. |
 | `src/renderer/ui/shortcutOverlay.ts` | Generated modal keyboard-shortcuts dialog with focus trap. |
@@ -202,7 +202,7 @@ Tag data is cached in `userData/library-cache.json`, keyed by absolute path with
 `mtimeMs` and size. Files whose timestamp and size are unchanged are not read again, and files that
 no longer exist are dropped. The cache has a schema version and is written atomically. On startup
 the cached library is shown immediately and a background refresh runs; **Rescan** repeats the scan
-on demand. The header shows `Scanning X / Y` while a scan is running.
+on demand. The app bar shows `Scanning X / Y` while a scan is running.
 
 Tracks are grouped in the main process by album artist (falling back to artist) plus album title,
 then ordered by disc and track number. Albums arrive sorted by title and the renderer can re-sort them
@@ -216,16 +216,19 @@ large cache and reused. Albums without art show a placeholder.
 
 ## Browsing, search and sorting
 
-The header switches between **Albums**, **Artists** and **Tracks**; the sort dropdown depends on the
-view (albums: title/artist/year, artists: name/track count, tracks: title/artist/album). Sort order is
-remembered per view, and the active view and sorts are stored in `userData/settings.json`; the search
-text never is.
+The sidebar switches between **Albums**, **Artists**, **Tracks**, **Favorites** and **Recently
+played**. The main area shows a shared **COLLECTION / <view>** heading and an icon-only sort menu;
+the options depend on the view (albums: title/artist/year, artists: name/track count, tracks:
+title/artist/album). Sort order is remembered per view, and the active view and sorts are stored in
+`userData/settings.json`; the search text never is.
 
-Search is debounced by 150 ms and matched against precomputed text: track title, artist and album for
-tracks; album title, album artist and track titles for albums; artist name and album titles for
-artists. Matching ignores case, surrounding whitespace, diacritics and repeated spaces, and every
-query word must be present. **Ctrl+F** or **/** focuses the search box; **Escape** clears it. Search
-stays applied when switching views or opening and closing details.
+The app bar's centered search box is scoped to the active view and its placeholder follows the tab (`Search
+album…`, `Search track…`, and so on). Search is debounced by 150 ms and matched against precomputed
+text: track title, artist and album for tracks; album title, album artist and track titles for
+albums; artist name and album titles for artists. Matching ignores case, surrounding whitespace,
+diacritics and repeated spaces, and every query word must be present. **Ctrl+F** or **/** focuses the
+search box; **Escape** clears it. Search stays applied when switching views or opening and closing
+details. A future global search is not implemented yet.
 
 Artists are grouped by the exact album-artist string, so a value such as `"A, B"` remains one artist;
 each row shows the artist's album and track counts, and opening one lists that artist's albums in the
@@ -382,10 +385,13 @@ on launch.
 
 Global shortcuts now live in one table: **Space** play/pause, **N/P** or **Ctrl+←/→** previous/next,
 **J/L** seek, **Ctrl+↑/↓** volume, **S** shuffle, **R** repeat, **Q** queue, **Ctrl+F** or **/**
-search, **Ctrl+L** Now Playing, **T** translation (when available), and **?** for the generated
-shortcut help dialog (also reached from the toolbar `?` button). Typing in a text field keeps the
-native keys. **Escape** closes exactly one layer at a time: context menu, shortcuts dialog, lyric
-source menu, queue panel, Now Playing, then clears search.
+search, **Ctrl+O** open folder, **Ctrl+R** rescan, **Ctrl+,** Settings, **Ctrl+L** Now Playing,
+**T** translation (when available), and **?** for the generated shortcut help dialog (also reached
+from the application menu's Keyboard shortcuts item). Typing in a text field keeps the native keys.
+**Escape** closes exactly one layer at a time: context menu, application/sort menu, shortcuts
+dialog, Settings/About floating window, lyric source menu, queue panel, Now Playing, then clears
+search. Settings and About open as floating modal windows over the current library view (from the
+application menu or **Ctrl+,**); close them with the X, the backdrop, or **Escape**.
 
 Playback metadata is published to the OS through Chromium's Media Session API so the Windows media
 overlay and hardware media keys can control playback while LyriX is in the background. The
@@ -400,12 +406,12 @@ travels with the library across disks. Deleting it resets favorites (and future 
 Opening, scanning, and browsing a library never changes it. Settings, the session, window state,
 lyrics choices, and the tag cache remain machine-local under the app's data folder.
 
-Favorites are track-level. Hearts appear on Tracks rows, album detail rows, queue rows, the player
-bar current track, and the Now Playing header; the context menus and the **F** shortcut toggle the
-same state. The **Favorites** library view lists them with Recently added/Title/Artist/Album sorting
-and normal search, and its header can Play or Shuffle the visible list. Missing entries stay listed
+Favorites are track-level. Hearts appear on Tracks rows, album detail rows, queue rows, and the
+player bar current track; the context menus and the **F** shortcut toggle the same state. The
+**Favorites** library view lists them with Recently added/Title/Artist/Album sorting and normal
+search, and its toolbar can Play or Shuffle the visible list. Missing entries stay listed
 read-only under a collapsed section so you can inspect and remove them. If the library is read-only,
-unavailable, or was written by a newer LyriX version, the Favorites header explains why and the
+unavailable, or was written by a newer LyriX version, the Favorites status explains why and the
 disclaimer dialog offers Retry; nothing is silently changed.
 
 ## Recently played and play history

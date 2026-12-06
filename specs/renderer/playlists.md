@@ -119,5 +119,6 @@ without leaving the current view. The conversion is pure in `playlistConversions
 - Export success toasts `Exported <n> tracks to <filename> (n missing were skipped)`.
 - Import opens a result modal: “Imported X of Y tracks into <name>.” with a scrollable unmatched list
   and an Open playlist button. Open navigates to the new playlist.
-- The picker, name dialog, and import result use one `ModalShell`, are registered in the Escape layer
+- The picker, name dialog, and import result use the shared `ModalShell` (also used by the floating
+  Settings/About dialogs), are registered in the Escape layer
   stack, trap focus, close on the backdrop, and return focus to the opener.
