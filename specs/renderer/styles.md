@@ -23,7 +23,7 @@ source menu, and translation controls.
 ## App shell and layout (`src/renderer/src/style.css`)
 
 Theme variables (`--bg`, `--panel`, `--border`, `--text`, `--muted`, `--accent`), app bar,
-Collection header, views, album grid, artist rows, track lists, detail views, floating dialogs,
+Library header, views, album grid, artist rows, track lists, detail views, floating dialogs,
 player bar, and scrollbars.
 
 App bar: `--app-bar-height` is 48px (matched by the main-process title-bar overlay), with
@@ -36,7 +36,7 @@ traffic-light padding. The search wrapper is a positioned pill with a decorative
 The app name, regular hyphen separator, and folder/count data are one muted 12px info style (same
 font, size, weight, and color); the name is not styled as branding.
 
-Collection header: `--collection-header-padding`, `--collection-eyebrow-size`,
+Library header: `--collection-header-padding`, `--collection-eyebrow-size`,
 `--collection-eyebrow-spacing`, `--collection-title-size`, and `--sort-button-size` size the shared
 heading above list views. The eyebrow is the sidebar section label (`Library` or `Collection`), the
 title is the view heading, and the icon-only sort button sits at the right. The header is hidden for
@@ -47,10 +47,11 @@ Sidebar geometry variables: `--sidebar-width` (live, default 224px), `--sidebar-
 `--sidebar-max-width` (360px), and the 6 px resizer column. The resizer draws a 1 px resting line and
 an accent line on hover, focus, and drag (`body.is-resizing-sidebar`); it uses `cursor: col-resize`
 and disables selection while dragging. The sidebar top row is space-between: brand mark/wordmark on
-the left, Back/Forward on the right. Compact rails (below 184px) hide the whole top row (brand and
-Back/Forward) and drop labels/headings/badges. Rail rows are uniform 48 px squares:
-24 px nav icons, or a 48 px playlist cover that fills the rail width with rounded corners and no
-extra padding. Below 900px the CSS forces the same rail and hides the resizer.
+the left, Back/Forward on the right. Expanded nav rows hide their `.sidebar__icon` and show text only;
+playlist cover thumbnails remain. Compact rails (below 184px) hide the whole top row (brand and
+Back/Forward), drop labels/headings/badges, and restore the nav icons. Rail rows are uniform 48 px
+squares: 24 px nav icons, or a 48 px playlist cover that fills the rail width with rounded corners
+and no extra padding. Below 900px the CSS forces the same rail and hides the resizer.
 
 Player bar layout: `--player-height` is 96px at every supported width and
 `--player-card-max-width` is 420px. The footer is a three-column grid with equal flexible side
@@ -190,7 +191,7 @@ Variables at the top: `--favorite-size`, `--favorite-icon-size`, `--favorite-col
 The heart is a borderless 28 px button; its inline SVG uses `currentColor`, fills only for
 `aria-pressed="true"`, and keeps a focus-visible ring. Tracks-view rows use a flex wrapper with the
 row button and heart as siblings; album-detail list items and queue rows place the heart next to the
-row. The Favorites view is a column with a fixed status/action toolbar (the shared Collection header
+row. The Favorites view is a column with a fixed status/action toolbar (the shared Library header
 owns the title), a scrolling virtual list, an empty state, and a bordered missing section with a
 disclosure toggle.
 
@@ -206,7 +207,7 @@ header/close, message, warning-toned feature list, and right-aligned Retry/Close
 
 `history.css` variables: `--recent-header-padding`, `--recent-muted`, `--recent-warning`,
 `--recent-error`, `--recent-meta-size`. It styles the Recent status/action toolbar (the shared
-Collection header owns the title), the Record-history pressed state, the Clear button, the
+Library header owns the title), the Record-history pressed state, the Clear button, the
 Start-recording action, and the optional `.track-row-meta` slot.
 
 `confirmDialog.css` variables: `--confirm-dialog-z-index`, `--confirm-dialog-backdrop`,

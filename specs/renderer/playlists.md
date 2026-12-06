@@ -49,8 +49,9 @@ edges of non-square images. M3U8 import/export does not carry covers.
   rounded), the playlist name, a track count badge (`trackCount + missingCount`), and a `playlist`
   detail target. The thumbnail is the custom cover, else the first resolved track's small album
   cover; a missing/failed image falls back to the playlist icon.
-- Section actions: `+ New` (default-named playlist, opened with the name in inline edit) and
-  `Import` (M3U8 import).
+- Section actions: plus icon (default-named playlist, opened with the name in inline edit) and
+  upload icon (M3U8 import); both are icon-only with accessible labels/tooltips and use
+  `--sidebar-action-size`/`--sidebar-action-icon-size` from `playlists.css`.
 - Header actions are hidden in the collapsed sidebar; the section scrolls with the sidebar.
 - With no playlists the section shows the muted line “No playlists yet”.
 - Sidebar context menu: Play, Shuffle, Rename, Export as M3U8…, Delete playlist. Rename opens the

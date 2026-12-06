@@ -15,10 +15,10 @@ export interface SidebarDeps {
   callbacks: SidebarCallbacks
 }
 
-function createIcon(icon: NavIconKey): SVGSVGElement {
+function createIcon(icon: NavIconKey, className = 'sidebar__icon'): SVGSVGElement {
   const definition = NAV_ICONS[icon]
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-  svg.classList.add('sidebar__icon')
+  svg.classList.add(className)
   svg.setAttribute('viewBox', definition.viewBox)
   svg.setAttribute('aria-hidden', 'true')
   svg.setAttribute('focusable', 'false')
@@ -86,8 +86,12 @@ export class Sidebar {
       for (const action of section.actions) {
         const button = document.createElement('button')
         button.type = 'button'
-        button.className = 'sidebar__action'
-        button.textContent = action.label
+        button.className = action.icon ? 'sidebar__action sidebar__action--icon' : 'sidebar__action'
+        if (action.icon) {
+          button.append(createIcon(action.icon, 'sidebar__action-icon'))
+        } else {
+          button.textContent = action.label
+        }
         button.title = action.title
         button.dataset.sectionAction = action.id
         button.setAttribute('aria-label', action.title)

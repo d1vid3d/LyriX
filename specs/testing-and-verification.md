@@ -17,9 +17,9 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run format:check` | Passes (Prettier, code and configuration only). |
 | `npm run lint` | Passes (ESLint flat config, including type-aware TypeScript rules). |
 | `npm run typecheck` | Passes (main/preload and renderer projects). |
-| `npm test` | 759 tests pass across 74 files. |
+| `npm test` | 760 tests pass across 74 files. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
-| `npm run test:e2e` | Passes; 188 smoke checks plus 9 multi-artist checks (Tier 1). |
+| `npm run test:e2e` | Passes; 192 smoke checks plus 9 multi-artist checks (Tier 1). |
 | `npm run test:e2e:full` | Passes; 161 checks (Tier 2 regression). |
 | `npm run test:e2e:visual` | Passes; 29 checks (Tier 3 visual). |
 | `npm run dev` | Starts electron-vite and Electron. |
@@ -99,7 +99,7 @@ workflow scope is owned by [build-and-config.md](build-and-config.md).
 | `tests/range.test.ts` | `start-end`, open-ended, and suffix ranges; end beyond file size; suffix larger than the file; start beyond file size; malformed and multiple ranges; zero-size files; non-safe integers. |
 | `tests/navigationHistory.test.ts` | Initial entry; push/back/forward; forward-entry truncation on push; identical-push ignored; replace current; 100-entry cap; reset; pruning invalid detail entries; empty/edge states. |
 | `tests/navRegistry.test.ts` | Unique item ids; every `viewId` exists in the view registry; generated Ctrl/Cmd+1…N ids, keys, and labels; no conflicts with the default shortcut table on either platform. |
-| `tests/navModel.test.ts` | Active sidebar item for every view and detail parent; `aria-current` only on the active item; badge passthrough and omission for zero/unknown; collapsed passthrough; generated shortcut labels; playlist thumbnail precedence (custom cover, resolver fallback, icon). |
+| `tests/navModel.test.ts` | One Library section containing every view; active sidebar item for every view and detail parent; `aria-current` only on the active item; badge passthrough and omission for zero/unknown; collapsed passthrough; generated shortcut labels; playlist plus/upload section-action icons; playlist thumbnail precedence (custom cover, resolver fallback, icon). |
 | `tests/scrollRestore.test.ts` | Clamped scroll target for normal, negative, oversized, non-scrolling, and invalid metrics. |
 | `tests/mouseNavigation.test.ts` | Mouse side buttons 3/4 map to back/forward; other buttons are ignored. |
 | `tests/playlistsStore.test.ts` | Playlist path validation; lazy directory creation; main+.bak delete; create/default names/rename/delete; duplicate adds and insertion index; remove by itemId; move edges; missing fingerprint rows; re-resolution and library switch; external RMW/unknown fields; relink healing on the next write; newer-version read-only; unreadable-file skip count; missing removal requires an index; portable cover write/version/URL, replace, remove, delete-with-playlist, malformed-stamp ignore, and invalid-version/empty-bytes rejection. |
@@ -162,8 +162,12 @@ Each script runs `npm run build` first. The harness layout is:
   app bar, media route, and removal fallback. Sidebar chrome checks move Back/Forward into the
   sidebar, drive the separator with Home/End/arrows and a pointer drag across the compact threshold,
   assert the compact rail hides the top row/nav, and confirm the width round-trips through settings.
+  Playlist section-action checks assert the plus and upload buttons are icon-only with accessible
+  labels, while the rest of the smoke flow covers the actual New/Import behavior through the picker
+  and import modal. Sidebar icon checks assert the expanded Library rows are text-only, the compact
+  rail restores the nav icons, and reopening hides them again.
   App-bar checks verify the menu trigger, brand/status, and centered scoped search live in one
-  drag-region bar; per-view checks verify the Library/Collection eyebrow, Collection title, and
+  drag-region bar; per-view checks verify the Library eyebrow, Library title, and
   search placeholder, the sort menu's radio state, rescan and keyboard shortcuts through the
   application menu, and Settings/About opening as centered floating dialogs with focus/backdrop and
   closing through Escape or their close button. Player-bar checks assert the new three-column layout:

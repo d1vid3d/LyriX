@@ -77,7 +77,7 @@ npm run test:e2e:visual # CSS/visual CDP suite
 | `src/main/range.ts` | Parses `Range` headers for partial-content responses. |
 | `src/preload/index.ts` | Exposes the typed `window.library` API via `contextBridge`. |
 | `src/preload/index.d.ts` | Global `Window` typing for the preload API. |
-| `src/renderer/index.html` | App shell: app bar with application menu + centered scoped search, Collection header, album grid, artists, tracks, detail views, floating Settings/About dialogs and player controls. |
+| `src/renderer/index.html` | App shell: app bar with application menu + centered scoped search, Library header, album grid, artists, tracks, detail views, floating Settings/About dialogs and player controls. |
 | `src/renderer/library/query.ts` | Pure library index, view/sort registry, normalized search and filtering (no DOM). |
 | `src/renderer/ui/virtualList.ts` | Fixed-row virtual scroller used by the tracks view. |
 | `src/renderer/player/engine.ts` | `PlaybackEngine` interface and the single-`HTMLAudioElement` implementation. |
@@ -216,11 +216,12 @@ large cache and reused. Albums without art show a placeholder.
 
 ## Browsing, search and sorting
 
-The sidebar switches between **Albums**, **Artists**, **Tracks**, **Favorites** and **Recently
-played**. The main area shows a shared **LIBRARY** (or **COLLECTION** for Favorites/Recently played)
-heading and an icon-only sort menu; the options depend on the view (albums: title/artist/year,
-artists: name/track count, tracks: title/artist/album). Sort order is remembered per view, and the
-active view and sorts are stored in `userData/settings.json`; the search text never is.
+The sidebar groups **Albums**, **Artists**, **Tracks**, **Favorites** and **Recently played** under
+one **Library** section. The main area shows a shared **LIBRARY** heading and an icon-only sort menu;
+the options depend on the view (albums: title/artist/year, artists: name/track count, tracks:
+title/artist/album). Expanded library rows are text-only; collapsing the sidebar to the rail brings
+the icons back. Sort order is remembered per view, and the active view and sorts are stored in
+`userData/settings.json`; the search text never is.
 
 The app bar's centered search box is scoped to the active view and its placeholder follows the tab (`Search
 album…`, `Search track…`, and so on). Search is debounced by 150 ms and matched against precomputed

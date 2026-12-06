@@ -27,6 +27,7 @@ export interface NavSectionActionDefinition {
   id: string
   label: string
   title: string
+  icon?: NavIconKey
 }
 
 export interface NavSectionDefinition {
@@ -69,19 +70,13 @@ export const NAV_SECTIONS: readonly NavSectionDefinition[] = [
         viewId: 'tracks',
         section: 'library',
         badge: 'tracks'
-      }
-    ]
-  },
-  {
-    id: 'collections',
-    label: 'Collections',
-    items: [
+      },
       {
         id: 'favorites',
         label: 'Favorites',
         icon: 'favorites',
         viewId: 'favorites',
-        section: 'collections',
+        section: 'library',
         badge: 'favorites'
       },
       {
@@ -89,7 +84,7 @@ export const NAV_SECTIONS: readonly NavSectionDefinition[] = [
         label: 'Recently played',
         icon: 'recent',
         viewId: 'recent',
-        section: 'collections'
+        section: 'library'
       }
     ]
   }

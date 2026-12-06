@@ -304,7 +304,7 @@ export const VIEWS: ViewDefinitions = {
   },
   favorites: {
     label: 'Favorites',
-    eyebrow: 'Collection',
+    eyebrow: 'Library',
     searchPlaceholder: 'Search favorite…',
     defaultSort: 'recent',
     sorts: {
@@ -317,7 +317,7 @@ export const VIEWS: ViewDefinitions = {
   },
   recent: {
     label: 'Recently played',
-    eyebrow: 'Collection',
+    eyebrow: 'Library',
     searchPlaceholder: 'Search recently played…',
     defaultSort: 'last',
     sorts: {
@@ -390,7 +390,7 @@ export interface ViewHeading {
   title: string
 }
 
-/** The shared Collection header copy for a list view. */
+/** The shared Library header copy for a list view. */
 export function getViewHeading(view: LibraryView): ViewHeading {
   return { eyebrow: VIEWS[view].eyebrow, title: VIEWS[view].label }
 }

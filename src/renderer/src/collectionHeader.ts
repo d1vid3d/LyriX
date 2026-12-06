@@ -10,7 +10,7 @@ const LIST_SECTION_KEYS = [
   'recentView'
 ] as const
 
-/** Shows the shared Collection header only for list views and refreshes its title. */
+/** Shows the shared Library header only for list views and refreshes its title. */
 export function syncCollectionHeader(
   elements: AppElements,
   section: HTMLElement,

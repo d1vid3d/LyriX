@@ -19,25 +19,25 @@ and components named below.
   (same font/size/color for the name, hyphen, and data) plus scan progress, and the centered scoped
   search box. The bar is the window drag region; the native caption buttons overlay the empty right
   column. Back/Forward live in the sidebar; the segmented view switcher is gone.
-- **Collection header** — shared `LIBRARY`/`COLLECTION` + view title heading with the icon-only sort
-  menu, shown only for Albums, Artists, Tracks, Favorites, and Recently played. The eyebrow follows
-  the sidebar section: Library for the first three, Collection for the latter two.
+- **Library header** — shared `LIBRARY` + view title heading with the icon-only sort
+  menu, shown only for Albums, Artists, Tracks, Favorites, and Recently played.
 - **Sidebar** — draggable `<aside>` with a brand row (logo mark + “Lyrix” wordmark and Back/Forward)
-  and a `<nav aria-label="Library navigation">` rendered from the navigation registry: Library
-  (Albums, Artists, Tracks), Collections (Favorites, Recently played), and a dynamic Playlists
-  section. A 6 px separator drags the width from the 64 px rail to 360 px; below 184 px the row labels
+  and a `<nav aria-label="Library navigation">` rendered from the navigation registry: one Library
+  section (Albums, Artists, Tracks, Favorites, Recently played) and a dynamic Playlists section.
+  Expanded rows are text-only (playlist covers stay visible); the compact rail restores the nav
+  icons. A 6 px separator drags the width from the 64 px rail to 360 px; below 184 px the row labels
   and the whole top row (brand + Back/Forward) hide, and each rail row becomes a 48 px square
   with a 24 px icon or a 48 px playlist cover. Playlist items carry a square
   thumbnail (custom cover, else first-track album art, else the playlist icon), a track-count
-  badge, and context menu; the section header exposes New and Import actions and shows "No
-  playlists yet" when empty.
+  badge, and context menu; the section header exposes icon-only plus and upload actions and shows
+  "No playlists yet" when empty.
 - **Albums view** — album grid + empty state.
 - **Artists view** - artist list (one row per credited name; collab albums appear under each) +
   empty state.
 - **Tracks view** — virtualized track list + empty state.
-- **Favorites view** — status/action toolbar (the shared Collection header owns the title), a
+- **Favorites view** — status/action toolbar (the shared Library header owns the title), a
   virtualized favorites list, an exact empty state, and a collapsed missing-favorites section.
-- **Recently played view** — status/action toolbar (the shared Collection header owns the title),
+- **Recently played view** — status/action toolbar (the shared Library header owns the title),
   Record-history toggle, Clear history, Play/Shuffle, a virtualized history list with
   play-count/relative-time meta, and off/empty states with a Start-recording action.
 - **Album detail** — cover, title/artist/year, Play and Shuffle, ordered track list (no inline
@@ -161,7 +161,8 @@ listener; component-local keys are listed separately. The full table and matchin
 - Sidebar Back/Forward buttons are disabled at the history edges and expose shortcut tooltips; they
   hide (with `Alt+←/→` still working) when the sidebar is a compact rail.
 - Playlist sidebar items use `aria-current="page"` when their detail is open; the section actions
-  and row menus are real buttons/menu items. Thumbnails are decorative (`alt=""`) because the button
+  are real icon-only buttons with accessible labels/tooltips, and row menus are real buttons/menu
+  items. Thumbnails are decorative (`alt=""`) because the button
   already exposes the playlist name. The header cover is a button with an explicit
   “Change playlist cover” label and is hidden for read-only playlists. Playlist row drag handles are
   decorative and the row button carries keyboard reorder/remove behavior.

@@ -57,7 +57,7 @@ favorites ids and carries `addedAt`. Sorts are Recently added (default, newest f
 and Album. Search uses the normal library matcher.
 
 `FavoritesView` renders the status/action toolbar (`Play`, `Shuffle`, optional `Why?`, status line);
-the shared Collection header owns the page title. The virtualized
+the shared Library header owns the page title. The virtualized
 row list via a dedicated `TracksList`, the exact empty state
 `No favorites yet. Press the heart on any track.`, and a collapsed missing section:
 `N favorites couldn't be found in this library`, expanding to a read-only title/artist/album list

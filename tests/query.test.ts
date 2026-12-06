@@ -368,13 +368,13 @@ describe('view and sort helpers', () => {
 })
 
 describe('view headings and search copy', () => {
-  it('maps every list view to its Collection header and search placeholder', () => {
+  it('maps every list view to its Library header and search placeholder', () => {
     expect(getViewHeading('albums')).toEqual({ eyebrow: 'Library', title: 'Albums' })
     expect(getViewHeading('artists')).toEqual({ eyebrow: 'Library', title: 'Artists' })
     expect(getViewHeading('tracks')).toEqual({ eyebrow: 'Library', title: 'Tracks' })
-    expect(getViewHeading('favorites')).toEqual({ eyebrow: 'Collection', title: 'Favorites' })
+    expect(getViewHeading('favorites')).toEqual({ eyebrow: 'Library', title: 'Favorites' })
     expect(getViewHeading('recent')).toEqual({
-      eyebrow: 'Collection',
+      eyebrow: 'Library',
       title: 'Recently played'
     })
 

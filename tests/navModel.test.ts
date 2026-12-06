@@ -77,7 +77,24 @@ describe('buildNavModel', () => {
 
     expect(model.collapsed).toBe(true)
     expect(model.sections[0].items[0].shortcutLabel).toBe('Ctrl+1')
-    expect(model.sections[1].items[1].shortcutLabel).toBe('Ctrl+5')
+    expect(model.sections[0].items[4].shortcutLabel).toBe('Ctrl+5')
+  })
+
+  it('keeps every library view in one Library section', () => {
+    const model = buildNavModel({
+      route: { view: 'albums' },
+      badges,
+      collapsed: false
+    })
+
+    expect(model.sections.map((section) => section.id)).toEqual(['library'])
+    expect(model.sections[0].items.map((item) => item.id)).toEqual([
+      'albums',
+      'artists',
+      'tracks',
+      'favorites',
+      'recent'
+    ])
   })
 
   it('activates a dynamic playlist item from a playlist detail', () => {
@@ -105,6 +122,7 @@ describe('buildNavModel', () => {
       'new-playlist',
       'import-playlist'
     ])
+    expect(playlists?.actions.map((action) => action.icon)).toEqual(['plus', 'upload'])
     expect(item).toMatchObject({
       label: 'Road trip',
       viewId: null,

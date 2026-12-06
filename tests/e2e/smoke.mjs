@@ -99,7 +99,7 @@ async function main(runner, ctx) {
   runner.equal(
     'sidebar groups sections',
     JSON.stringify(sidebarState.sections),
-    JSON.stringify(['Library', 'Collections', 'Playlists'])
+    JSON.stringify(['Library', 'Playlists'])
   )
 
   const sidebarChrome = await cdp.evaluate(`(() => ({
@@ -123,6 +123,36 @@ async function main(runner, ctx) {
     JSON.stringify(sidebarChrome)
   )
   runner.equal('sidebar starts at the default width', sidebarChrome.width, '224px')
+  runner.equal(
+    'expanded sidebar hides nav icons',
+    await cdp.evaluate(
+      `getComputedStyle(document.querySelector('#sidebar-nav button[data-view="albums"] .sidebar__icon')).display`
+    ),
+    'none'
+  )
+
+  const playlistActions = await cdp.evaluate(`(() =>
+    [...document.querySelectorAll('[data-section-action]')].map((button) => ({
+      id: button.dataset.sectionAction ?? '',
+      label: button.getAttribute('aria-label') ?? '',
+      title: button.title,
+      text: (button.textContent ?? '').trim(),
+      icon: Boolean(button.querySelector('svg.sidebar__action-icon'))
+    }))
+  )()`)
+  runner.check(
+    'playlist section actions are icon-only plus and upload buttons',
+    playlistActions.length === 2 &&
+      playlistActions[0].id === 'new-playlist' &&
+      playlistActions[0].label === 'New playlist' &&
+      playlistActions[0].text === '' &&
+      playlistActions[0].icon &&
+      playlistActions[1].id === 'import-playlist' &&
+      playlistActions[1].label === 'Import playlist…' &&
+      playlistActions[1].text === '' &&
+      playlistActions[1].icon,
+    JSON.stringify(playlistActions)
+  )
 
   await cdp.evaluate(`(() => {
     const handle = document.querySelector('#sidebar-resizer')
@@ -142,6 +172,13 @@ async function main(runner, ctx) {
         document.querySelector('#nav-back').getBoundingClientRect().width === 0 &&
         document.querySelector('.sidebar__brand-mark').getBoundingClientRect().width === 0`
     )
+  )
+  runner.equal(
+    'collapsed sidebar shows nav icons',
+    await cdp.evaluate(
+      `getComputedStyle(document.querySelector('#sidebar-nav button[data-view="albums"] .sidebar__icon')).display`
+    ),
+    'block'
   )
 
   await cdp.evaluate(`(() => {
@@ -176,6 +213,13 @@ async function main(runner, ctx) {
     'double click restores the last open width',
     `document.querySelector('#sidebar-resizer').getAttribute('aria-valuenow') === '328' &&
       !document.querySelector('#sidebar').classList.contains('sidebar--collapsed')`
+  )
+  runner.equal(
+    'reopened sidebar hides nav icons again',
+    await cdp.evaluate(
+      `getComputedStyle(document.querySelector('#sidebar-nav button[data-view="albums"] .sidebar__icon')).display`
+    ),
+    'none'
   )
 
   // Dragging across the compact threshold must collapse instantly, not on release.
@@ -222,7 +266,7 @@ async function main(runner, ctx) {
   runner.step('app bar, collection header, sorting, and app pages')
   const albumHeader = await readState(cdp)
   runner.check(
-    'Collection header shows the Library section above Albums',
+    'Library header shows the Library section above Albums',
     !albumHeader.collection.hidden &&
       albumHeader.collection.eyebrow === 'Library' &&
       albumHeader.collection.title === 'Albums',
@@ -249,8 +293,8 @@ async function main(runner, ctx) {
   for (const [view, section, title, placeholder] of [
     ['artists', 'Library', 'Artists', 'Search artist…'],
     ['tracks', 'Library', 'Tracks', 'Search track…'],
-    ['favorites', 'Collection', 'Favorites', 'Search favorite…'],
-    ['recent', 'Collection', 'Recently played', 'Search recently played…']
+    ['favorites', 'Library', 'Favorites', 'Search favorite…'],
+    ['recent', 'Library', 'Recently played', 'Search recently played…']
   ]) {
     await clickView(cdp, view)
     await cdp.waitFor(
@@ -331,7 +375,7 @@ async function main(runner, ctx) {
   runner.check('album opened', opened)
   await cdp.waitFor('detail view', `document.querySelector('#detail-view').hidden === false`)
   runner.check(
-    'detail view hides the Collection header',
+    'detail view hides the Library header',
     await cdp.evaluate(`document.querySelector('#collection-header').hidden === true`)
   )
   runner.check(

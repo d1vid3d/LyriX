@@ -52,10 +52,10 @@ size cap, NFC/case-insensitive matching, and UTF-8/UTF-16 BOM decoding.
 ## Add a library view
 
 1. Extend `LibraryView` and add an entry to `VIEWS` in `src/renderer/library/query.ts` with a label,
-   Collection eyebrow, search placeholder, default sort, sort map, and item builder.
+   Library eyebrow, search placeholder, default sort, sort map, and item builder.
 2. Add a section to `index.html`, include it in `NavigationController.showSection`/`currentSection`,
    and render it in `src/renderer/src/screen.ts` (plus a `src/renderer/src/views/` renderer). The
-   shared Collection header and scoped search copy pick up the registry metadata automatically.
+   shared Library header and scoped search copy pick up the registry metadata automatically.
 3. Add a `NavItemDefinition` to the matching section in
    `src/renderer/navigation/navRegistry.ts` with the new `viewId`, icon key, and optional badge.
    The sidebar item and generated Ctrl/Cmd shortcut appear without shell changes.

@@ -15,6 +15,8 @@
   --playlist-drag-width: 100%;
   --playlist-drag-transition: 140ms;
   --playlist-drag-z-index: 40;
+  --sidebar-action-size: 24px;
+  --sidebar-action-icon-size: 14px;
 }
 
 /* Sidebar playlist section */
@@ -48,6 +50,21 @@
   border-color: var(--border);
   background: var(--surface-hover);
   color: var(--text);
+}
+
+.sidebar__action--icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sidebar-action-size);
+  height: var(--sidebar-action-size);
+  padding: 0;
+}
+
+.sidebar__action-icon {
+  width: var(--sidebar-action-icon-size);
+  height: var(--sidebar-action-icon-size);
+  fill: currentColor;
 }
 
 .sidebar__empty {

@@ -36,6 +36,7 @@ export interface NavSectionActionModel {
   id: string
   label: string
   title: string
+  icon?: NavIconKey
 }
 
 export interface NavSectionModel {

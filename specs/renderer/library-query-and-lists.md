@@ -16,8 +16,7 @@ the tracks view.
 - `normalizeText` strips diacritics, lowercases, trims, and collapses whitespace.
 - `filterBySearch` requires **every** query word to appear in the item's precomputed `searchText`.
 - `VIEWS` is the registry for albums, artists, tracks, favorites, and recent:
-  - Each view has a label, sidebar-section eyebrow (`Library` for Albums/Artists/Tracks,
-    `Collection` for Favorites/Recently played), search placeholder, default sort, sort map, and item
+  - Each view has a label, `Library` eyebrow, search placeholder, default sort, sort map, and item
     builder.
   - Albums: title, artist, year.
   - Artists: name, track count.
@@ -32,7 +31,7 @@ the tracks view.
   never depends on the DOM or controllers.
 - `queryLibrary(index, { view, search, sort })` filters and sorts without touching the DOM.
 - `getViewIds`, `getSortOptions`, `getDefaultSort`, `isLibraryView`, `isSortKey` support the UI and
-  validate persisted values. `getViewHeading` returns the shared Collection eyebrow/title;
+  validate persisted values. `getViewHeading` returns the shared `Library` eyebrow/title;
   `getSearchPlaceholder`/`getSearchLabel` supply the scoped app-bar search copy.
 - Artists are grouped by every name in `album.albumArtistNames` (falling back to the raw album
   artist). A collab album appears once under each credited artist and counts toward each one's album
@@ -40,7 +39,7 @@ the tracks view.
 
 The persisted view/sort values that these helpers validate are written by the toolbar
 ([renderer/shell-and-navigation.md](shell-and-navigation.md)) and normalized by
-[persistence.md](../persistence.md). The shared Collection header's sort button opens a radio menu
+[persistence.md](../persistence.md). The shared Library header's sort button opens a radio menu
 built from `getSortOptions`; view selection is rendered by the registry-driven sidebar, which maps
 each item to a `viewId` from `getViewIds()`. The test coverage for every view, sort key, and artist
 grouping is listed in [testing-and-verification.md](../testing-and-verification.md).

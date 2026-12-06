@@ -14,7 +14,7 @@ export interface SortMenuDeps {
   onClose?(): void
 }
 
-/** Radio-style sort menu anchored to the Collection header's sort button. */
+/** Radio-style sort menu anchored to the Library header's sort button. */
 export class SortMenu {
   private readonly deps: SortMenuDeps
   private readonly menu: ContextMenu<SortMenuItem>

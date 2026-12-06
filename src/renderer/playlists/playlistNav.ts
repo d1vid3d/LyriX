@@ -13,8 +13,13 @@ export function buildPlaylistsNavSection(
     label: 'Playlists',
     emptyText: summaries.length === 0 ? 'No playlists yet' : undefined,
     actions: [
-      { id: 'new-playlist', label: '+ New', title: 'New playlist' },
-      { id: 'import-playlist', label: 'Import', title: 'Import playlist…' }
+      { id: 'new-playlist', label: 'New playlist', title: 'New playlist', icon: 'plus' },
+      {
+        id: 'import-playlist',
+        label: 'Import playlist…',
+        title: 'Import playlist…',
+        icon: 'upload'
+      }
     ],
     items: summaries.map((summary) => ({
       id: `playlist-${summary.id}`,

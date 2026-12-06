@@ -31,7 +31,7 @@ The app is one CSS-grid shell (`.app-shell`) with five named areas:
 | `header` | `<header class="app-bar">` | Application menu trigger, brand + folder/count status/progress, and the scoped search box. |
 | `sidebar` | `<aside id="sidebar">` containing `<nav aria-label="Library navigation">` | Brand mark + wordmark, Back/Forward, and registry-rendered sections/footer. |
 | `resizer` | `<div id="sidebar-resizer" role="separator">` | Draggable splitter between the sidebar and main. |
-| `main` | `<main class="content">` | Collection header, library views, detail views, Now Playing, and the queue panel. |
+| `main` | `<main class="content">` | Library header, library views, detail views, Now Playing, and the queue panel. |
 | `player` | `<footer class="player">` | Player bar, transport, seek/volume. |
 
 Shell sizes are variables only: `--sidebar-width` (live, default 224px), `--sidebar-min-width`
@@ -40,7 +40,7 @@ every supported width). The grid uses `header`, `sidebar`, `resizer`, `main`, an
 `sidebar / 6px resizer / main` columns. The app bar is the window drag region and is a three-column
 grid: the menu/title starts on the left, the search is centered in the equal middle column, and the
 native caption buttons overlay the empty right column. Its buttons and search are `no-drag`. The
-main area is a column: a shared Collection header followed by exactly one visible view. `SidebarResizer` owns the live width: pointer drag,
+main area is a column: a shared Library header followed by exactly one visible view. `SidebarResizer` owns the live width: pointer drag,
 `←/→` steps, `Home`/`End`, and double-click/Enter toggle between the 64px rail and the last open
 width. Crossing below 184px collapses instantly to the 64px rail while the drag continues; dragging
 back past the threshold re-expands. The rail hides the entire top row (brand, wordmark, and
@@ -49,8 +49,8 @@ Rail rows are uniform 48 px squares: 24 px nav icons, or a 48 px playlist cover 
 and no inner padding. Below `900px` the CSS forces the rail width and hides the resizer; the
 persisted width returns when the window grows. The sidebar's `<nav>` is its own vertical scroller.
 
-The shared Collection header (`#collection-header`) sits above the list views, shows the active
-view's sidebar-section eyebrow (`Library` or `Collection`) and title, and owns the icon-only sort
+The shared Library header (`#collection-header`) sits above the list views, shows the active
+view's `Library` eyebrow and title, and owns the icon-only sort
 menu. It is hidden for detail views and Now Playing. The app bar's left trigger opens the application
 menu: Open folder, Rescan library, Settings, Keyboard shortcuts, disabled Check for updates, and
 About LyriX. Settings/About open as floating modal dialogs over the current view; they are not
@@ -131,9 +131,10 @@ interface NavSectionDefinition {
 }
 ```
 
-Initial sections are **Library** (Albums, Artists, Tracks) and **Collections** (Favorites, Recently
-played). `NAV_FOOTER_ITEMS` is empty until a real footer destination exists. Icons are path data in
-`navIcons.ts`; no icon library and no dynamic markup. `getAllNavItems()` flattens sections then
+Initial sections are **Library** (Albums, Artists, Tracks, Favorites, Recently played) and a dynamic
+Playlists section. `NAV_FOOTER_ITEMS` is empty until a real footer destination exists. Icons are path
+data in `navIcons.ts`; no icon library and no dynamic markup. The expanded sidebar renders library
+rows text-only; the compact rail restores the nav icons. `getAllNavItems()` flattens sections then
 footer items.
 
 `buildNavShortcuts()` generates `Ctrl/Cmd+1...N` in registry order (maximum nine), with ids
@@ -151,8 +152,8 @@ To add a section without touching the shell:
 
 A future dynamic section (for example playlists) can supply its own sections/footer items to the
 same model builder. The current **Playlists** section is built by
-`renderer/playlists/playlistNav.ts`, uses detail targets instead of `viewId`, has `+ New` and
-`Import` section actions, shows “No playlists yet” when empty, and resolves each row thumbnail from
+`renderer/playlists/playlistNav.ts`, uses detail targets instead of `viewId`, has plus and upload
+icon-only section actions, shows "No playlists yet" when empty, and resolves each row thumbnail from
 the custom cover or the first resolved track's small album cover. A footer item uses the same item
 shape and is rendered below the sections.
 
@@ -167,7 +168,8 @@ section/footer item models. Rules:
 - Badges come from the badge source and are omitted when the count is zero, negative, missing, or
   not finite.
 - `collapsed` is passed through and means "compact rail": labels, headings, badges, the wordmark, and
-  Back/Forward are hidden. Shortcut labels are formatted from the generated definitions.
+  Back/Forward are hidden, while nav icons become visible. Shortcut labels are formatted from the
+  generated definitions.
 
 `Sidebar` renders the model into the existing `<nav>` and footer. Items are real buttons with a
 visible label, badge, icon, `title` tooltip (`label (shortcut)`), and `aria-current="page"` when
@@ -224,7 +226,7 @@ Owns the current history and exposes `getActiveView`, `setActiveView`, `getDetai
 `canGoBack`, `canGoForward`, `switchView`, `popRoute`, `resetStack`, and `pruneInvalidRoutes`.
 
 - `showSection` makes exactly one section visible, closes floating menus when the visible section
-  actually changes, and synchronizes the shared Collection header (visible only for list views, with
+  actually changes, and synchronizes the shared Library header (visible only for list views, with
   the active view's eyebrow/title).
 
 - `openAlbum`/`openArtist` close Now Playing, store the current scroll offset, push a detail entry
@@ -273,7 +275,7 @@ assignment. A fresh push stores 0, so new navigations start at the top.
 
 ## Toolbar (`src/renderer/src/toolbar.ts`, `src/renderer/ui/sortMenu.ts`)
 
-Owns `sortByView`, `appliedSearch`, the 150 ms search debounce, and the Collection header's sort
+Owns `sortByView`, `appliedSearch`, the 150 ms search debounce, and the Library header's sort
 menu. The app bar no longer contains a view switcher, sort select, or help button.
 
 - `applyUiSettings` validates persisted view/sort keys, sets the restored view through navigation,

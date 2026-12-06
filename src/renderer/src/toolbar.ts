@@ -27,7 +27,7 @@ export interface ToolbarDeps {
   onMenuOpen?(): void
 }
 
-/** App-bar search plus the Collection header's sort menu. */
+/** App-bar search plus the Library header's sort menu. */
 export class ToolbarController {
   private readonly deps: ToolbarDeps
   private readonly sortByView: Record<LibraryView, string> = {

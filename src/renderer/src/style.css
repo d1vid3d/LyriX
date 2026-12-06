@@ -273,7 +273,7 @@ body[data-platform='darwin'] .app-bar {
   color: var(--muted);
 }
 
-/* Collection header */
+/* Library header */
 
 .collection-header {
   display: flex;
@@ -416,6 +416,7 @@ body[data-platform='darwin'] .app-bar {
 }
 
 .sidebar__icon {
+  display: none;
   flex: none;
   width: 18px;
   height: 18px;
@@ -475,6 +476,7 @@ body[data-platform='darwin'] .app-bar {
 }
 
 .sidebar--collapsed .sidebar__icon {
+  display: block;
   width: 24px;
   height: 24px;
 }
@@ -558,6 +560,7 @@ body.is-resizing-sidebar {
   }
 
   .sidebar__icon {
+    display: block;
     width: 24px;
     height: 24px;
   }

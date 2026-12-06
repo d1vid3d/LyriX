@@ -36,6 +36,14 @@ export const NAV_ICONS = {
     paths: [
       'M4 5h12v2H4V5zm0 5h12v2H4v-2zm0 5h8v2H4v-2zm12-1v6.5a2.5 2.5 0 1 1-2-2.45V10l6-1.5V6l-4 1v7z'
     ]
+  },
+  plus: {
+    viewBox: '0 0 24 24',
+    paths: ['M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z']
+  },
+  upload: {
+    viewBox: '0 0 24 24',
+    paths: ['M12 3 7 8h3v6h4V8h3l-5-5zM5 16h2v4h10v-4h2v6H5v-6z']
   }
 } as const satisfies Readonly<Record<string, NavIconDefinition>>
 
