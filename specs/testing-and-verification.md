@@ -19,7 +19,7 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run typecheck` | Passes (main/preload and renderer projects). |
 | `npm test` | 759 tests pass across 74 files. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
-| `npm run test:e2e` | Passes; 184 smoke checks plus 9 multi-artist checks (Tier 1). |
+| `npm run test:e2e` | Passes; 188 smoke checks plus 9 multi-artist checks (Tier 1). |
 | `npm run test:e2e:full` | Passes; 161 checks (Tier 2 regression). |
 | `npm run test:e2e:visual` | Passes; 29 checks (Tier 3 visual). |
 | `npm run dev` | Starts electron-vite and Electron. |
@@ -163,10 +163,10 @@ Each script runs `npm run build` first. The harness layout is:
   sidebar, drive the separator with Home/End/arrows and a pointer drag across the compact threshold,
   assert the compact rail hides the top row/nav, and confirm the width round-trips through settings.
   App-bar checks verify the menu trigger, brand/status, and centered scoped search live in one
-  drag-region bar; per-view checks verify the Collection title and search placeholder, the sort
-  menu's radio state, rescan and keyboard shortcuts through the application menu, and Settings/About
-  opening as centered floating dialogs with focus/backdrop and closing through Escape or their close
-  button. Player-bar checks assert the new three-column layout:
+  drag-region bar; per-view checks verify the Library/Collection eyebrow, Collection title, and
+  search placeholder, the sort menu's radio state, rescan and keyboard shortcuts through the
+  application menu, and Settings/About opening as centered floating dialogs with focus/backdrop and
+  closing through Escape or their close button. Player-bar checks assert the new three-column layout:
   queue toggle in the right block, exactly five centered transport buttons, the time/seek/duration
   progress row, the 64px cover, the 420px card cap with a content-sized short card, and the heart +
   chevron action group at the card edge. Responsive checks at 900/760/620px assert the bar stays one

@@ -19,8 +19,9 @@ and components named below.
   (same font/size/color for the name, hyphen, and data) plus scan progress, and the centered scoped
   search box. The bar is the window drag region; the native caption buttons overlay the empty right
   column. Back/Forward live in the sidebar; the segmented view switcher is gone.
-- **Collection header** — shared `COLLECTION / <view>` heading with the icon-only sort menu, shown
-  only for Albums, Artists, Tracks, Favorites, and Recently played.
+- **Collection header** — shared `LIBRARY`/`COLLECTION` + view title heading with the icon-only sort
+  menu, shown only for Albums, Artists, Tracks, Favorites, and Recently played. The eyebrow follows
+  the sidebar section: Library for the first three, Collection for the latter two.
 - **Sidebar** — draggable `<aside>` with a brand row (logo mark + “Lyrix” wordmark and Back/Forward)
   and a `<nav aria-label="Library navigation">` rendered from the navigation registry: Library
   (Albums, Artists, Tracks), Collections (Favorites, Recently played), and a dynamic Playlists

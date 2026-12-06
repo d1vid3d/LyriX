@@ -38,9 +38,10 @@ font, size, weight, and color); the name is not styled as branding.
 
 Collection header: `--collection-header-padding`, `--collection-eyebrow-size`,
 `--collection-eyebrow-spacing`, `--collection-title-size`, and `--sort-button-size` size the shared
-heading above list views. The eyebrow is a small uppercase muted label, the title is the view
-heading, and the icon-only sort button sits at the right. The header is hidden for detail views and
-Now Playing. Favorites/Recently played keep only their status/action toolbar below it.
+heading above list views. The eyebrow is the sidebar section label (`Library` or `Collection`), the
+title is the view heading, and the icon-only sort button sits at the right. The header is hidden for
+detail views and Now Playing. Favorites/Recently played keep only their status/action toolbar below
+it.
 
 Sidebar geometry variables: `--sidebar-width` (live, default 224px), `--sidebar-min-width` (64px),
 `--sidebar-max-width` (360px), and the 6 px resizer column. The resizer draws a 1 px resting line and

@@ -266,7 +266,7 @@ function compareRecentMostPlayed(a: RecentItem, b: RecentItem): number {
 export const VIEWS: ViewDefinitions = {
   albums: {
     label: 'Albums',
-    eyebrow: 'Collection',
+    eyebrow: 'Library',
     searchPlaceholder: 'Search album…',
     defaultSort: 'title',
     sorts: {
@@ -278,7 +278,7 @@ export const VIEWS: ViewDefinitions = {
   },
   artists: {
     label: 'Artists',
-    eyebrow: 'Collection',
+    eyebrow: 'Library',
     searchPlaceholder: 'Search artist…',
     defaultSort: 'name',
     sorts: {
@@ -292,7 +292,7 @@ export const VIEWS: ViewDefinitions = {
   },
   tracks: {
     label: 'Tracks',
-    eyebrow: 'Collection',
+    eyebrow: 'Library',
     searchPlaceholder: 'Search track…',
     defaultSort: 'title',
     sorts: {

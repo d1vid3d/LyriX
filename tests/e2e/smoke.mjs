@@ -222,9 +222,9 @@ async function main(runner, ctx) {
   runner.step('app bar, collection header, sorting, and app pages')
   const albumHeader = await readState(cdp)
   runner.check(
-    'Collection header shows Albums above the grid',
+    'Collection header shows the Library section above Albums',
     !albumHeader.collection.hidden &&
-      albumHeader.collection.eyebrow === 'Collection' &&
+      albumHeader.collection.eyebrow === 'Library' &&
       albumHeader.collection.title === 'Albums',
     JSON.stringify(albumHeader.collection)
   )
@@ -246,11 +246,11 @@ async function main(runner, ctx) {
     'title'
   )
 
-  for (const [view, title, placeholder] of [
-    ['artists', 'Artists', 'Search artist…'],
-    ['tracks', 'Tracks', 'Search track…'],
-    ['favorites', 'Favorites', 'Search favorite…'],
-    ['recent', 'Recently played', 'Search recently played…']
+  for (const [view, section, title, placeholder] of [
+    ['artists', 'Library', 'Artists', 'Search artist…'],
+    ['tracks', 'Library', 'Tracks', 'Search track…'],
+    ['favorites', 'Collection', 'Favorites', 'Search favorite…'],
+    ['recent', 'Collection', 'Recently played', 'Search recently played…']
   ]) {
     await clickView(cdp, view)
     await cdp.waitFor(
@@ -258,6 +258,7 @@ async function main(runner, ctx) {
       `document.querySelector('#sidebar-nav [aria-current="page"]')?.dataset.view === ${JSON.stringify(view)}`
     )
     const state = await readState(cdp)
+    runner.equal(`${view} collection eyebrow`, state.collection.eyebrow, section)
     runner.equal(`${view} collection title`, state.collection.title, title)
     runner.equal(`${view} search placeholder`, state.searchPlaceholder, placeholder)
     runner.check(`${view} collection header is visible`, !state.collection.hidden)

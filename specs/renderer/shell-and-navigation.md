@@ -50,10 +50,11 @@ and no inner padding. Below `900px` the CSS forces the rail width and hides the 
 persisted width returns when the window grows. The sidebar's `<nav>` is its own vertical scroller.
 
 The shared Collection header (`#collection-header`) sits above the list views, shows the active
-view's eyebrow/title, and owns the icon-only sort menu. It is hidden for detail views and Now
-Playing. The app bar's left trigger opens the application menu: Open folder, Rescan library,
-Settings, Keyboard shortcuts, disabled Check for updates, and About LyriX. Settings/About open as
-floating modal dialogs over the current view; they are not navigation destinations.
+view's sidebar-section eyebrow (`Library` or `Collection`) and title, and owns the icon-only sort
+menu. It is hidden for detail views and Now Playing. The app bar's left trigger opens the application
+menu: Open folder, Rescan library, Settings, Keyboard shortcuts, disabled Check for updates, and
+About LyriX. Settings/About open as floating modal dialogs over the current view; they are not
+navigation destinations.
 
 The segmented view switcher is not part of the header anymore; the sidebar owns view selection.
 Back/Forward live in the sidebar top row and are the only navigation buttons. Detail views render no

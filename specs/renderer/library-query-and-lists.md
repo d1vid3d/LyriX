@@ -16,7 +16,8 @@ the tracks view.
 - `normalizeText` strips diacritics, lowercases, trims, and collapses whitespace.
 - `filterBySearch` requires **every** query word to appear in the item's precomputed `searchText`.
 - `VIEWS` is the registry for albums, artists, tracks, favorites, and recent:
-  - Each view has a label, Collection eyebrow, search placeholder, default sort, sort map, and item
+  - Each view has a label, sidebar-section eyebrow (`Library` for Albums/Artists/Tracks,
+    `Collection` for Favorites/Recently played), search placeholder, default sort, sort map, and item
     builder.
   - Albums: title, artist, year.
   - Artists: name, track count.

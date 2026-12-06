@@ -217,10 +217,10 @@ large cache and reused. Albums without art show a placeholder.
 ## Browsing, search and sorting
 
 The sidebar switches between **Albums**, **Artists**, **Tracks**, **Favorites** and **Recently
-played**. The main area shows a shared **COLLECTION / <view>** heading and an icon-only sort menu;
-the options depend on the view (albums: title/artist/year, artists: name/track count, tracks:
-title/artist/album). Sort order is remembered per view, and the active view and sorts are stored in
-`userData/settings.json`; the search text never is.
+played**. The main area shows a shared **LIBRARY** (or **COLLECTION** for Favorites/Recently played)
+heading and an icon-only sort menu; the options depend on the view (albums: title/artist/year,
+artists: name/track count, tracks: title/artist/album). Sort order is remembered per view, and the
+active view and sorts are stored in `userData/settings.json`; the search text never is.
 
 The app bar's centered search box is scoped to the active view and its placeholder follows the tab (`Search
 album…`, `Search track…`, and so on). Search is debounced by 150 ms and matched against precomputed
