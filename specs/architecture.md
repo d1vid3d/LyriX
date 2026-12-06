@@ -253,7 +253,8 @@ who-depends-on-whom, run `graphify query "<question>"`, `graphify path "<A>" "<B
 | `styles/lyrics.css` | Lyric + Now Playing styling. |
 | `styles/lyricSourceMenu.css` | Source chip/popover + translation toggle styling. |
 | `styles/contextMenu.css` | Floating context-menu styling. |
-| `styles/queuePanel.css` | Queue slide-over and drag-indicator styling. |
+| `styles/drag.css` | Shared queue/playlist drag ghost, row shift, and drop-settle animation. |
+| `styles/queuePanel.css` | Queue slide-over layout and row styling. |
 | `styles/toast.css` | Bottom-center toast region styling. |
 | `library/query.ts` | Pure view/sort/search registry. |
 | `library/artistTracks.ts` | Pure artist playback ordering. |
@@ -308,7 +309,8 @@ who-depends-on-whom, run `graphify query "<question>"`, `graphify path "<A>" "<B
 | `ui/lyricSourceMenu.ts` | Source chip/popover component. |
 | `ui/lyricSourceMenuView.ts` | Stateless popover body builder. |
 | `ui/translationToggle.ts` | Translation quick-toggle pill. |
-| `ui/virtualList.ts` | Fixed-row virtual scroller. |
+| `ui/virtualList.ts` | Fixed-row virtual scroller with an optional post-render hook. |
+| `ui/listDrag.ts` | Shared pointer drag-reorder controller: ghost, row shifts, auto-scroll, settle/cancel. |
 | `ui/contextMenu.ts` | Generic floating menu with ARIA, focus, positioning, and close rules. |
 | `ui/menuTrigger.ts` | Right-click and Shift+F10/Menu-key trigger wiring. |
 | `ui/queuePanel.ts` | Virtualized queue slide-over DOM, drag handling, focus, and context triggers. |

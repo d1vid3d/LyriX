@@ -911,40 +911,71 @@ async function main(runner, ctx) {
         clientY: y + 56
       })
     )
-    return { titles, sourceTitle: titles[2] }
+    return { titles, sourceTitle: titles[2], x, y: y + 56 }
   })()`)
   runner.check('drag starts from a Next up handle', dragStart !== null)
 
   await cdp.waitFor(
     'drag ghost follows the pointer',
-    `document.querySelectorAll('.queue-drag-ghost').length === 1`
+    `document.querySelectorAll('.list-drag-ghost').length === 1`
   )
   const dragVisuals = await cdp.evaluate(`(() => {
-    const ghost = document.querySelector('.queue-drag-ghost')
-    const shifted = [...document.querySelectorAll('#queue-scroll .queue-entry--shifted')]
+    const ghost = document.querySelector('.list-drag-ghost')
+    const panel = document.querySelector('#queue-panel')
+    const shifted = [...document.querySelectorAll('#queue-scroll .list-drag--shifted')]
+    const ghostStyle = ghost ? getComputedStyle(ghost) : null
     return {
       ghostTitle: ghost?.querySelector('.queue-entry-title')?.textContent ?? '',
       ghostHidden: ghost?.getAttribute('aria-hidden') ?? '',
-      hasSource: !!document.querySelector('#queue-scroll .queue-entry--source'),
+      ghostZ: ghostStyle ? Number(ghostStyle.zIndex) : 0,
+      panelZ: Number(getComputedStyle(panel).zIndex),
+      ghostOpacity: ghostStyle?.opacity ?? '',
+      hasSource: !!document.querySelector('#queue-scroll .list-drag--source'),
       shiftedCount: shifted.length,
-      shiftTransform: shifted[0] ? getComputedStyle(shifted[0]).transform : ''
+      shiftTransform: shifted[0] ? getComputedStyle(shifted[0]).transform : '',
+      insertionLines: document.querySelectorAll(
+        '.queue-insert-indicator, .playlist-insertion-indicator'
+      ).length
     }
   })()`)
   runner.equal('drag ghost mirrors the dragged row', dragVisuals.ghostTitle, dragStart?.sourceTitle)
   runner.equal('drag ghost is decorative', dragVisuals.ghostHidden, 'true')
+  runner.check(
+    'drag ghost renders above the queue panel',
+    dragVisuals.ghostZ > dragVisuals.panelZ && dragVisuals.ghostOpacity === '0.97',
+    JSON.stringify(dragVisuals)
+  )
   runner.check('dragged row leaves its slot', dragVisuals.hasSource)
   runner.check(
     'neighbouring row makes way with a transform',
     dragVisuals.shiftedCount >= 1 && dragVisuals.shiftTransform !== 'none',
     JSON.stringify(dragVisuals)
   )
+  runner.equal('queue drag shows no insertion line', dragVisuals.insertionLines, 0)
 
-  await cdp.evaluate(
-    `window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }))`
+  const queueSettling = await cdp.evaluate(`(() => {
+    window.dispatchEvent(
+      new PointerEvent('pointerup', {
+        bubbles: true,
+        pointerId: 1,
+        clientX: ${Math.round(dragStart?.x ?? 0)},
+        clientY: ${Math.round(dragStart?.y ?? 0)}
+      })
+    )
+    const ghost = document.querySelector('.list-drag-ghost')
+    return {
+      present: Boolean(ghost),
+      settling: ghost?.classList.contains('list-drag-ghost--settling') ?? false
+    }
+  })()`)
+  runner.check(
+    'queue drop settles the ghost instead of cutting it',
+    queueSettling.present && queueSettling.settling,
+    JSON.stringify(queueSettling)
   )
   await cdp.waitFor(
-    'drag ghost is removed',
-    `document.querySelectorAll('.queue-drag-ghost').length === 0`
+    'drag ghost is removed after the settle',
+    `document.querySelectorAll('.list-drag-ghost').length === 0`
   )
   const dragResult = await cdp.evaluate(`(() => {
     const upcoming = [...document.querySelectorAll('#queue-scroll .queue-entry')].filter(
@@ -957,8 +988,8 @@ async function main(runner, ctx) {
         (row) => row.querySelector('.queue-entry-title')?.textContent ?? ''
       ),
       leftovers:
-        document.querySelectorAll('#queue-scroll .queue-entry--shifted').length +
-        document.querySelectorAll('#queue-scroll .queue-entry--source').length
+        document.querySelectorAll('#queue-scroll .list-drag--shifted').length +
+        document.querySelectorAll('#queue-scroll .list-drag--source').length
     }
   })()`)
   runner.check(
@@ -1897,6 +1928,117 @@ async function main(runner, ctx) {
     `document.querySelector('#now-title').textContent === ${JSON.stringify(playlistTrackData.otherTitle)} &&
       document.querySelector('#playlist-scroll .track-row.playing .track-row-title')?.textContent === ${JSON.stringify(playlistTrackData.otherTitle)}`
   )
+
+  runner.step('playlist drag reorder uses the shared animation')
+  const playlistDragStart = await cdp.evaluate(`(() => {
+    const rows = [...document.querySelectorAll('#playlist-scroll .track-row-wrap--playlist')]
+    const titles = rows.map((row) => row.querySelector('.track-row-title')?.textContent ?? '')
+    const source = rows[1]
+    const handle = source?.querySelector('.playlist-drag-handle')
+    if (!source || !handle) return null
+    const rect = handle.getBoundingClientRect()
+    const x = Math.round(rect.left + rect.width / 2)
+    const y = Math.round(rect.top + rect.height / 2)
+    handle.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 2,
+        isPrimary: true,
+        button: 0,
+        buttons: 1,
+        clientX: x,
+        clientY: y
+      })
+    )
+    window.dispatchEvent(
+      new PointerEvent('pointermove', {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 2,
+        isPrimary: true,
+        buttons: 1,
+        clientX: x,
+        clientY: y - 80
+      })
+    )
+    return { titles, sourceTitle: titles[1], x, y: y - 80 }
+  })()`)
+  runner.check('playlist drag starts from the row handle', playlistDragStart !== null)
+
+  await cdp.waitFor(
+    'playlist drag ghost follows the pointer',
+    `document.querySelectorAll('.list-drag-ghost').length === 1`
+  )
+  const playlistVisuals = await cdp.evaluate(`(() => {
+    const ghost = document.querySelector('.list-drag-ghost')
+    const shifted = [...document.querySelectorAll('#playlist-scroll .list-drag--shifted')]
+    return {
+      ghostTitle: ghost?.querySelector('.track-row-title')?.textContent ?? '',
+      ghostZ: ghost ? Number(getComputedStyle(ghost).zIndex) : 0,
+      hasSource: !!document.querySelector('#playlist-scroll .list-drag--source'),
+      shiftedCount: shifted.length,
+      shiftTransform: shifted[0] ? getComputedStyle(shifted[0]).transform : '',
+      insertionLines: document.querySelectorAll(
+        '.queue-insert-indicator, .playlist-insertion-indicator'
+      ).length
+    }
+  })()`)
+  runner.equal(
+    'playlist ghost mirrors the dragged row',
+    playlistVisuals.ghostTitle,
+    playlistDragStart?.sourceTitle
+  )
+  runner.check(
+    'playlist rows make way while dragging',
+    playlistVisuals.hasSource &&
+      playlistVisuals.shiftedCount >= 1 &&
+      playlistVisuals.shiftTransform !== 'none' &&
+      playlistVisuals.ghostZ > 0,
+    JSON.stringify(playlistVisuals)
+  )
+  runner.equal('playlist drag shows no insertion line', playlistVisuals.insertionLines, 0)
+
+  const playlistSettling = await cdp.evaluate(`(() => {
+    window.dispatchEvent(
+      new PointerEvent('pointerup', {
+        bubbles: true,
+        pointerId: 2,
+        clientX: ${Math.round(playlistDragStart?.x ?? 0)},
+        clientY: ${Math.round(playlistDragStart?.y ?? 0)}
+      })
+    )
+    const ghost = document.querySelector('.list-drag-ghost')
+    return {
+      present: Boolean(ghost),
+      settling: ghost?.classList.contains('list-drag-ghost--settling') ?? false
+    }
+  })()`)
+  runner.check(
+    'playlist drop settles the row instead of cutting it',
+    playlistSettling.present && playlistSettling.settling,
+    JSON.stringify(playlistSettling)
+  )
+  await cdp.waitFor(
+    'playlist drag ghost is removed after the settle',
+    `document.querySelectorAll('.list-drag-ghost').length === 0`
+  )
+  const playlistAfterDrag = await cdp.evaluate(`(() => {
+    const rows = [...document.querySelectorAll('#playlist-scroll .track-row-wrap--playlist')]
+    return {
+      titles: rows.map((row) => row.querySelector('.track-row-title')?.textContent ?? ''),
+      leftovers:
+        document.querySelectorAll('#playlist-scroll .list-drag--shifted').length +
+        document.querySelectorAll('#playlist-scroll .list-drag--source').length
+    }
+  })()`)
+  runner.check(
+    'playlist drop swaps the rows',
+    playlistAfterDrag.titles[0] === playlistDragStart?.titles[1] &&
+      playlistAfterDrag.titles[1] === playlistDragStart?.titles[0],
+    JSON.stringify({ before: playlistDragStart?.titles, after: playlistAfterDrag.titles })
+  )
+  runner.equal('playlist drag classes clear after the drop', playlistAfterDrag.leftovers, 0)
 
   // The native image picker is not driveable over CDP, so seed the portable cover files and let a
   // rescan exercise the summary reload, media protocol, header, and sidebar thumbnail.

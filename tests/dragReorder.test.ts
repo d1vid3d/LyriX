@@ -3,10 +3,10 @@ import {
   autoScrollDirection,
   dragRowShift,
   dropHoleSlot,
-  insertionIndicatorTop,
   keyboardMoveTarget,
   moveDestinationForSlot,
   rowGapAtPointer,
+  rowTopOffset,
   upcomingSlotFromGap
 } from '../src/renderer/queue/dragReorder'
 
@@ -101,11 +101,11 @@ describe('autoScrollDirection', () => {
   })
 })
 
-describe('insertionIndicatorTop', () => {
-  it('uses the row gap and height', () => {
-    expect(insertionIndicatorTop(0, 56)).toBe(0)
-    expect(insertionIndicatorTop(3, 56)).toBe(168)
-    expect(insertionIndicatorTop(-2, 56)).toBe(0)
+describe('rowTopOffset', () => {
+  it('uses the row index and height', () => {
+    expect(rowTopOffset(0, 56)).toBe(0)
+    expect(rowTopOffset(3, 56)).toBe(168)
+    expect(rowTopOffset(-2, 56)).toBe(0)
   })
 })
 

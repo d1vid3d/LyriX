@@ -134,9 +134,9 @@ listener; component-local keys are listed separately. The full table and matchin
 | `Delete`/`Backspace` on a queue row | Remove a non-current entry. |
 | `ArrowUp`/`ArrowDown` in the queue panel | Move entry focus; `Home`/`End` jump to the ends. |
 | `Alt+ArrowUp`/`Alt+ArrowDown` on a Next up row | Move the entry one slot. |
-| Drag a Next up row's handle | Reorder with an insertion indicator and edge auto-scroll; `Escape` cancels. |
+| Drag a Next up row's handle | Reorder with a floating row clone, a shifting drop gap, and edge auto-scroll; `Escape` cancels. |
 | `Alt+ArrowUp`/`Alt+ArrowDown` on a playlist row | Move the row one slot (disabled while filtering or read-only). |
-| Drag a playlist row's handle | Reorder with an insertion indicator; `Escape` cancels. |
+| Drag a playlist row's handle | Reorder with the same floating clone and drop animation; `Escape` cancels. |
 | Double-click/Enter on a playlist row | Play that row from the visible list. |
 | `Delete`/`Backspace` on a playlist row | Remove it from the playlist. |
 | Drag the sidebar separator | Resize from the 64 px rail to 360 px; crossing below 184 px collapses instantly to the rail while the drag continues. |
@@ -187,8 +187,8 @@ listener; component-local keys are listed separately. The full table and matchin
   modal/focus contract.
 - The Record-history toggle uses `aria-pressed` and a state-driven label.
 - The queue panel is a `role="list"`; entry rows are list items, `aria-current="true"` marks the
-  playing entry, the History header is a disclosure button with `aria-expanded`, and the insertion
-  indicator is decorative.
+  playing entry, the History header is a disclosure button with `aria-expanded`, and the drag clone
+  is decorative.
 - Context menus use `role="menu"`/`role="menuitem"`, skip disabled items while roving focus, and set
   `disabled` + `aria-disabled="true"`; separators use `role="separator"`.
 - Toasts live in an `aria-live="polite"`/`aria-atomic="true"` region, are non-focusable, and never

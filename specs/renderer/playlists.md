@@ -90,9 +90,10 @@ persisted as `lastView`.
   `{ kind: 'playlist', label: name }`; double-click/Enter starts the clicked row. The playing row
   highlight follows queue/track changes while the playlist stays open.
 - Drag and keyboard reorder reuse `dragReorder.ts` helpers (`rowGapAtPointer`, `dropHoleSlot`,
-  `dragRowShift`, `reorderTarget`). Dragging uses the same queue-panel pattern: a fixed clone follows
-  the pointer, the source row is hidden, other rows shift with the `140ms` transform transition, and
-  an insertion indicator marks the drop gap. Delete/Backspace removes the focused row.
+  `dragRowShift`, `reorderTarget`). Dragging uses the shared `ListDragController` and `styles/drag.css`:
+  a fixed clone follows the pointer, the source row is hidden, other rows shift with the 150ms
+  transform transition, and the clone settles into the drop slot on release. There is no insertion
+  line, and edge auto-scroll matches the queue panel. Delete/Backspace removes the focused row.
 - Empty text is “This playlist is empty. Use Add to playlist to add tracks.” with “No results.”
   while filtering.
 - Deleting a playlist uses the existing confirmation dialog; it affects only playlist data.

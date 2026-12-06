@@ -292,55 +292,10 @@
   text-align: center;
 }
 
-.queue-insert-indicator {
-  position: absolute;
-  top: var(--queue-panel-insert-top);
-  right: 10px;
-  left: 10px;
-  z-index: 2;
-  height: 2px;
-  background: var(--mist);
-  pointer-events: none;
-}
-
-.queue-panel--dragging .queue-entry:hover {
+.list-drag--active .queue-entry:hover {
   background: transparent;
 }
 
-.queue-panel--dragging .queue-entry {
-  transition: transform 0.15s ease;
-  will-change: transform;
-}
-
-.queue-entry--shifted {
-  transform: translateY(var(--queue-panel-row-shift));
-}
-
-.queue-entry--source {
-  opacity: 0;
-}
-
-.queue-drag-ghost {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 40;
-  width: var(--queue-panel-drag-width);
-  height: 56px;
-  overflow: hidden;
-  border-radius: var(--radius-8);
-  background: var(--ink);
-  box-shadow: var(--panel-stack);
-  transform: translate3d(var(--queue-panel-drag-x), var(--queue-panel-drag-y), 0);
-  pointer-events: none;
-  opacity: 0.97;
-}
-
-.queue-panel--dragging .queue-entry--current:hover {
+.list-drag--active .queue-entry--current:hover {
   background: var(--obsidian);
-}
-
-body.is-reordering {
-  cursor: grabbing;
-  user-select: none;
 }

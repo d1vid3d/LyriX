@@ -120,11 +120,13 @@ npm run test:e2e:visual # CSS/visual CDP suite
 | `src/renderer/ui/contextMenu.ts` | Generic floating menu with ARIA, roving focus, edge positioning and close rules. |
 | `src/renderer/ui/menuTrigger.ts` | Right-click and Shift+F10/Menu-key trigger wiring. |
 | `src/renderer/ui/queuePanel.ts` | Virtualized queue slide-over DOM, drag reordering, focus and context triggers. |
+| `src/renderer/ui/listDrag.ts` | Shared queue/playlist drag ghost, row-shift, auto-scroll and drop-settle controller. |
 | `src/renderer/ui/toast.ts` | Single non-blocking status toast with auto-dismiss. |
 | `src/renderer/styles/lyrics.css` | Lyric and translation colors, sizes, transitions, progress fill and Now Playing layout. |
 | `src/renderer/styles/lyricSourceMenu.css` | Source chip/popover, translation section and quick-toggle styling, with restyle variables at the top. |
 | `src/renderer/styles/contextMenu.css` | Context-menu surface, item, separator and focus styling. |
-| `src/renderer/styles/queuePanel.css` | Queue slide-over, row grid, drag handle, current/history and insertion-indicator styling. |
+| `src/renderer/styles/queuePanel.css` | Queue slide-over, row grid, drag handle and current/history styling. |
+| `src/renderer/styles/drag.css` | Shared drag ghost, source/shift row and drop-settle animation. |
 | `src/renderer/styles/toast.css` | Bottom-center toast region and pill styling. |
 | `src/renderer/src/queuePanelController.ts` | Queue-panel model, queue mutations and playback intents. |
 | `src/renderer/src/shellFeatures.ts` | Wires shortcut commands/layers, session tracking and Media Session with injected dependencies. |
@@ -149,7 +151,7 @@ npm run test:e2e:visual # CSS/visual CDP suite
 | `tests/lyricSources.test.ts` | Vitest coverage for saved/auto selection, preference order, usability rules and translation selection. |
 | `tests/queue.test.ts` | Vitest coverage for queue start/advance/previous, shuffle/repeat, insertion order, remove/move/jump, snapshots, subscriptions and reconcile. |
 | `tests/queuePanelModel.test.ts` | Vitest coverage for queue-panel rows, sections, counts/duration, history collapse, empty state and drag/remove affordances. |
-| `tests/dragReorder.test.ts` | Vitest coverage for pointer row gaps, post-removal destinations, keyboard bounds, auto-scroll and insertion offsets. |
+| `tests/dragReorder.test.ts` | Vitest coverage for pointer row gaps, post-removal destinations, keyboard bounds, auto-scroll and row-top offsets. |
 | `tests/contextMenuModels.test.ts` | Vitest coverage for exact menu labels, pluralized counts, payloads, separators and disabled queue-row actions. |
 | `tests/contextActions.test.ts` | Vitest coverage for play/queue dispatch, empty-queue fallback, navigation misses, reveal failure and queue-row actions. |
 | `tests/toastMessages.test.ts` | Vitest coverage for exact toast strings, pluralization and title truncation. |
@@ -364,8 +366,9 @@ showing the queue context and total time, save/clear/close icon actions, the cur
 up**, and a
 collapsed **History** section. The list is virtualized, so very long queues stay smooth. Double-click
 or press **Enter** on a row to play it; use a row's remove button, **Delete** or **Backspace** to drop
-an upcoming entry. Drag a **Next up** row by its handle (or press **Alt+Up/Down**) to reorder it; an
-mist insertion line shows where it will land, dragging near an edge scrolls, and **Escape** cancels. The
+an upcoming entry. Drag a **Next up** row by its handle (or press **Alt+Up/Down**) to reorder it; a
+floating clone follows the pointer while the other rows shift to open the gap, and the clone settles
+into place on release. Dragging near an edge scrolls, and **Escape** cancels. The
 current entry cannot be removed or moved. **Escape** closes an open menu first, then the queue panel,
 then Now Playing, then clears search.
 

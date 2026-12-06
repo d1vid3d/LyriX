@@ -79,23 +79,24 @@ Interactions:
 - `ArrowUp`/`ArrowDown` move row focus, `Home`/`End` jump to the first/last entry.
 - `Alt+ArrowUp`/`Alt+ArrowDown` moves a `Next up` entry one slot; moves stop at the current entry and
   the end of the queue.
-- Dragging starts only from the handle of a `Next up` row. The row is cloned into a fixed
-  `queue-drag-ghost` that follows the pointer (decorative, `aria-hidden`, no pointer events), while
-  the source row keeps its layout space but is hidden. `dragReorder.ts` maps the pointer to an
-  insertion slot; every intervening upcoming row shifts one row up or down with a short CSS transform
-  transition, so the drop hole opens where the row will land. The insertion line marks the top of
-  that hole. Dragging near the top/bottom edge auto-scrolls, and freshly rendered rows reapply the
-  same shift state. `Escape` or `pointercancel` cancels without committing; `pointerup` removes the
-  ghost and commits through the controller. The destination is computed for the post-removal list
-  before `queue.move`.
+- Dragging starts only from the handle of a `Next up` row. The shared `ListDragController` clones the
+  row into a fixed `list-drag-ghost` above the panel (decorative, `aria-hidden`, no pointer events)
+  and hides the source row. `dragReorder.ts` maps the pointer to an insertion slot; every intervening
+  upcoming row shifts one row with a short CSS transform transition, opening the drop gap. There is
+  no separate insertion line. Dragging near the top/bottom edge auto-scrolls, and freshly rendered
+  rows reapply the same source/shift state. `Escape`/`pointercancel` settles the clone back to its
+  source without committing; `pointerup` commits through the controller and settles the clone into
+  the final drop row before removing it.
 - Only one panel is open; the toggle button and `Q` (when no text input has focus and no floating
   menu is open) both toggle it.
 
 ## Styling and accessibility
 
-`styles/queuePanel.css` defines the panel width, z-index, row grid, drag handle, current/history
-states, section headers, empty row, and insertion indicator. Dynamic indicator position uses the
-`--queue-panel-insert-top` custom property; no visual inline styles are set elsewhere. Rows are a
+`styles/drag.css` owns the shared reorder animation: the fixed `list-drag-ghost`, the hidden
+`list-drag--source` row, the 150ms `list-drag--shifted` transform, and the 180ms drop settle. The
+ghost sits above the queue layer via `calc(var(--z-queue) + 1)`. `styles/queuePanel.css` defines the
+panel width, z-index, row grid, drag handle, current/history states, section headers, and empty row.
+No visual inline drag styles are set outside the shared custom properties. Rows are a
 `role="list"` with entry rows as list items, section headers as presentational rows, and the History
 header as a disclosure button with `aria-expanded`. The player-bar toggle uses an inline SVG icon,
 `aria-label="Queue"`, and synchronized `aria-pressed`/`aria-expanded`.

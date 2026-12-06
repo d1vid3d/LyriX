@@ -84,9 +84,9 @@ export function autoScrollDirection(
   return 0
 }
 
-/** Absolute content offset for the insertion indicator. */
-export function insertionIndicatorTop(rowGap: number, rowHeight: number): number {
-  return Math.max(0, rowGap) * rowHeight
+/** Absolute content offset for a row index. */
+export function rowTopOffset(rowIndex: number, rowHeight: number): number {
+  return Math.max(0, rowIndex) * rowHeight
 }
 
 /**

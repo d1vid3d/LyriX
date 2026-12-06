@@ -110,7 +110,8 @@ The exact item contract and close rules are in
 2. Add the queue intent to `QueuePanelController` so it calls the queue API, then refresh through the
    existing snapshot subscription.
 3. Put pure geometry (pointer slot, move destination, bounds) in `src/renderer/queue/dragReorder.ts`
-   and unit-test it; keep the DOM wiring in `src/renderer/ui/queuePanel.ts`.
+   and unit-test it; keep the shared DOM drag wiring in `src/renderer/ui/listDrag.ts` and the
+   list-specific rows in `src/renderer/ui/queuePanel.ts` / `playlists/playlistList.ts`.
 
 Queue semantics themselves are owned by [renderer/playback.md](renderer/playback.md); do not duplicate
 them in the panel. The full interaction contract is in

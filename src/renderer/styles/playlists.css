@@ -202,6 +202,14 @@
   background: var(--obsidian);
 }
 
+.list-drag--active .track-row-wrap--playlist:hover {
+  background: transparent;
+}
+
+.list-drag--active .track-row-wrap--playlist:has(.track-row.playing) {
+  background: var(--obsidian);
+}
+
 .track-row-wrap--playlist .track-row {
   flex: 1;
   grid-template-columns:
@@ -267,51 +275,6 @@
 
 .track-row-wrap--missing {
   opacity: 0.55;
-}
-
-.playlist-list--dragging .track-row-wrap {
-  transition: transform 0.15s ease;
-  will-change: transform;
-}
-
-.playlist-row--shifted {
-  transform: translateY(var(--playlist-row-shift));
-}
-
-.playlist-row--source {
-  opacity: 0;
-}
-
-.playlist-drag-ghost {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 40;
-  width: var(--playlist-drag-width);
-  height: var(--playlist-row-height);
-  overflow: hidden;
-  border-radius: var(--radius-8);
-  background: var(--ink);
-  box-shadow: var(--panel-stack);
-  transform: translate3d(var(--playlist-drag-x), var(--playlist-drag-y), 0);
-  pointer-events: none;
-  opacity: 0.97;
-}
-
-.playlist-insertion-indicator {
-  position: absolute;
-  top: 0;
-  right: 12px;
-  left: 12px;
-  z-index: 5;
-  height: 2px;
-  background: var(--mist);
-  transform: translateY(var(--playlist-insert-top));
-  pointer-events: none;
-}
-
-.playlist-list--dragging {
-  user-select: none;
 }
 
 /* Shared playlist dialogs */

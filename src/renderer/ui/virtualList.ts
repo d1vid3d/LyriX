@@ -5,6 +5,8 @@ export interface VirtualListOptions<T> {
   /** Optional sticky header kept above the virtual spacer (e.g. track column labels). */
   header?: HTMLElement
   renderRow(item: T, index: number): HTMLElement
+  /** Called after the rendered window is replaced (e.g. to reapply live drag state). */
+  onRender?(): void
 }
 
 export interface SetItemsOptions {
@@ -21,6 +23,7 @@ export class VirtualList<T> {
   private readonly rowHeight: number
   private readonly overscan: number
   private readonly renderRow: (item: T, index: number) => HTMLElement
+  private readonly onRender: (() => void) | null
   private readonly spacer: HTMLDivElement
   private readonly windowElement: HTMLDivElement
   private readonly resizeObserver: ResizeObserver | null
@@ -34,6 +37,7 @@ export class VirtualList<T> {
     this.rowHeight = options.rowHeight
     this.overscan = options.overscan ?? 4
     this.renderRow = options.renderRow
+    this.onRender = options.onRender ?? null
 
     this.spacer = document.createElement('div')
     this.spacer.className = 'virtual-list-spacer'
@@ -120,5 +124,6 @@ export class VirtualList<T> {
       fragment.append(row)
     }
     this.windowElement.replaceChildren(fragment)
+    this.onRender?.()
   }
 }

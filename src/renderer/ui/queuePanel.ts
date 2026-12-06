@@ -1,16 +1,10 @@
 import type { QueuePanelEntryRow, QueuePanelModel, QueuePanelRow } from '../queue/queuePanelModel'
 import { QUEUE_PANEL_ROW_HEIGHT } from '../queue/queuePanelModel'
-import {
-  autoScrollDirection,
-  dragRowShift,
-  dropHoleSlot,
-  insertionIndicatorTop,
-  rowGapAtPointer,
-  upcomingSlotFromGap
-} from '../queue/dragReorder'
+import { dropHoleSlot, upcomingSlotFromGap } from '../queue/dragReorder'
 import { smallCoverUrl } from '../src/format'
 import { createFavoriteButton } from './favoriteButton'
 import { createIcon } from './icons'
+import { LIST_DRAG_ROW_CLASS, ListDragController } from './listDrag'
 import type { MenuPosition } from './contextMenu'
 import { attachMenuTrigger } from './menuTrigger'
 import { VirtualList } from './virtualList'
@@ -40,21 +34,6 @@ export interface QueuePanelCallbacks {
   onToggleFavorite?(trackId: string): void
 }
 
-interface DragState {
-  entryId: string
-  slot: number
-  pointerY: number
-  /** The row left in place (hidden) while the clone follows the pointer. */
-  sourceRow: HTMLElement
-  /** Floating clone that follows the pointer. */
-  ghost: HTMLElement
-  grabOffsetY: number
-  left: number
-}
-
-const AUTO_SCROLL_EDGE = 28
-const AUTO_SCROLL_STEP = 14
-
 /**
  * Virtualized queue slide-over. It renders a pure `QueuePanelModel` and emits intents; the
  * controller owns queue mutations and playback.
@@ -63,12 +42,10 @@ export class QueuePanel {
   private readonly elements: QueuePanelElements
   private readonly callbacks: QueuePanelCallbacks
   private readonly virtualList: VirtualList<QueuePanelRow>
-  private readonly insertion: HTMLDivElement
   private model: QueuePanelModel | null = null
   private openState = false
   private restoreFocusElement: HTMLElement | null = null
-  private drag: DragState | null = null
-  private autoScrollFrame: number | null = null
+  private drag: ListDragController | null = null
 
   constructor(elements: QueuePanelElements, callbacks: QueuePanelCallbacks) {
     this.elements = elements
@@ -79,13 +56,9 @@ export class QueuePanel {
       container: elements.scroll,
       rowHeight: QUEUE_PANEL_ROW_HEIGHT,
       overscan: 6,
-      renderRow: (row) => this.createRow(row)
+      renderRow: (row) => this.createRow(row),
+      onRender: () => this.drag?.refresh()
     })
-
-    this.insertion = document.createElement('div')
-    this.insertion.className = 'queue-insert-indicator'
-    this.insertion.hidden = true
-    elements.scroll.append(this.insertion)
 
     elements.closeButton.addEventListener('click', () => this.callbacks.onClose())
     elements.clearButton.addEventListener('click', () => this.callbacks.onClear())
@@ -124,7 +97,7 @@ export class QueuePanel {
   close(): void {
     if (!this.openState) return
 
-    this.cancelDrag()
+    this.drag?.destroy()
     this.openState = false
     this.elements.panel.classList.remove('queue-panel--open')
     this.elements.panel.hidden = true
@@ -149,9 +122,8 @@ export class QueuePanel {
   }
 
   destroy(): void {
-    this.cancelDrag()
+    this.drag?.destroy()
     this.virtualList.destroy()
-    this.insertion.remove()
   }
 
   private applyHeader(model: QueuePanelModel): void {
@@ -283,6 +255,7 @@ export class QueuePanel {
   private createEntryRow(row: QueuePanelEntryRow): HTMLElement {
     const element = document.createElement('div')
     element.className = 'queue-row queue-entry'
+    element.classList.add(LIST_DRAG_ROW_CLASS)
     element.dataset.entryId = row.entryId
     element.tabIndex = -1
     element.setAttribute('role', 'listitem')
@@ -352,7 +325,6 @@ export class QueuePanel {
     element.addEventListener('dblclick', () => this.callbacks.onPlayEntry(row.entryId))
     element.addEventListener('keydown', (event) => this.handleRowKeydown(event, row, element))
     attachMenuTrigger(element, (position) => this.callbacks.onOpenMenu(row, position))
-    this.applyDragRowState(element, row.entryId)
     return element
   }
 
@@ -403,226 +375,49 @@ export class QueuePanel {
   }
 
   private startDrag(event: PointerEvent, row: QueuePanelEntryRow, element: HTMLElement): void {
-    if (event.button !== 0 || !row.canDrag || !this.model) return
-
-    event.preventDefault()
-    event.stopPropagation()
-
-    const rect = element.getBoundingClientRect()
-    const ghost = element.cloneNode(true) as HTMLElement
-    ghost.classList.add('queue-drag-ghost')
-    ghost.classList.remove('queue-entry--current')
-    ghost.removeAttribute('data-entry-id')
-    ghost.removeAttribute('tabindex')
-    ghost.removeAttribute('aria-current')
-    ghost.setAttribute('aria-hidden', 'true')
-    ghost.style.setProperty('--queue-panel-drag-width', `${rect.width}px`)
-    document.body.append(ghost)
-
-    element.classList.add('queue-entry--source')
-
-    this.drag = {
-      entryId: row.entryId,
-      slot: Math.max(0, this.model.upcomingEntryIds.indexOf(row.entryId)),
-      pointerY: event.clientY,
-      sourceRow: element,
-      ghost,
-      grabOffsetY: event.clientY - rect.top,
-      left: rect.left
-    }
-
-    this.elements.panel.classList.add('queue-panel--dragging')
-    document.body.classList.add('is-reordering')
-    window.addEventListener('pointermove', this.handleDragMove, { passive: false })
-    window.addEventListener('pointerup', this.handleDragEnd)
-    window.addEventListener('pointercancel', this.handleDragCancel)
-    window.addEventListener('keydown', this.handleDragKeydown, true)
-
-    this.positionGhost()
-    this.renderInsertionIndicator()
-    this.autoScrollFrame = requestAnimationFrame(this.tickAutoScroll)
-  }
-
-  private readonly handleDragMove = (event: PointerEvent): void => {
-    if (!this.drag) return
-    event.preventDefault()
-    this.drag.pointerY = event.clientY
-    this.positionGhost()
-    this.updateDragSlot()
-  }
-
-  private positionGhost(): void {
-    const drag = this.drag
-    if (!drag) return
-
-    drag.ghost.style.setProperty('--queue-panel-drag-x', `${drag.left}px`)
-    drag.ghost.style.setProperty('--queue-panel-drag-y', `${drag.pointerY - drag.grabOffsetY}px`)
-  }
-
-  private readonly handleDragEnd = (): void => {
-    this.finishDrag(true)
-  }
-
-  private readonly handleDragCancel = (): void => {
-    this.finishDrag(false)
-  }
-
-  private readonly handleDragKeydown = (event: KeyboardEvent): void => {
-    if (!this.drag || event.key !== 'Escape') return
-    event.preventDefault()
-    event.stopPropagation()
-    this.cancelDrag()
-  }
-
-  private readonly tickAutoScroll = (): void => {
-    if (!this.drag) {
-      this.autoScrollFrame = null
-      return
-    }
-
-    const scroller = this.elements.scroll
-    const rect = scroller.getBoundingClientRect()
-    const direction = autoScrollDirection(
-      this.drag.pointerY,
-      rect.top,
-      rect.bottom,
-      AUTO_SCROLL_EDGE
-    )
-
-    if (direction !== 0) {
-      const before = scroller.scrollTop
-      scroller.scrollTop = before + direction * AUTO_SCROLL_STEP
-      if (scroller.scrollTop !== before) this.updateDragSlot()
-    }
-
-    this.autoScrollFrame = requestAnimationFrame(this.tickAutoScroll)
-  }
-
-  private updateDragSlot(): void {
-    const model = this.model
-    const drag = this.drag
-    if (!model || !drag) return
-
-    const rect = this.elements.scroll.getBoundingClientRect()
-    const gap = rowGapAtPointer({
-      pointerY: drag.pointerY,
-      listTop: rect.top,
-      scrollTop: this.elements.scroll.scrollTop,
-      rowHeight: QUEUE_PANEL_ROW_HEIGHT,
-      rowCount: model.rows.length
-    })
-
-    drag.slot = upcomingSlotFromGap(gap, model.upcomingStartRow, model.upcomingRowCount)
-    this.applyRowShifts()
-    this.renderInsertionIndicator()
-  }
-
-  /** Shifts rendered upcoming rows to open a hole at the current drop position. */
-  private applyRowShifts(): void {
-    const model = this.model
-    const drag = this.drag
-    if (!model || !drag) return
-
-    const upcoming = model.upcomingEntryIds
-    const sourceSlot = upcoming.indexOf(drag.entryId)
+    if (event.button !== 0 || !row.canDrag || !this.model || this.drag) return
+    const sourceSlot = this.model.upcomingEntryIds.indexOf(row.entryId)
     if (sourceSlot < 0) return
 
-    const slots = new Map(upcoming.map((id, index) => [id, index]))
-    for (const element of this.elements.scroll.querySelectorAll<HTMLElement>('.queue-entry')) {
-      const entryId = element.dataset.entryId
-      if (!entryId || entryId === drag.entryId) continue
+    event.preventDefault()
+    event.stopPropagation()
 
-      const index = slots.get(entryId)
-      if (index === undefined) continue
-      this.applyRowShift(element, index, sourceSlot, drag.slot)
-    }
+    this.drag = new ListDragController({
+      scroller: this.elements.scroll,
+      source: element,
+      sourceSlot,
+      rowCount: this.model.rows.length,
+      rowHeight: QUEUE_PANEL_ROW_HEIGHT,
+      rowSelector: '.queue-entry[data-entry-id]',
+      pointerY: event.clientY,
+      autoScroll: true,
+      gapToSlot: (gap) => {
+        const model = this.model
+        return model ? upcomingSlotFromGap(gap, model.upcomingStartRow, model.upcomingRowCount) : 0
+      },
+      rowSlot: (visibleRow) => {
+        const entryId = visibleRow.dataset.entryId
+        const model = this.model
+        const index = entryId && model ? model.upcomingEntryIds.indexOf(entryId) : -1
+        return index >= 0 ? index : null
+      },
+      dropRowIndex: (slot) => {
+        const model = this.model
+        if (!model) return 0
+        return model.upcomingStartRow + dropHoleSlot(sourceSlot, slot)
+      },
+      findSourceRow: () => this.findRow(row.entryId),
+      commit: (slot) => this.callbacks.onReorderEntry(row.entryId, slot),
+      onDestroy: () => {
+        this.drag = null
+      }
+    })
   }
 
-  private applyRowShift(
-    element: HTMLElement,
-    index: number,
-    sourceSlot: number,
-    targetSlot: number
-  ): void {
-    const shift = dragRowShift(index, sourceSlot, targetSlot)
-    if (shift === 0) {
-      element.classList.remove('queue-entry--shifted')
-      element.style.removeProperty('--queue-panel-row-shift')
-      return
-    }
-
-    element.style.setProperty('--queue-panel-row-shift', `${shift * QUEUE_PANEL_ROW_HEIGHT}px`)
-    element.classList.add('queue-entry--shifted')
-  }
-
-  /** Reapplies the live drag visuals when auto-scroll renders fresh rows. */
-  private applyDragRowState(element: HTMLElement, entryId: string): void {
-    const model = this.model
-    const drag = this.drag
-    if (!model || !drag) return
-
-    if (entryId === drag.entryId) {
-      element.classList.add('queue-entry--source')
-      return
-    }
-
-    const upcoming = model.upcomingEntryIds
-    const sourceSlot = upcoming.indexOf(drag.entryId)
-    const index = upcoming.indexOf(entryId)
-    if (sourceSlot < 0 || index < 0) return
-    this.applyRowShift(element, index, sourceSlot, drag.slot)
-  }
-
-  private renderInsertionIndicator(): void {
-    const model = this.model
-    const drag = this.drag
-    if (!model || !drag) return
-
-    const sourceSlot = model.upcomingEntryIds.indexOf(drag.entryId)
-    const visualSlot = sourceSlot < 0 ? drag.slot : dropHoleSlot(sourceSlot, drag.slot)
-    const rowGap = model.upcomingStartRow + visualSlot
-    this.insertion.style.setProperty(
-      '--queue-insert-top',
-      `${insertionIndicatorTop(rowGap, QUEUE_PANEL_ROW_HEIGHT)}px`
+  private findRow(entryId: string): HTMLElement | null {
+    return this.elements.scroll.querySelector<HTMLElement>(
+      `.queue-entry[data-entry-id="${CSS.escape(entryId)}"]`
     )
-    this.insertion.hidden = false
-  }
-
-  private finishDrag(commit: boolean): void {
-    const drag = this.drag
-    this.cleanupDrag()
-    if (commit && drag) this.callbacks.onReorderEntry(drag.entryId, drag.slot)
-  }
-
-  private cancelDrag(): void {
-    this.finishDrag(false)
-  }
-
-  private cleanupDrag(): void {
-    const drag = this.drag
-    this.drag = null
-    if (this.autoScrollFrame !== null) {
-      cancelAnimationFrame(this.autoScrollFrame)
-      this.autoScrollFrame = null
-    }
-
-    window.removeEventListener('pointermove', this.handleDragMove)
-    window.removeEventListener('pointerup', this.handleDragEnd)
-    window.removeEventListener('pointercancel', this.handleDragCancel)
-    window.removeEventListener('keydown', this.handleDragKeydown, true)
-
-    drag?.ghost.remove()
-    drag?.sourceRow.classList.remove('queue-entry--source')
-    for (const element of this.elements.scroll.querySelectorAll<HTMLElement>(
-      '.queue-entry--source, .queue-entry--shifted'
-    )) {
-      element.classList.remove('queue-entry--source', 'queue-entry--shifted')
-      element.style.removeProperty('--queue-panel-row-shift')
-    }
-
-    this.elements.panel.classList.remove('queue-panel--dragging')
-    document.body.classList.remove('is-reordering')
-    this.insertion.hidden = true
   }
 }
 

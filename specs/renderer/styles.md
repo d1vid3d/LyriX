@@ -114,6 +114,14 @@ Component CSS must consume these tokens; no component sheet contains a literal h
 - Playlist detail reuses the cover/heading/action language, a mono summary line, the shared track
   rows with drag/remove variants, and a centered empty state.
 
+## Drag reorder (`styles/drag.css`)
+
+- The queue panel and playlist rows share one drag style: `.list-drag-ghost` is a fixed clone above
+  the queue layer (`calc(var(--z-queue) + 1)`) with the panel shadow; `.list-drag--source` hides the
+  in-flow row; `.list-drag--shifted` translates rows by `--list-drag-shift` over the 150ms transform
+  transition; `.list-drag-ghost--settling` slides the clone into the drop row over 180ms while the
+  shadow fades. There is no insertion line.
+
 ## Player bar (`style.css`)
 
 - The player is a floating 78px ink panel with 16px radius, no border, and 16px inner padding. It has
@@ -169,7 +177,8 @@ Component CSS must consume these tokens; no component sheet contains a literal h
   ash artist, mono 11px duration, 22px heart, and 12px remove X. The current row is flat obsidian
   with a coral title; history rows are at 0.45 opacity.
 - Section labels use the proportional 12/500 smoke style with `· count`, not mono uppercase.
-- Drag insertion is a 2px mist line; the drag ghost reuses the panel stack and radius.
+- Drag reorder uses the shared `styles/drag.css` ghost, source, shift, and settle rules; there is no
+  insertion line.
 
 ## Menus and overlays
 
