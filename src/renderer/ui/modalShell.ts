@@ -9,39 +9,60 @@ export class ModalShell {
   private openState = false
   private opener: HTMLElement | null = null
 
-  constructor(options: { id: string; className: string; title: string }) {
+  constructor(options: {
+    id: string
+    className: string
+    title: string
+    sizeClass?: string
+    closeLabel?: string
+    scrollable?: boolean
+  }) {
     this.root = document.createElement('div')
     this.root.id = options.id
-    this.root.className = options.className
+    this.root.className = `modal ${options.className}`
     this.root.hidden = true
 
     const backdrop = document.createElement('div')
-    backdrop.className = `${options.className}__backdrop`
+    backdrop.className = `modal__backdrop ${options.className}__backdrop`
 
     this.dialog = document.createElement('section')
-    this.dialog.className = `${options.className}__dialog`
+    this.dialog.className = [
+      'modal__dialog',
+      options.sizeClass ?? '',
+      `${options.className}__dialog`
+    ]
+      .filter(Boolean)
+      .join(' ')
     this.dialog.setAttribute('role', 'dialog')
     this.dialog.setAttribute('aria-modal', 'true')
     this.dialog.setAttribute('aria-labelledby', `${options.id}-title`)
     this.dialog.tabIndex = -1
 
     const header = document.createElement('header')
-    header.className = `${options.className}__header`
+    header.className = `modal__header ${options.className}__header`
 
     this.title = document.createElement('h2')
     this.title.id = `${options.id}-title`
-    this.title.className = `${options.className}__title`
+    this.title.className = `modal__title ${options.className}__title`
     this.title.textContent = options.title
 
+    const closeLabel = options.closeLabel ?? 'Close'
     const close = document.createElement('button')
     close.type = 'button'
-    close.className = `${options.className}__close`
+    close.className = `modal__close ${options.className}__close`
     close.append(createIcon('close'))
-    close.setAttribute('aria-label', 'Close')
+    close.setAttribute('aria-label', closeLabel)
+    close.title = 'Close'
     close.addEventListener('click', () => this.close())
 
     this.body = document.createElement('div')
-    this.body.className = `${options.className}__body`
+    this.body.className = [
+      'modal__body',
+      options.scrollable ? 'modal__body--scroll' : '',
+      `${options.className}__body`
+    ]
+      .filter(Boolean)
+      .join(' ')
 
     header.append(this.title, close)
     this.dialog.append(header, this.body)

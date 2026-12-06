@@ -45,7 +45,8 @@ function createPage(kind: AppPageKind): ModalShell {
   const shell = new ModalShell({
     id: `app-page-${kind}`,
     className: 'app-page-dialog',
-    title: model.title
+    title: model.title,
+    sizeClass: 'modal__dialog--page'
   })
 
   const eyebrow = document.createElement('span')

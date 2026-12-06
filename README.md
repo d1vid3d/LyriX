@@ -95,14 +95,16 @@ npm run test:e2e:visual # CSS/visual CDP suite
 | `src/renderer/ui/confirmDialog.ts` | Focus-trapped clear-history confirmation. |
 | `src/renderer/src/views/recentView.ts` | Recently played status/action toolbar/empty-state rendering. |
 | `src/renderer/styles/history.css` | Recently played and row-meta styling. |
-| `src/renderer/styles/confirmDialog.css` | Confirmation modal styling. |
+| `src/renderer/styles/confirmDialog.css` | Confirmation dialog content styling. |
 | `src/renderer/ui/favoriteButton.ts` | Inline-SVG heart toggle with ARIA state. |
 | `src/renderer/ui/dataDisclaimer.ts` | Focus-trapped LyrixData disclaimer with Retry. |
 | `src/renderer/src/views/favoritesView.ts` | Favorites status/action toolbar/missing-section rendering. |
 | `src/renderer/styles/favorites.css` | Heart, row, and Favorites-view styling. |
-| `src/renderer/styles/dataDisclaimer.css` | Disclaimer modal styling. |
-| `src/renderer/ui/shortcutOverlay.ts` | Generated modal keyboard-shortcuts dialog with focus trap. |
-| `src/renderer/styles/shortcutOverlay.css` | Shortcuts overlay styling. |
+| `src/renderer/styles/dataDisclaimer.css` | Disclaimer dialog content styling. |
+| `src/renderer/ui/shortcutOverlay.ts` | Generated keyboard-shortcuts dialog using the shared modal shell. |
+| `src/renderer/ui/modalShell.ts` | Shared modal shell for every floating window and playlist dialog. |
+| `src/renderer/styles/modal.css` | Shared blurred backdrop, ink panel, header, close and body. |
+| `src/renderer/styles/shortcutOverlay.css` | Shortcut group/list/kbd content styling. |
 | `src/renderer/player/transportDecisions.ts` | Pure ended/previous/failure/repeat-mode decisions. |
 | `src/renderer/library/artistTracks.ts` | Pure artist playback ordering (album year → title, then disc → track → title). |
 | `src/renderer/lyrics/lyricsController.ts` | On-demand lyric source fetch/parse/selection, translation-layer state, stale-response guard and LRU source cache (no DOM). |

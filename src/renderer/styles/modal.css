@@ -1,0 +1,117 @@
+/* Shared floating-window chrome: blurred backdrop, ink panel, header, close, body. */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.modal__dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(520px, 92vw);
+  max-height: 82vh;
+  padding: 20px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-16);
+  background: var(--ink);
+  box-shadow: var(--panel-stack);
+  outline: none;
+}
+
+.modal__dialog--page {
+  width: min(520px, 92vw);
+}
+
+.modal__dialog--playlist {
+  width: min(560px, 92vw);
+}
+
+.modal__dialog--shortcuts {
+  width: min(560px, 92vw);
+  max-height: 74vh;
+}
+
+.modal__dialog--confirm {
+  width: min(460px, 92vw);
+}
+
+.modal__dialog--disclaimer {
+  width: min(520px, 92vw);
+}
+
+.modal__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.modal__title {
+  margin: 0;
+  color: var(--white);
+  font-size: var(--font-size-20);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.01em;
+}
+
+.modal__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ash);
+  cursor: pointer;
+}
+
+.modal__close:hover {
+  background: var(--obsidian);
+  color: var(--white);
+}
+
+.modal__close .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.modal__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: 14px;
+  overflow-y: auto;
+}
+
+/* Scrollable bodies reserve a gutter and keep content clear of the thumb and header rule. */
+.modal__body--scroll {
+  margin-top: 14px;
+  padding-top: 0;
+  padding-right: var(--space-3);
+  scrollbar-gutter: stable;
+}

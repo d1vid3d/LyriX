@@ -24,27 +24,27 @@ export class DataDisclaimer {
 
     this.root = document.createElement('div')
     this.root.id = 'data-disclaimer'
-    this.root.className = 'data-disclaimer'
+    this.root.className = 'modal data-disclaimer'
     this.root.hidden = true
 
     const backdrop = document.createElement('div')
-    backdrop.className = 'data-disclaimer__backdrop'
+    backdrop.className = 'modal__backdrop data-disclaimer__backdrop'
 
     this.dialog = document.createElement('section')
-    this.dialog.className = 'data-disclaimer__dialog'
+    this.dialog.className = 'modal__dialog modal__dialog--disclaimer data-disclaimer__dialog'
     this.dialog.setAttribute('role', 'dialog')
     this.dialog.setAttribute('aria-modal', 'true')
     this.dialog.setAttribute('aria-labelledby', 'data-disclaimer-title')
     this.dialog.tabIndex = -1
 
     const header = document.createElement('header')
-    header.className = 'data-disclaimer__header'
+    header.className = 'modal__header data-disclaimer__header'
     this.title = document.createElement('h2')
     this.title.id = 'data-disclaimer-title'
-    this.title.className = 'data-disclaimer__title'
+    this.title.className = 'modal__title data-disclaimer__title'
     const close = document.createElement('button')
     close.type = 'button'
-    close.className = 'data-disclaimer__close'
+    close.className = 'modal__close data-disclaimer__close'
     close.append(createIcon('close'))
     close.setAttribute('aria-label', 'Close')
     close.addEventListener('click', () => this.close())
@@ -69,7 +69,10 @@ export class DataDisclaimer {
     dismiss.addEventListener('click', () => this.close())
     actions.append(this.retryButton, dismiss)
 
-    this.dialog.append(header, this.message, this.features, actions)
+    const body = document.createElement('div')
+    body.className = 'modal__body data-disclaimer__body'
+    body.append(this.message, this.features, actions)
+    this.dialog.append(header, body)
     this.root.append(backdrop, this.dialog)
     document.body.append(this.root)
 

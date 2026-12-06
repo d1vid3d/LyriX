@@ -7,7 +7,8 @@ stack, the generated shortcuts dialog, and the renderer's Media Session integrat
 `src/renderer/shortcuts/defaultShortcuts.ts`, `src/renderer/shortcuts/typingGuard.ts`,
 `src/renderer/shortcuts/layerStack.ts`, `src/renderer/shortcuts/shortcutCommands.ts`,
 `src/renderer/shortcuts/shortcutController.ts`, `src/renderer/shortcuts/overlayModel.ts`,
-`src/renderer/ui/shortcutOverlay.ts`, `src/renderer/styles/shortcutOverlay.css`,
+`src/renderer/ui/shortcutOverlay.ts`, `src/renderer/ui/modalShell.ts`,
+`src/renderer/styles/shortcutOverlay.css`, `src/renderer/styles/modal.css`,
 `src/renderer/src/shellFeatures.ts`, `src/renderer/session/`, `src/renderer/media/`.
 
 **Last verified:** 2026-12-06 against LyriX 0.1.0.
@@ -134,9 +135,9 @@ The overlay is generated from the registry, never hand-written. `buildShortcutOv
 definitions by category in table order and formats chords with platform labels (`Ctrl`/`Cmd`, arrow
 glyphs, `Space`). The dialog is `role="dialog"` with `aria-modal="true"`, a labelled title, and a
 close button. It opens with `?` or the application-menu Keyboard shortcuts item, traps Tab inside the
-dialog, closes on the
-backdrop or Escape (through the layer stack), and returns focus to the opener. CSS variables live at
-the top of `styles/shortcutOverlay.css`.
+dialog, closes on the backdrop or Escape (through the layer stack), and returns focus to the opener.
+The overlay uses the shared `ModalShell` and `styles/modal.css` chrome; `styles/shortcutOverlay.css`
+only owns the group/list/kbd content.
 
 ## Session tracking (`src/renderer/session/`)
 

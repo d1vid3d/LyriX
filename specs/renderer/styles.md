@@ -191,11 +191,16 @@ Component CSS must consume these tokens; no component sheet contains a literal h
 - Sort menu: right-aligned to its trigger, min-width 150px, z 70. Checked rows use a coral ✓ and
   white/600 text.
 - Generic right-click menus use the same ink panel and item styling at z 70.
-- Shortcuts modal: the only bordered panel; 560px wide, 74vh max, blurred `--scrim` backdrop, 20/600
-  title, grouped mono eyebrows and kbd chips, z 80.
-- Settings/About, data-disclaimer, confirmation, and playlist dialogs are borderless ink panels on
-  a `--scrim` backdrop at z 60. Toasts are graphite pills above the player; no dialog or toast has
-  the large-panel border.
+- All floating windows share `styles/modal.css`: fixed z 80, blurred `--scrim` backdrop, borderless
+  ink panel with 20px padding and a 16px radius, a header with a bottom hairline, a 34px ghost close
+  button, and a scrollable body. Sizes vary only by purpose: confirmation 460px, page/disclaimer
+  520px, playlist/shortcuts 560px, and shortcuts cap at 74vh. There is no bordered modal.
+- Scrollable bodies add `modal__body--scroll`: a 14px top margin so the thumb clears the header rule,
+  12px right padding, and `scrollbar-gutter: stable` so content never touches the scrollbar or shifts
+  when it appears. Future scrollable menus reuse the same rule.
+- Shortcut content keeps grouped mono eyebrows and `kbd` chips; Settings/About keep their Lyrix
+  eyebrow and description; playlist dialogs keep their picker/list rows. Toasts are graphite pills
+  above the player and are not modal windows.
 
 ## Verification
 

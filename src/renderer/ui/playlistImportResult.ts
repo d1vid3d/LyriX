@@ -16,7 +16,8 @@ export class PlaylistImportResultDialog {
     this.shell = new ModalShell({
       id: 'playlist-import-result',
       className: 'playlist-import-result',
-      title: 'Import playlist'
+      title: 'Import playlist',
+      sizeClass: 'modal__dialog--playlist'
     })
 
     this.summary = document.createElement('p')

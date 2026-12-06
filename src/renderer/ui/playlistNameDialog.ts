@@ -12,7 +12,8 @@ export class PlaylistNameDialog {
     this.shell = new ModalShell({
       id: 'playlist-name-dialog',
       className: 'playlist-name-dialog',
-      title: 'Save queue as playlist'
+      title: 'Save queue as playlist',
+      sizeClass: 'modal__dialog--playlist'
     })
 
     const label = document.createElement('label')

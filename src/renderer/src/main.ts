@@ -1,5 +1,6 @@
 import './tokens.css'
 import './style.css'
+import '../styles/modal.css'
 import '../styles/lyrics.css'
 import '../styles/lyricSourceMenu.css'
 import '../styles/contextMenu.css'

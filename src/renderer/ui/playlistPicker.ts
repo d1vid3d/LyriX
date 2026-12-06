@@ -26,7 +26,8 @@ export class PlaylistPicker {
     this.shell = new ModalShell({
       id: 'playlist-picker',
       className: 'playlist-picker',
-      title: 'Add to playlist'
+      title: 'Add to playlist',
+      sizeClass: 'modal__dialog--playlist'
     })
 
     this.filter = document.createElement('input')

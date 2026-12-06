@@ -241,7 +241,7 @@ who-depends-on-whom, run `graphify query "<question>"`, `graphify path "<A>" "<B
 | `renderer/navigation/scrollRestore.ts` | Pure scroll clamp helper. |
 | `renderer/navigation/mouseNavigation.ts` | Mouse side-button mapping. |
 | `renderer/playlists/` | Playlist controller, dynamic nav section, list/view models, menus, conversions. |
-| `renderer/ui/playlistPicker.ts`, `playlistNameDialog.ts`, `playlistImportResult.ts`, `modalShell.ts`, `appPageDialog.ts` | Playlist dialogs, floating Settings/About, and the shared modal shell. |
+| `renderer/ui/playlistPicker.ts`, `playlistNameDialog.ts`, `playlistImportResult.ts`, `modalShell.ts`, `appPageDialog.ts` | Playlist dialogs, floating Settings/About, and the shared modal shell used by every floating window. |
 | `src/libraryController.ts` | Snapshot, scan state, startup ordering. |
 | `src/transport.ts` | Queue, engine, seek, volume. |
 | `src/nowPlaying.ts` | Now Playing lifecycle + lyric subscription. |
@@ -253,6 +253,7 @@ who-depends-on-whom, run `graphify query "<question>"`, `graphify path "<A>" "<B
 | `styles/lyrics.css` | Lyric + Now Playing styling. |
 | `styles/lyricSourceMenu.css` | Source chip/popover + translation toggle styling. |
 | `styles/contextMenu.css` | Floating context-menu styling. |
+| `styles/modal.css` | Shared blurred backdrop, ink panel, header, close, and body for every floating window. |
 | `styles/drag.css` | Shared queue/playlist drag ghost, row shift, and drop-settle animation. |
 | `styles/queuePanel.css` | Queue slide-over layout and row styling. |
 | `styles/toast.css` | Bottom-center toast region styling. |
@@ -289,14 +290,14 @@ who-depends-on-whom, run `graphify query "<question>"`, `graphify path "<A>" "<B
 | `views/recentView.ts` | Recently played header/status/empty rendering. |
 | `ui/confirmDialog.ts` | Focus-trapped clear-history confirmation. |
 | `styles/history.css` | Recent view/meta styling. |
-| `styles/confirmDialog.css` | Confirmation modal styling. |
+| `styles/confirmDialog.css` | Confirmation dialog content styling. |
 | `ui/favoriteButton.ts` | Inline-SVG heart with ARIA state + bulk sync. |
 | `ui/dataDisclaimer.ts` | Modal disclaimer with focus trap and retry progress. |
 | `views/favoritesView.ts` | Favorites header/status/missing section rendering. |
 | `styles/favorites.css` | Heart/row/Favorites-view styling. |
-| `styles/dataDisclaimer.css` | Disclaimer modal styling. |
-| `ui/shortcutOverlay.ts` | Generated modal shortcuts dialog. |
-| `styles/shortcutOverlay.css` | Shortcuts overlay styling. |
+| `styles/dataDisclaimer.css` | Disclaimer dialog content styling. |
+| `ui/shortcutOverlay.ts` | Generated shortcuts dialog using the shared modal shell. |
+| `styles/shortcutOverlay.css` | Shortcut group/list/kbd content styling. |
 | `lyrics/lyricsController.ts` | Source fetch/parse/select/state/cache. |
 | `lyrics/translationState.ts` | Pure translation layer + document attachment. |
 | `lyrics/translationMenuModel.ts` | Pure translation section + quick-toggle model. |

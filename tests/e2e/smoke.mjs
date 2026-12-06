@@ -353,6 +353,8 @@ async function main(runner, ctx) {
   const settingsDialog = await cdp.evaluate(`(() => {
     const root = document.querySelector('#app-page-settings')
     const dialog = root.querySelector('.app-page-dialog__dialog')
+    const backdrop = root.querySelector('.modal__backdrop')
+    const header = root.querySelector('.modal__header')
     const rect = dialog.getBoundingClientRect()
     return {
       role: dialog.getAttribute('role'),
@@ -363,7 +365,12 @@ async function main(runner, ctx) {
         Math.abs(rect.top + rect.height / 2 - window.innerHeight / 2) <= 2,
       focused: document.activeElement === dialog,
       collectionHidden: document.querySelector('#collection-header').hidden,
-      activeView: document.querySelector('#sidebar-nav [aria-current="page"]')?.dataset.view ?? ''
+      activeView: document.querySelector('#sidebar-nav [aria-current="page"]')?.dataset.view ?? '',
+      rootModal: root.classList.contains('modal'),
+      backdropBlur: backdrop ? getComputedStyle(backdrop).backdropFilter : '',
+      borderWidth: getComputedStyle(dialog).borderTopWidth,
+      headerRule: header ? getComputedStyle(header).borderBottomWidth : '',
+      zIndex: getComputedStyle(root).zIndex
     }
   })()`)
   runner.check(
@@ -375,6 +382,15 @@ async function main(runner, ctx) {
       settingsDialog.focused &&
       !settingsDialog.collectionHidden &&
       settingsDialog.activeView === 'albums',
+    JSON.stringify(settingsDialog)
+  )
+  runner.check(
+    'Settings uses the shared blurred modal chrome',
+    settingsDialog.rootModal &&
+      settingsDialog.backdropBlur === 'blur(8px)' &&
+      settingsDialog.borderWidth === '0px' &&
+      settingsDialog.headerRule === '1px' &&
+      settingsDialog.zIndex === '80',
     JSON.stringify(settingsDialog)
   )
   await pressKey(cdp, 'Escape')
@@ -392,6 +408,25 @@ async function main(runner, ctx) {
     `document.querySelector('#app-page-about .app-page-dialog__title')?.textContent ?? ''`
   )
   runner.equal('About dialog title', aboutTitle, 'About LyriX')
+  const aboutChrome = await cdp.evaluate(`(() => {
+    const root = document.querySelector('#app-page-about')
+    const dialog = root.querySelector('.app-page-dialog__dialog')
+    const backdrop = root.querySelector('.modal__backdrop')
+    return {
+      rootModal: root.classList.contains('modal'),
+      backdropBlur: backdrop ? getComputedStyle(backdrop).backdropFilter : '',
+      borderWidth: getComputedStyle(dialog).borderTopWidth,
+      zIndex: getComputedStyle(root).zIndex
+    }
+  })()`)
+  runner.check(
+    'About uses the shared blurred modal chrome',
+    aboutChrome.rootModal &&
+      aboutChrome.backdropBlur === 'blur(8px)' &&
+      aboutChrome.borderWidth === '0px' &&
+      aboutChrome.zIndex === '80',
+    JSON.stringify(aboutChrome)
+  )
   runner.check(
     'About closes from its floating window',
     await clickSelector(cdp, '#app-page-about .app-page-dialog__close')
@@ -2273,13 +2308,33 @@ async function main(runner, ctx) {
   const overlay = await cdp.evaluate(`(() => {
     const root = document.querySelector('#shortcut-overlay')
     const dialog = root.querySelector('[role="dialog"]')
+    const backdrop = root.querySelector('.modal__backdrop')
+    const header = root.querySelector('.modal__header')
+    const body = root.querySelector('.modal__body')
+    const bodyRect = body?.getBoundingClientRect()
+    const headerRect = header?.getBoundingClientRect()
+    const chords = [...root.querySelectorAll('.shortcut-overlay__chords')]
+    const lastChord = chords.at(-1)?.getBoundingClientRect()
+    const bodyStyle = body ? getComputedStyle(body) : null
     return {
       modal: dialog?.getAttribute('aria-modal') ?? '',
       groups: root.querySelectorAll('.shortcut-overlay__group').length,
       labels: [...root.querySelectorAll('.shortcut-overlay__list dt')].map(
         (item) => item.textContent ?? ''
       ),
-      focusedInside: dialog ? dialog.contains(document.activeElement) : false
+      focusedInside: dialog ? dialog.contains(document.activeElement) : false,
+      rootModal: root.classList.contains('modal'),
+      backdropBlur: backdrop ? getComputedStyle(backdrop).backdropFilter : '',
+      borderWidth: dialog ? getComputedStyle(dialog).borderTopWidth : '',
+      headerRule: header ? getComputedStyle(header).borderBottomWidth : '',
+      zIndex: getComputedStyle(root).zIndex,
+      scrollBody: body?.classList.contains('modal__body--scroll') ?? false,
+      scrollbarGutter: bodyStyle?.scrollbarGutter ?? '',
+      bodyPaddingRight: bodyStyle?.paddingRight ?? '',
+      bodyMarginTop: bodyStyle?.marginTop ?? '',
+      headerToBody: bodyRect && headerRect ? bodyRect.top - headerRect.bottom : 0,
+      contentToBody:
+        bodyRect && lastChord ? bodyRect.right - lastChord.right : 0
     }
   })()`)
   runner.equal('shortcuts overlay is a modal dialog', overlay.modal, 'true')
@@ -2290,6 +2345,25 @@ async function main(runner, ctx) {
     overlay.labels.join('|')
   )
   runner.check('overlay takes focus', overlay.focusedInside)
+  runner.check(
+    'shortcuts use the shared borderless blurred modal chrome',
+    overlay.rootModal &&
+      overlay.backdropBlur === 'blur(8px)' &&
+      overlay.borderWidth === '0px' &&
+      overlay.headerRule === '1px' &&
+      overlay.zIndex === '80',
+    JSON.stringify(overlay)
+  )
+  runner.check(
+    'shortcut scrollbar keeps clear of the header rule and chord badges',
+    overlay.scrollBody &&
+      overlay.scrollbarGutter === 'stable' &&
+      overlay.bodyPaddingRight === '12px' &&
+      overlay.bodyMarginTop === '14px' &&
+      overlay.headerToBody >= 12 &&
+      overlay.contentToBody >= 16,
+    JSON.stringify(overlay)
+  )
 
   await pressKey(cdp, 'Escape')
   await cdp.waitFor(

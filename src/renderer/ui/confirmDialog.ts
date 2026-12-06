@@ -18,24 +18,24 @@ export class ConfirmDialog {
   constructor() {
     this.root = document.createElement('div')
     this.root.id = 'confirm-dialog'
-    this.root.className = 'confirm-dialog'
+    this.root.className = 'modal confirm-dialog'
     this.root.hidden = true
 
     const backdrop = document.createElement('div')
-    backdrop.className = 'confirm-dialog__backdrop'
+    backdrop.className = 'modal__backdrop confirm-dialog__backdrop'
 
     this.dialog = document.createElement('section')
-    this.dialog.className = 'confirm-dialog__dialog'
+    this.dialog.className = 'modal__dialog modal__dialog--confirm confirm-dialog__dialog'
     this.dialog.setAttribute('role', 'dialog')
     this.dialog.setAttribute('aria-modal', 'true')
     this.dialog.setAttribute('aria-labelledby', 'confirm-dialog-title')
     this.dialog.tabIndex = -1
 
     const header = document.createElement('header')
-    header.className = 'confirm-dialog__header'
+    header.className = 'modal__header confirm-dialog__header'
     this.title = document.createElement('h2')
     this.title.id = 'confirm-dialog-title'
-    this.title.className = 'confirm-dialog__title'
+    this.title.className = 'modal__title confirm-dialog__title'
     header.append(this.title)
 
     this.message = document.createElement('p')
@@ -60,7 +60,10 @@ export class ConfirmDialog {
     })
 
     actions.append(cancel, this.confirmButton)
-    this.dialog.append(header, this.message, actions)
+    const body = document.createElement('div')
+    body.className = 'modal__body confirm-dialog__body'
+    body.append(this.message, actions)
+    this.dialog.append(header, body)
     this.root.append(backdrop, this.dialog)
     document.body.append(this.root)
 

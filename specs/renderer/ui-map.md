@@ -53,9 +53,9 @@ and components named below.
 - **Now Playing** - header row with Close on the left and the Translation quick toggle + lyric
   source chip on the right; body with large cover, title, per-name artist links, an album link, and
   the lyric status/scroller. No favorite heart on this screen.
-- **Settings / About floating windows** — shared `ModalShell` dialogs with a backdrop, header title,
-  close button, Lyrix eyebrow, and placeholder description. They float over the current library
-  view without changing navigation or the active sidebar item.
+- **Settings / About floating windows** — shared `ModalShell` dialogs with a blurred backdrop,
+  header title, close button, Lyrix eyebrow, and placeholder description. They float over the
+  current library view without changing navigation or the active sidebar item.
 - **Queue panel** — fixed slide-over with context/summary header, icon-only floppy save / eraser
   clear / X close actions, Now playing/Next up/History sections, and a virtualized entry list.
 - **Player bar** - floating three-region footer: 44px cover with title/artist and a heart + expand
@@ -65,14 +65,14 @@ and components named below.
   row: volume hides at ≤900px, and the right block hides at ≤760px so the card reclaims the space.
 - **Toast region** — bottom-center live region above the player bar, outside the shell grid.
 - **Shortcuts overlay** — modal `role="dialog"` generated from the shortcut registry, appended to
-  `<body>` with a backdrop, category groups, focus trap, and a close button.
+  `<body>` with the shared blurred backdrop, category groups, focus trap, and a close button.
 - **Data disclaimer** — modal `role="dialog"` with the LyrixData reason, feature list, Retry (busy
-  state), and Close; focus-trapped and layer-closed.
-- **Clear-history confirmation** — modal `role="dialog"` with Cancel/Confirm; Escape or the backdrop
-  cancels.
-- **Playlist dialogs** — shared-shell modals for the add-to-playlist picker (filter, New playlist
-  inline row, arrow keys), the queue-save name prompt, and the import result (unmatched list, Open
-  playlist). All are focus-trapped and Escape/layer-closed.
+  state), and Close; shared modal chrome, focus-trapped and layer-closed.
+- **Clear-history confirmation** — modal `role="dialog"` with Cancel/Confirm; shared modal chrome,
+  Escape or the backdrop cancels.
+- **Playlist dialogs** — shared-shell modals with the same blurred backdrop for the add-to-playlist
+  picker (filter, New playlist inline row, arrow keys), the queue-save name prompt, and the import
+  result (unmatched list, Open playlist). All are focus-trapped and Escape/layer-closed.
 - **Audio element** — hidden `<audio id="audio">`.
 
 Element ids are looked up once by `getAppElements()`; see
@@ -151,9 +151,9 @@ listener; component-local keys are listed separately. The full table and matchin
   shortcut hints. The sort trigger is an icon-only button with an accessible “Sort … by …” label,
   `aria-haspopup="menu"`, and `aria-expanded`; its sort rows are `menuitemradio` with
   `aria-checked`.
-- Settings/About use the shared `ModalShell`: `role="dialog"`, `aria-modal="true"`, a labelled title,
-  a Tab focus trap, backdrop/close-button dismissal, focus restore to the opener, and Escape through
-  the layer stack.
+- Settings/About and the shortcuts overlay use the shared `ModalShell`: `role="dialog"`,
+  `aria-modal="true"`, a labelled title, a Tab focus trap, backdrop/close-button dismissal, focus
+  restore to the opener, and Escape through the layer stack.
 - Sidebar items are buttons with an accessible label, a native `title` tooltip containing the label
   and shortcut, and `aria-current="page"` only on the active destination. Detail views keep their
   parent item current. Settings/About floating windows leave the library navigation untouched and
