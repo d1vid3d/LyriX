@@ -70,6 +70,7 @@ interface Setup {
   openArtist: ReturnType<typeof vi.fn>
   toast: ReturnType<typeof vi.fn>
   revealTrack: ReturnType<typeof vi.fn>
+  openTrackInfo: ReturnType<typeof vi.fn>
   actions: ContextActions
   deps: ContextActionDeps
 }
@@ -88,6 +89,7 @@ function setup(): Setup {
   const openArtist = vi.fn()
   const toast = vi.fn()
   const revealTrack = vi.fn(async () => true)
+  const openTrackInfo = vi.fn()
 
   const deps: ContextActionDeps = {
     queue,
@@ -97,7 +99,8 @@ function setup(): Setup {
     openAlbum,
     openArtist,
     toast,
-    revealTrack
+    revealTrack,
+    openTrackInfo
   }
 
   return {
@@ -109,6 +112,7 @@ function setup(): Setup {
     openArtist,
     toast,
     revealTrack,
+    openTrackInfo,
     actions: new ContextActions(deps),
     deps
   }
@@ -266,6 +270,18 @@ describe('ContextActions navigation and reveal', () => {
     await Promise.resolve()
     expect(revealTrack).toHaveBeenCalledWith('a')
     expect(toast).not.toHaveBeenCalled()
+  })
+
+  it('opens the track info dialog for the selected track', () => {
+    const { actions, openTrackInfo } = setup()
+    const items = buildTrackMenu({
+      track: values[0],
+      album: album(),
+      play: () => undefined
+    })
+
+    actions.run(find(items, 'track.info'))
+    expect(openTrackInfo).toHaveBeenCalledWith(values[0])
   })
 
   it('toasts when reveal fails and stays quiet on success', async () => {

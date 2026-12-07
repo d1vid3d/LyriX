@@ -3,7 +3,8 @@
 **Purpose:** cross-process types, persisted-state shapes, and the identity rules for tracks and
 albums.
 
-**Owning source paths:** `src/shared/types.ts`, `src/shared/appInfo.ts`, `src/main/ids.ts`.
+**Owning source paths:** `src/shared/types.ts`, `src/shared/metadata.ts`,
+`src/shared/appInfo.ts`, `src/main/ids.ts`.
 
 **Last verified:** 2026-12-07 against LyriX 0.1.0.
 
@@ -14,9 +15,12 @@ albums.
 
 | Type | Fields / purpose |
 | --- | --- |
-| `Track` | `id`, `title`, `artist`, `album`, `albumArtist`, optional `artistNames` (derived split credit), `trackNumber`, `discNumber`, `year`, `duration`, `url` (`media://track/<id>`). |
+| `Track` | `id`, `title`, `artist`, `album`, `albumArtist`, optional `artistNames` (derived split credit), `trackNumber`, `discNumber`, `year`, `duration`, `extras`, `quality`, `url` (`media://track/<id>`). |
 | `Album` | `id`, `title`, `artist` (album artist), optional `albumArtistNames` (derived split credit), `year`, `coverUrl` (`media://cover/<id>`), `tracks`. |
-| `CachedTrack` | Tag values plus `mtimeMs` and `size` for cache validation. |
+| `CachedTrack` | Tag values plus `extras`, `quality`, `mtimeMs` and `size` for cache validation. |
+| `TrackExtras` | Cached album-display subset: `genre`, `copyright`, `composer`, `label`, `catalogNumber`, and a nullable full `releaseDate` (`YYYY-MM-DD`). |
+| `TrackQuality` | Cached audio facts: `codec`, `container`, `lossless`, `bitDepth`, `sampleRate`, `bitrate`, `channels`, `codecProfile`. |
+| `TrackInfo` | On-demand inspector shape: `trackId`, `fileName`, readable `details`, full `format`, and sanitized `native` tag groups. |
 | `LibraryCache` | `version`, `folder`, `tracks: Record<absolutePath, CachedTrack>`. |
 | `UiState` | `lastView`, `sortByView`. |
 | `Settings` | `UiState` + `lastFolder`, `volume`, `sidebarWidth`, `sidebarCollapsed`, `lyricPreference`, `translationEnabled`, `translationLanguage`, `shuffle`, `repeat`, `rescanOnStartup`. |
@@ -50,7 +54,7 @@ albums.
 | `LyricSourceKind` | `"embedded"` or `"sidecar"`. |
 | `LyricSourceOption` | `id`, `kind`, `label`, `detail`, `available`, `text`, `variant`; ids are `"embedded"` or `"sidecar:<file name>"` (file name only). `variant` is the text between the base name and `.lrc` as written, or `null` for embedded and the exact sidecar. |
 | `LyricSources` | `trackId`, ordered `options`, `savedChoice`, `savedTranslationChoice`, `preference`, `expectedSidecarName` (file name only). |
-| `LibraryApi` | Typed preload surface (see [main/lifecycle-and-ipc.md](main/lifecycle-and-ipc.md)); includes `getSettings` and the validated `updateSettings(patch)` page write. |
+| `LibraryApi` | Typed preload surface (see [main/lifecycle-and-ipc.md](main/lifecycle-and-ipc.md)); includes `getSettings`, the validated `updateSettings(patch)` page write, and id-only `getTrackInfo(trackId)`. |
 
 Queue implementation types (`QueueEntry`, `QueueSnapshot`) live in
 `src/renderer/player/queue/types.ts`, which re-exports `QueueContext`, `QueueOrigin`, and
@@ -62,6 +66,10 @@ favorites IPC carries only track ids plus main-derived missing metadata, and pla
 playlist ids, item ids, track ids, and dialog results only. History IPC carries track ids and bounded
 limits; timestamps are stamped in main. `TrackRef` and the LyrixData file shapes live in
 `src/main/lyrixdata/` and never cross the bridge.
+
+The metadata display types (`TrackExtras`, `TrackQuality`, `TrackInfo`, `TrackInfoDetails`,
+`TrackInfoFormat`, `NativeTag`, and `NativeTagGroup`) live in `src/shared/metadata.ts`; their
+display and cache rules are owned by [renderer/metadata.md](renderer/metadata.md).
 
 The lyric document types (`LyricFormat`, `LyricDocument`, `LyricLine`, `LyricSegment`, and parse
 options) live in [shared-lyric-core.md](shared-lyric-core.md); they are not duplicated here.

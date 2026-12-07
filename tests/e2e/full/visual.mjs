@@ -89,6 +89,40 @@ async function wordFlash(runner, tempRoot) {
     `document.querySelectorAll('#lyric-lines .lyric-line').length === 2 &&
        document.querySelectorAll('#lyric-lines .lyric-line')[0].querySelectorAll('.lyric-seg').length === 5`
   )
+  const metadataChrome = await cdp.evaluate(`(() => {
+    const info = document.querySelector('#now-playing-info')
+    const infoStyle = getComputedStyle(info)
+    const quality = document.querySelector('#now-playing-quality')
+    const qualityStyle = getComputedStyle(quality)
+    return {
+      infoColor: infoStyle.color,
+      infoBackground: infoStyle.backgroundColor,
+      infoWidth: Math.round(info.getBoundingClientRect().width),
+      infoHeight: Math.round(info.getBoundingClientRect().height),
+      infoHref: info.querySelector('use')?.getAttribute('href') ?? '',
+      qualityText: quality?.textContent ?? '',
+      qualityColor: qualityStyle.color,
+      qualityFont: qualityStyle.fontFamily,
+      qualityHidden: quality?.hidden ?? true
+    }
+  })()`)
+  runner.check(
+    'Now Playing info toggle is the neutral gray icon button',
+    metadataChrome.infoColor === 'rgb(156, 156, 157)' &&
+      metadataChrome.infoBackground === 'rgba(0, 0, 0, 0)' &&
+      metadataChrome.infoWidth === 34 &&
+      metadataChrome.infoHeight === 34 &&
+      metadataChrome.infoHref === '#ui-info',
+    JSON.stringify(metadataChrome)
+  )
+  runner.check(
+    'Now Playing quality line is mono smoke text',
+    !metadataChrome.qualityHidden &&
+      metadataChrome.qualityText === 'FLAC · 16-bit / 44.1 kHz · Stereo' &&
+      metadataChrome.qualityColor === 'rgb(106, 107, 108)' &&
+      metadataChrome.qualityFont.includes('Geist Mono'),
+    JSON.stringify(metadataChrome)
+  )
 
   // Park inside the first syllable so it is the active segment.
   await cdp.evaluate(`(() => {

@@ -12,6 +12,7 @@ export const ESCAPE_LAYER_PRIORITIES = {
   contextMenu: 60,
   appMenu: 59,
   sortMenu: 58,
+  trackInfoDialog: 56,
   dataDisclaimer: 55,
   playlistNameDialog: 54,
   confirmDialog: 53,

@@ -11,6 +11,7 @@ export type ContextActionId =
   | 'track.goToAlbum'
   | 'track.goToArtist'
   | 'track.reveal'
+  | 'track.info'
   | 'track.toggleFavorite'
   | 'album.play'
   | 'album.shuffle'
@@ -141,6 +142,7 @@ export function buildTrackMenu(target: TrackMenuTarget): ContextMenuItem[] {
     action('go-to-album', 'Go to album', 'track.goToAlbum', base),
     action('go-to-artist', 'Go to artist', 'track.goToArtist', base),
     separator('track-navigation'),
+    action('track-info', 'Track info…', 'track.info', base),
     action('reveal', 'Show in file manager', 'track.reveal', base)
   ]
 }
@@ -217,6 +219,7 @@ export function buildQueueRowMenu(target: QueueRowMenuTarget): ContextMenuItem[]
     action('go-to-album', 'Go to album', 'queueRow.goToAlbum', base),
     action('go-to-artist', 'Go to artist', 'queueRow.goToArtist', base),
     separator('queue-row-navigation'),
+    action('track-info', 'Track info…', 'track.info', base),
     action('reveal', 'Show in file manager', 'queueRow.reveal', base)
   ]
 }
@@ -288,6 +291,7 @@ export function buildPlaylistItemMenu(target: PlaylistItemMenuTarget): ContextMe
       action('go-to-album', 'Go to album', 'track.goToAlbum', base),
       action('go-to-artist', 'Go to artist', 'track.goToArtist', base),
       separator('playlist-track-reveal'),
+      action('track-info', 'Track info…', 'track.info', base),
       action('reveal', 'Show in file manager', 'track.reveal', base)
     )
   }

@@ -97,6 +97,22 @@ only needs `getPosition` and `seek`; the rest of the UI uses the interface.
 
 Details: [renderer/settings.md](renderer/settings.md), [persistence.md](persistence.md).
 
+## Add a displayed tag
+
+1. Decide whether the field must appear in the album view or only in the Track info dialog.
+2. **Album-visible fields** are cached: extend `TrackExtras` in `src/shared/metadata.ts`, map the
+   `music-metadata` field in `src/main/tagExtras.ts`, and add it to the album aggregation/rows in
+   `src/renderer/metadata/albumMetadata.ts`. Bump `LIBRARY_CACHE_VERSION` in `src/main/cache.ts` so
+   existing entries are re-read once; extend `isTrackExtras`.
+3. **Dialog-only fields** stay uncached: add them to `TrackInfoDetails` in
+   `src/shared/metadata.ts`, map them in `src/main/trackInfoDetails.ts`, and add the row/label in
+   `src/renderer/metadata/trackInfoModel.ts`. Native-only or vendor tags need no mapping; they appear
+   under `All tags` automatically.
+4. Add unit coverage in the matching mapping/model test and, for album-visible or user-visible
+   behavior, a smoke assertion.
+5. Update [renderer/metadata.md](renderer/metadata.md) and the type table in
+   [data-model.md](data-model.md). Cache shape changes also update [persistence.md](persistence.md).
+
 ## Add a context-menu action
 
 1. Add the action id to `ContextActionId` and a menu item (label plus typed payload) in the relevant

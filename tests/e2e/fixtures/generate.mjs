@@ -64,11 +64,29 @@ async function makeLyricsFixtures() {
   ffmpeg(['-f', 'lavfi', '-i', 'color=c=#224466:s=600x600', '-frames:v', '1', coverPng])
   ffmpeg(['-i', coverPng, '-q:v', '3', join(LYRICS_DIR, 'cover.jpg')])
 
-  const common = { artist: 'Lyric Artist', album: 'Lyric Album', album_artist: 'Lyric Artist' }
+  const common = {
+    artist: 'Lyric Artist',
+    album: 'Lyric Album',
+    album_artist: 'Lyric Artist',
+    genre: 'Test Genre',
+    label: 'Lyrix Test Records',
+    copyright: '(C) 2025 Lyrix Test',
+    catalognumber: 'LYX-001',
+    composer: 'Test Composer',
+    date: '2024-11-13'
+  }
 
   ffmpeg(flacArgs(join(LYRICS_DIR, '01 - Lyric Test.flac'), {
     seconds: 8,
-    tags: { ...common, title: 'Lyric Test', track: '1' },
+    tags: {
+      ...common,
+      title: 'Lyric Test',
+      track: '1',
+      copyright: '(P) 2026 Lyrix Test',
+      isrc: 'US-LYX-26-00001',
+      bpm: '120',
+      comment: 'Metadata fixture'
+    },
     lyrics: LINE_LYRICS
   }))
 

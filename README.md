@@ -4,9 +4,10 @@ Notice: This project is still in early development and may be unstable. It is no
 
 A minimal desktop player for local FLAC files, built with Electron, electron-vite and plain
 TypeScript/HTML/CSS. It reads tags, groups tracks into albums, shows cover art, offers album,
-artist and track views with search and sorting, loads embedded or sidecar `.lrc` lyrics, renders an
-aligned translation under each line, and remembers the last folder, volume, view, lyric preference
-and translation settings between launches.
+artist and track views with search and sorting, displays release tags and audio quality with an
+on-demand Track info inspector, loads embedded or sidecar `.lrc` lyrics, renders an aligned
+translation under each line, and remembers the last folder, volume, view, lyric preference and
+translation settings between launches.
 
 ## Requirements
 
@@ -54,6 +55,10 @@ npm run test:e2e:visual # CSS/visual CDP suite
 | `src/main/index.ts` | App startup, IPC, background refresh and scan coordination. |
 | `src/main/library.ts` | Recursive `.flac` scanning, cache reuse, album snapshots and path containment. |
 | `src/main/tags.ts` | Reads tags with `music-metadata` and applies filename/unknown fallbacks. |
+| `src/main/tagValues.ts` | Shared tag trimming, dedupe, cap, and numeric/boolean sanitizers. |
+| `src/main/tagExtras.ts` | Maps common tags to the cached album-display extras. |
+| `src/main/qualityFormat.ts` | Maps format facts to the cached audio quality. |
+| `src/main/trackInfo.ts` + `trackInfoDetails.ts` + `nativeTags.ts` | On-demand full Track info reader, detail mapping, and native-tag sanitizer. |
 | `src/main/lyrics/embedded.ts` | Reads embedded `LYRICS`/`UNSYNCEDLYRICS` tags on demand. |
 | `src/main/lyrics/sidecar.ts` | Finds and decodes same-directory `.lrc` sidecars. |
 | `src/main/lyrics/sources.ts` | Provider list and canonical lyric source options. |
@@ -78,12 +83,19 @@ npm run test:e2e:visual # CSS/visual CDP suite
 | `src/main/range.ts` | Parses `Range` headers for partial-content responses. |
 | `src/preload/index.ts` | Exposes the typed `window.library` API via `contextBridge`. |
 | `src/preload/index.d.ts` | Global `Window` typing for the preload API. |
-| `src/renderer/index.html` | App shell: app bar with application menu + centered scoped search, Library header, album grid, artists, tracks, detail views, floating Settings/About dialogs and player controls. |
+| `src/renderer/index.html` | App shell: app bar with application menu + centered scoped search, Library header, album grid, artists, tracks, detail views, floating Settings/About/Track info dialogs and player controls. |
 | `src/renderer/library/query.ts` | Pure library index, view/sort registry, normalized search and filtering (no DOM). |
 | `src/renderer/ui/virtualList.ts` | Fixed-row virtual scroller used by the tracks view. |
+| `src/renderer/ui/listHeader.ts` | Shared list-column header and inset separator rule, used by track lists and album detail. |
 | `src/renderer/settings/` | Pure Settings page sections plus the load/save/apply controller. |
 | `src/renderer/ui/settingsView.ts` | Reusable toggle/radio Settings rows and status handling. |
 | `src/renderer/styles/settings.css` | Settings sections, rows, controls, and status styling. |
+| `src/renderer/metadata/qualityLabel.ts` | Pure track/album quality naming, formatting, and mixed-state rules. |
+| `src/renderer/metadata/albumMetadata.ts` | Pure album release aggregation and footer row model. |
+| `src/renderer/metadata/copyrightText.ts` | Pure display normalization of leading `(P)`/`(C)` copyright tokens. |
+| `src/renderer/metadata/releaseDate.ts` | Pure English formatting for cached full release dates. |
+| `src/renderer/metadata/trackInfoModel.ts` | Pure Track info section/row/native-group model. |
+| `src/renderer/ui/trackInfoDialog.ts` + `styles/trackInfo.css` | Full on-demand Track info modal and its styling. |
 | `src/renderer/player/engine.ts` | `PlaybackEngine` interface and the single-`HTMLAudioElement` implementation. |
 | `src/renderer/player/queue/` | Editable playback queue with contexts, shuffle, repeat, play-next/add/remove/move and history-preserving snapshots (no DOM). |
 | `src/renderer/queue/queuePanelModel.ts` | Pure queue-panel rows, sections, counts, duration, context and empty-state model. |
@@ -141,6 +153,7 @@ npm run test:e2e:visual # CSS/visual CDP suite
 | `src/renderer/src/tokens.css` | Self-hosted Geist fonts, color/type/radius/layer tokens, and shell sizes. |
 | `src/renderer/src/style.css` | Application layout and shared controls using the design tokens. |
 | `src/shared/types.ts` | Types shared by main, preload and renderer (no runtime code). |
+| `src/shared/metadata.ts` | Cached extras/quality and on-demand Track info types plus empty-value factories. |
 | `src/shared/settingsSchema.ts` | Settings page field defaults, strict write parsers, and the patch validator. |
 | `src/shared/lyrics/types.ts` | Lyric format, document, line, segment, metadata and parse-option types. |
 | `src/shared/lyrics/sources.ts` | Lyric source types plus the pure main-source and translation selectors. |
@@ -160,7 +173,17 @@ npm run test:e2e:visual # CSS/visual CDP suite
 | `tests/queuePanelModel.test.ts` | Vitest coverage for queue-panel rows, sections, counts/duration, history collapse, empty state and drag/remove affordances. |
 | `tests/dragReorder.test.ts` | Vitest coverage for pointer row gaps, post-removal destinations, keyboard bounds, auto-scroll and row-top offsets. |
 | `tests/contextMenuModels.test.ts` | Vitest coverage for exact menu labels, pluralized counts, payloads, separators and disabled queue-row actions. |
-| `tests/contextActions.test.ts` | Vitest coverage for play/queue dispatch, empty-queue fallback, navigation misses, reveal failure and queue-row actions. |
+| `tests/contextActions.test.ts` | Vitest coverage for play/queue dispatch, empty-queue fallback, navigation misses, reveal failure, track-info opening and queue-row actions. |
+| `tests/tagExtras.test.ts` | Vitest coverage for curated tag mapping, trimming/dedupe, caps, missing values and full release-date selection. |
+| `tests/qualityFormat.test.ts` | Vitest coverage for format mapping, invalid numerics and codec profiles. |
+| `tests/qualityLabel.test.ts` | Vitest coverage for track/album quality labels, approximate bitrate, lossless bit depth and mixed summaries. |
+| `tests/copyrightText.test.ts` | Vitest coverage for leading `(P)`/`(C)` normalization, already-correct symbols, mid-string preservation and blank input. |
+| `tests/releaseDate.test.ts` | Vitest coverage for English full-date formatting and missing/partial/invalid dates. |
+| `tests/albumMetadata.test.ts` | Vitest coverage for album unions, first full release date, normalized standalone copyright lines, release row order and empty-row hiding. |
+| `tests/trackInfoDetails.test.ts` | Vitest coverage for common-detail and audio-format inspector mapping. |
+| `tests/nativeTags.test.ts` | Vitest coverage for native group order, excluded binary/lyrics tags, value flattening and caps. |
+| `tests/trackInfoModel.test.ts` | Vitest coverage for Track info section order, empty hiding, audio rows and native labels. |
+| `tests/libraryMetadata.test.ts` | Vitest coverage for cached extras/quality propagation into the snapshot. |
 | `tests/toastMessages.test.ts` | Vitest coverage for exact toast strings, pluralization and title truncation. |
 | `tests/revealPath.test.ts` | Vitest coverage for containment, traversal/sibling rejection and reveal extension guards. |
 | `tests/queueSession.test.ts` | Vitest coverage for queue export/import round-trips, shuffled natural order, vanished tracks/current, malformed input and duplicate ids. |
@@ -209,10 +232,12 @@ filename for the title and `Unknown Artist` / `Unknown Album`; one unreadable fi
 does not stop the scan.
 
 Tag data is cached in `userData/library-cache.json`, keyed by absolute path with the file's
-`mtimeMs` and size. Files whose timestamp and size are unchanged are not read again, and files that
-no longer exist are dropped. The cache has a schema version and is written atomically. On startup
-the cached library is shown immediately and a background refresh runs; **Rescan** repeats the scan
-on demand. The app bar shows `Scanning X / Y` while a scan is running.
+`mtimeMs` and size. Since cache version 3 the entry also stores the curated release extras (including
+a full release date) and audio quality used by the album footer/header and Now Playing. Files whose timestamp and size are unchanged
+are not read again, and files that no longer exist are dropped. The cache has a schema version and is
+written atomically; an older cache is dropped and rebuilt once. On startup the cached library is
+shown immediately and a background refresh runs; **Rescan** repeats the scan on demand. The app bar
+shows `Scanning X / Y` while a scan is running.
 
 Tracks are grouped in the main process by album artist (falling back to artist) plus album title,
 then ordered by disc and track number. Albums arrive sorted by title and the renderer can re-sort them
@@ -223,6 +248,24 @@ If none is found, LyriX looks for `cover.jpg`, `folder.jpg` or `front.jpg` in th
 image is resized to about 300 px wide and cached as a JPEG in `userData/covers`. The tracks view and
 the now-playing bar request `media://cover/<id>?size=small`, a separate ~96 px JPEG generated from the
 large cache and reused. Albums without art show a placeholder.
+
+## Metadata and Track info
+
+The library cache also stores a small curated set of release tags (genre, label, composer,
+copyright and catalog number) and audio quality (codec, bit depth, sample rate, bitrate and
+channels). The album header shows the quality summary under `Artist · Year`; a track-list header
+labels the rows, and the release block below them shows the first full release date as
+`November 13, 2024`, then each distinct copyright as a standalone line above Genre, Label, Composer,
+and Catalog #. A leading `(P)`/`(C)` token displays as `℗`/`©`; the raw tag remains visible in Track
+info. Missing rows stay hidden, and album values are honest about mixed files. Now Playing adds only
+a per-track quality line; genre/label/composer stay out of that lean panel.
+
+Right-click a track, queue row or playlist row for **Track info…**, or press the gray `i` toggle in
+Now Playing. The dialog reads the file on demand and shows Track, Release, Audio and every native
+tag group (Vorbis comments, ID3v2.x, APEv2, iTunes, ASF, …). Binary pictures and lyric bodies are
+excluded, values are length-capped, and no filesystem path is exposed. The library cache schema is
+versioned; upgrading from the earlier tag-only cache performs one full rescan. Metadata display is
+read-only: no tag editing or genre browsing/filtering exists yet.
 
 ## Browsing, search and sorting
 
@@ -447,8 +490,8 @@ Retry flow.
 ## Out of scope (for now)
 
 Gapless playback, crossfade, queue-contents export/save as a playlist,
-fuzzy search, search history, filters, artist images, splitting multi-artist values, genres, grid/artist
-virtualization, online lyric or translation lookup, singer-specific lyric styling, translation
+fuzzy search, search history, filters, artist images, splitting multi-artist values, genre
+browsing/filtering, grid/artist virtualization, online lyric or translation lookup, singer-specific lyric styling, translation
 editing, swapping original/translation, side-by-side translation layout, word-level translation
 timing, per-language fonts, TTML, tag editing and packaging are intentionally not implemented.
 

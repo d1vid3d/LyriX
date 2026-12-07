@@ -3,7 +3,8 @@
 **Purpose:** how LyriX walks a folder, reuses cached tags, turns files into albums, and coordinates
 cancellable scans with progress events.
 
-**Owning source paths:** `src/main/library.ts`, `src/main/tags.ts`, `src/main/albums.ts`,
+**Owning source paths:** `src/main/library.ts`, `src/main/tags.ts`, `src/main/tagValues.ts`,
+`src/main/tagExtras.ts`, `src/main/qualityFormat.ts`, `src/main/albums.ts`,
 `src/main/artistSplitPolicy.ts`, `src/shared/artistNames.ts`, `src/main/scanCoordinator.ts`.
 
 **Last verified:** 2026-12-07 against LyriX 0.1.0.
@@ -52,10 +53,17 @@ what lets the renderer work with ids only (invariant 1 in [TechnicalSpecs.md](..
   unchanged, so no rescan is needed; a future settings row can swap the policy and rebuild the
   snapshot.
 - Track/disc/year become `null` when missing or non-finite; duration becomes `0`.
-- Any read error is logged and returns the same filename/unknown fallbacks, so one bad file cannot
-  abort a scan.
+- The same parse fills `TrackExtras` (`genre`, `copyright`, `composer`, `label`,
+  `catalogNumber`, `releaseDate`) and `TrackQuality` (`codec`, `container`, `lossless`, bit depth,
+  sample rate, bitrate, channels, codec profile). Values are trimmed/deduped/capped; invalid numerics
+  become `null`. `common.catalognumber` maps to `catalogNumber`; `releaseDate` keeps only a complete
+  calendar date, preferring `common.releasedate` over `common.date` and normalizing to `YYYY-MM-DD`.
+  Year-only or partial dates become `null`.
+- Any read error is logged and returns the same filename/unknown fallbacks with empty extras and
+  quality, so one bad file cannot abort a scan.
 
-The resulting `CachedTrack` fields are defined in [data-model.md](../data-model.md).
+The resulting `CachedTrack` fields are defined in [data-model.md](../data-model.md). The album
+display rules that consume these fields are owned by [renderer/metadata.md](../renderer/metadata.md).
 
 ## Album grouping (`src/main/albums.ts`)
 

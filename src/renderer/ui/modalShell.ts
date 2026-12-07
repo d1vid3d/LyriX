@@ -6,6 +6,7 @@ export class ModalShell {
   readonly dialog: HTMLElement
   readonly body: HTMLDivElement
   private readonly title: HTMLHeadingElement
+  private readonly onClose: (() => void) | undefined
   private openState = false
   private opener: HTMLElement | null = null
 
@@ -16,7 +17,9 @@ export class ModalShell {
     sizeClass?: string
     closeLabel?: string
     scrollable?: boolean
+    onClose?(): void
   }) {
+    this.onClose = options.onClose
     this.root = document.createElement('div')
     this.root.id = options.id
     this.root.className = `modal ${options.className}`
@@ -86,6 +89,7 @@ export class ModalShell {
     if (!this.openState) return
     this.openState = false
     this.root.hidden = true
+    this.onClose?.()
     const opener = this.opener
     this.opener = null
     if (opener?.isConnected) opener.focus({ preventScroll: true })

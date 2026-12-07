@@ -352,10 +352,10 @@ menus without giving the views menu state.
 | `views/albumGrid.ts` | Albums grid plus empty state; forwards the optional card menu callback. |
 | `views/artistList.ts` | Artist rows with album/track counts plus empty state; optional row menu callback. |
 | `views/tracksList.ts` | Virtualized tracks list with the shared sticky column header; owns the visible track list used for queueing and takes an optional row menu callback. |
-| `views/trackListHeader.ts` | Shared Title/Artist/Album sticky header, with an optional Recently played meta column and favorite-action spacer. |
+| `views/trackListHeader.ts` | Track-column wrapper around the shared `ui/listHeader` sticky header, with an optional Recently played meta column and favorite-action spacer. |
 | `views/favoritesView.ts` | Favorites header/status/missing-section renderer; the row list is a second `TracksList`. |
 | `views/recentView.ts` | Recently played header/status/empty-state renderer; the row list is a third `TracksList` with a meta slot. |
-| `views/albumDetail.ts` | Album header with Play/Shuffle, cover/year, and ordered track list; no inline Back button. |
+| `views/albumDetail.ts` | Album header with Play/Shuffle, cover/year, quality line, track-list header, ordered rows, and release date/copyright/metadata block; no inline Back button. |
 | `views/artistDetail.ts` | Artist header with Play/Shuffle, counts, and album grid; no inline Back button. |
 
 `src/renderer/library/artistTracks.ts` holds the pure `getArtistTracks(artist)` helper used for
@@ -366,5 +366,6 @@ artist Play/Shuffle ordering (album year → title, then disc → track → titl
 
 The virtual scroller itself is owned by
 [renderer/library-query-and-lists.md](library-query-and-lists.md). Playback and Now Playing are owned
-by [renderer/playback.md](playback.md). Markup and accessibility are owned by
+by [renderer/playback.md](playback.md); album release/quality display and Track info are owned by
+[renderer/metadata.md](metadata.md). Markup and accessibility are owned by
 [renderer/ui-map.md](ui-map.md).

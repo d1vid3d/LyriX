@@ -82,6 +82,8 @@ function applyEntries(entries: Record<string, CachedTrack>): LibrarySnapshot {
       discNumber: entry.discNumber,
       year: entry.year,
       duration: entry.duration,
+      extras: entry.extras,
+      quality: entry.quality,
       url: `media://track/${id}`
     })
   }

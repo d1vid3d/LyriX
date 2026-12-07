@@ -2,8 +2,8 @@
 
 **Purpose:** the app-shell regions, element ownership, keyboard map, and accessibility contract.
 
-**Owning source paths:** `src/renderer/index.html`, `src/renderer/src/dom.ts`, plus the controllers
-and components named below.
+**Owning source paths:** `src/renderer/index.html`, `src/renderer/src/dom.ts`,
+`src/renderer/ui/trackInfoDialog.ts`, plus the controllers and components named below.
 
 **Last verified:** 2026-12-07 against LyriX 0.1.0.
 
@@ -44,15 +44,20 @@ and components named below.
   Record-history toggle, Clear history, Play/Shuffle, a virtualized history list with the same
   column header plus a play-count/relative-time meta column, and a structured empty state
   (`HISTORY` eyebrow, title, body, Start recording, mono version/folder strip).
-- **Album detail** — cover, title/artist/year, Play and Shuffle, ordered track list with per-row
-  hearts (no inline Back button; sidebar Back/Forward handle history).
+- **Album detail** — cover, title/artist/year, a mono quality-summary line, Play and Shuffle, a
+  static shared `.list-header` with `#` / `Title` / clock that owns the inset top rule, an 8px gap
+  before the first row, an ordered track list with per-row hearts, and a separator-free release
+  block below the rows with a formatted release date above a standalone multi-line copyright block,
+  then Genre, Label, Composer, and Catalog # rows. There is
+  no visible `RELEASE` heading, no inline Back button; sidebar Back/Forward handle history.
 - **Artist detail** — artist name/counts, Play and Shuffle, album grid (no inline Back button).
 - **Playlist detail** - cover button with a Change cover overlay, inline-editable name,
   summary/status, Play/Shuffle/More, a virtualized playlist list with drag/remove/missing variants,
   and read-only state.
-- **Now Playing** - header row with Close on the left and the Translation quick toggle + lyric
-  source chip on the right; body with large cover, title, per-name artist links, an album link, and
-  the lyric status/scroller. No favorite heart on this screen.
+- **Now Playing** - header row with Close on the left and the Translation quick toggle, lyric source
+  chip, and neutral gray Track info `i` toggle on the right; body with large cover, title, per-name
+  artist links, an album link, a per-track quality line, and the lyric status/scroller. No favorite
+  heart on this screen.
 - **Settings / About floating windows** — shared `ModalShell` dialogs with a blurred backdrop,
   header title, close button, and Lyrix eyebrow. Settings is data-driven: a Library section with a
   Refresh-on-startup toggle and a Lyrics section with a Sidecar/Embedded preferred-source radio,
@@ -61,6 +66,10 @@ and components named below.
   field content, icon-only Copy controls for the ids, and a static green/yellow/red status dot beside
   the LyrixData state. They float over the current library view without changing navigation or the
   active sidebar item.
+- **Track info dialog** — shared `ModalShell` with `Track info` title, track summary, and
+  Track/Release/Audio/native tag sections. Opened from track, queue-row, and playlist-item context
+  menus and the Now Playing `i` toggle; it is a scrollable focus-trapped modal and never shows a
+  filesystem path.
 - **Queue panel** — fixed slide-over with context/summary header, icon-only floppy save / eraser
   clear / X close actions, Now playing/Next up/History sections, and a virtualized entry list.
 - **Player bar** - floating three-region footer: 44px cover with title/artist and a heart + expand
@@ -111,7 +120,7 @@ listener; component-local keys are listed separately. The full table and matchin
 | `F` | Toggle the current track's favorite (plain key, typing-guarded). |
 | `Ctrl/Cmd+Shift+P` | Add the current track to a playlist. |
 | `?` (Shift+/) | Open the keyboard-shortcuts overlay. |
-| `Escape` | Close the highest-priority open layer: context menu, app menu, sort menu, data disclaimer, clear-history confirmation, shortcuts overlay, Settings/About floating window, lyric source menu, queue panel, Now Playing, then clear search if focused/non-empty. |
+| `Escape` | Close the highest-priority open layer: context menu, app menu, sort menu, Track info dialog, data disclaimer, clear-history confirmation, shortcuts overlay, Settings/About floating window, lyric source menu, queue panel, Now Playing, then clear search if focused/non-empty. |
 | `Tab` in the shortcuts overlay | Cycle focus inside the dialog; Escape or the backdrop closes it. |
 | `Shift+F10` / Menu key | Open the context menu for the focused track row, album card, artist row, queue row, or current-track target. |
 | `Enter`/`Space` | Activate a focused lyric line. |
@@ -156,6 +165,11 @@ listener; component-local keys are listed separately. The full table and matchin
   shortcut hints. The sort trigger is an icon-only button with an accessible “Sort … by …” label,
   `aria-haspopup="menu"`, and `aria-expanded`; its sort rows are `menuitemradio` with
   `aria-checked`.
+- The Track info dialog uses the same `ModalShell` contract: `role="dialog"`, `aria-modal="true"`, a
+  labelled title, Tab focus trap, backdrop/close-button dismissal, focus restore, and Escape through
+  the layer stack. Its rows are semantic `dl` groups. The Now Playing `i` button uses
+  `aria-haspopup="dialog"`, `aria-controls="track-info-dialog"`, and a synchronized
+  `aria-expanded`; it is neutral gray, not coral.
 - Settings/About and the shortcuts overlay use the shared `ModalShell`: `role="dialog"`,
   `aria-modal="true"`, a labelled title, a Tab focus trap, backdrop/close-button dismissal, focus
   restore to the opener, and Escape through the layer stack. About's details render as a semantic

@@ -7,7 +7,7 @@
 **Purpose:** entry point for every contributor and agent. Load this file first, then only the spec
 files relevant to the task.
 
-**Last verified:** 2026-11-10 against LyriX 0.1.0 (`src/`, `tests/`, `package.json`).
+**Last verified:** 2026-12-07 against LyriX 0.1.0 (`src/`, `tests/`, `package.json`).
 
 ## Summary
 
@@ -81,6 +81,7 @@ them.
 | Settings schema, validated page writes, controls, startup refresh, lyric-preference sync | [renderer/settings.md](renderer/settings.md) |
 | Library index, search, sort registry, virtual track list | [renderer/library-query-and-lists.md](renderer/library-query-and-lists.md) |
 | Transport, Now Playing lifecycle, player bar, engine, queue model | [renderer/playback.md](renderer/playback.md) |
+| Cached release/quality metadata, album footer, Track info dialog | [renderer/metadata.md](renderer/metadata.md) |
 | Visible queue panel, row model, drag/keyboard reorder, queue toggle | [renderer/queue-panel.md](renderer/queue-panel.md) |
 | Right-click menus, menu actions, toasts, reveal-in-file-manager | [renderer/context-menu-and-toasts.md](renderer/context-menu-and-toasts.md) |
 | Lyric fetch/select/cache, translation state, word grouping | [renderer/lyrics-controller.md](renderer/lyrics-controller.md) |
@@ -138,6 +139,7 @@ contracts that the graph cannot.
 | [renderer/settings.md](renderer/settings.md) | Shared settings schema, validated page writes, controls, startup refresh, and lyric-preference sync. |
 | [renderer/library-query-and-lists.md](renderer/library-query-and-lists.md) | Pure view/sort/search registry and the fixed-row virtual scroller. |
 | [renderer/playback.md](renderer/playback.md) | Transport, queue model, engine, Now Playing, player bar. |
+| [renderer/metadata.md](renderer/metadata.md) | Cached release/quality metadata, album footer aggregation, quality labels, Track info inspector. |
 | [renderer/queue-panel.md](renderer/queue-panel.md) | Visible queue panel, pure row model, drag/keyboard reordering, queue toggle. |
 | [renderer/context-menu-and-toasts.md](renderer/context-menu-and-toasts.md) | Generic context menu, menu builders/actions, toasts, reveal IPC path. |
 | [renderer/lyrics-controller.md](renderer/lyrics-controller.md) | Lyric source fetch/parse/select/state/LRU cache, translation state, word grouping. |

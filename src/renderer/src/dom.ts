@@ -64,6 +64,11 @@ export interface AppElements {
   detailTitle: HTMLHeadingElement
   detailArtist: HTMLParagraphElement
   detailYear: HTMLParagraphElement
+  detailQuality: HTMLParagraphElement
+  detailInfo: HTMLElement
+  detailReleaseDate: HTMLParagraphElement
+  detailCopyright: HTMLElement
+  detailInfoList: HTMLDListElement
   albumPlayButton: HTMLButtonElement
   albumShuffleButton: HTMLButtonElement
   trackList: HTMLOListElement
@@ -111,6 +116,8 @@ export interface AppElements {
   nowPlayingTitle: HTMLHeadingElement
   nowPlayingArtist: HTMLElement
   nowPlayingAlbum: HTMLButtonElement
+  nowPlayingQuality: HTMLParagraphElement
+  nowPlayingInfoButton: HTMLButtonElement
   lyricSourceMenu: HTMLDivElement
   translationToggle: HTMLDivElement
   lyricsStatus: HTMLParagraphElement
@@ -201,6 +208,11 @@ export function getAppElements(): AppElements {
     detailTitle: getElement<HTMLHeadingElement>('detail-title'),
     detailArtist: getElement<HTMLParagraphElement>('detail-artist'),
     detailYear: getElement<HTMLParagraphElement>('detail-year'),
+    detailQuality: getElement<HTMLParagraphElement>('detail-quality'),
+    detailInfo: getElement<HTMLElement>('detail-info'),
+    detailReleaseDate: getElement<HTMLParagraphElement>('detail-release-date'),
+    detailCopyright: getElement<HTMLElement>('detail-copyright'),
+    detailInfoList: getElement<HTMLDListElement>('detail-info-list'),
     albumPlayButton: getElement<HTMLButtonElement>('album-play'),
     albumShuffleButton: getElement<HTMLButtonElement>('album-shuffle'),
     trackList: getElement<HTMLOListElement>('track-list'),
@@ -248,6 +260,8 @@ export function getAppElements(): AppElements {
     nowPlayingTitle: getElement<HTMLHeadingElement>('now-playing-title'),
     nowPlayingArtist: getElement<HTMLElement>('now-playing-artist'),
     nowPlayingAlbum: getElement<HTMLButtonElement>('now-playing-album'),
+    nowPlayingQuality: getElement<HTMLParagraphElement>('now-playing-quality'),
+    nowPlayingInfoButton: getElement<HTMLButtonElement>('now-playing-info'),
     lyricSourceMenu: getElement<HTMLDivElement>('lyric-source-menu'),
     translationToggle: getElement<HTMLDivElement>('translation-toggle'),
     lyricsStatus: getElement<HTMLParagraphElement>('lyrics-status'),

@@ -1,6 +1,9 @@
 import { basename, extname } from 'node:path'
 import { parseFile } from 'music-metadata'
+import { emptyTrackExtras, emptyTrackQuality } from '../shared/metadata'
 import type { CachedTrack } from '../shared/types'
+import { buildTrackExtras } from './tagExtras'
+import { buildTrackQuality } from './qualityFormat'
 
 const UNKNOWN_ARTIST = 'Unknown Artist'
 const UNKNOWN_ALBUM = 'Unknown Album'
@@ -27,7 +30,9 @@ export async function readTrackTags(
       trackNumber: numberOrNull(common.track?.no),
       discNumber: numberOrNull(common.disk?.no),
       year: numberOrNull(common.year),
-      duration: durationOrZero(metadata.format.duration)
+      duration: durationOrZero(metadata.format.duration),
+      extras: buildTrackExtras(common),
+      quality: buildTrackQuality(metadata.format)
     }
   } catch (error) {
     // One unreadable file must not abort the scan; use filename-based fallbacks.
@@ -45,7 +50,9 @@ export async function readTrackTags(
       trackNumber: null,
       discNumber: null,
       year: null,
-      duration: 0
+      duration: 0,
+      extras: emptyTrackExtras(),
+      quality: emptyTrackQuality()
     }
   }
 }

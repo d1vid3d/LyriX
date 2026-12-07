@@ -1,5 +1,6 @@
 import type { AppInfo } from './appInfo'
 import type { LyricPreference, LyricSources } from './lyrics/sources'
+import type { TrackExtras, TrackInfo, TrackQuality } from './metadata'
 import type {
   PlaylistAddTracksInput,
   PlaylistCoverResult,
@@ -31,6 +32,8 @@ export interface Track {
   discNumber: number | null
   year: number | null
   duration: number
+  extras: TrackExtras
+  quality: TrackQuality
   url: string
 }
 
@@ -57,6 +60,8 @@ export interface CachedTrack {
   discNumber: number | null
   year: number | null
   duration: number
+  extras: TrackExtras
+  quality: TrackQuality
 }
 
 export interface LibraryCache {
@@ -222,6 +227,7 @@ export interface LibraryApi {
   rescan(): Promise<LibrarySnapshot | null>
   revealTrack(trackId: string): Promise<boolean>
   getAppInfo(): Promise<AppInfo>
+  getTrackInfo(trackId: string): Promise<TrackInfo | null>
   getSettings(): Promise<Settings>
   updateSettings(patch: SettingsPatch): Promise<SettingsUpdateResult>
   saveVolume(volume: number): Promise<void>

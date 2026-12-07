@@ -8,7 +8,8 @@ This is the **only** file where volatile verification numbers (test counts, file
 **Last verified:** 2026-12-07 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](TechnicalSpecs.md), [build-and-config.md](build-and-config.md),
-[shared-lyric-core.md](shared-lyric-core.md), [persistence.md](persistence.md).
+[shared-lyric-core.md](shared-lyric-core.md), [persistence.md](persistence.md),
+[renderer/metadata.md](renderer/metadata.md).
 
 ## Current verification status
 
@@ -17,11 +18,11 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run format:check` | Passes (Prettier, code and configuration only). |
 | `npm run lint` | Passes (ESLint flat config, including type-aware TypeScript rules). |
 | `npm run typecheck` | Passes (main/preload and renderer projects). |
-| `npm test` | 792 tests pass across 80 files. |
+| `npm test` | 831 tests pass across 90 files. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
-| `npm run test:e2e` | Passes; 249 smoke checks plus 9 multi-artist checks (Tier 1). |
+| `npm run test:e2e` | Passes; 288 smoke checks plus 9 multi-artist checks (Tier 1). |
 | `npm run test:e2e:full` | Passes; 161 checks (Tier 2 regression). |
-| `npm run test:e2e:visual` | Passes; 32 checks (Tier 3 visual). |
+| `npm run test:e2e:visual` | Passes; 34 checks (Tier 3 visual). |
 | `npm run dev` | Starts electron-vite and Electron. |
 
 ## Strategy
@@ -43,7 +44,17 @@ workflow scope is owned by [build-and-config.md](build-and-config.md).
 | --- | --- |
 | `tests/albums.test.ts` | Grouping by album artist + album title; `albumArtist` used verbatim (the artist fallback happens in `tags.ts`); derived `albumArtistNames`; disc/track/title ordering; album title sorting; first non-null year; deterministic 40-hex ids and cover URLs; input array not reordered. |
 | `tests/artistNames.test.ts` | Single/empty credits; comma and semicolon splitting; `The` prefix and `Jr`/`II` suffix guards; case-insensitive dedupe; disabled and custom separator policies; primary-credit helper. |
-| `tests/cache.test.ts` | Empty/missing cache; malformed JSON; wrong version; invalid folder and tracks containers; malformed entries dropped individually; nullable track/disc/year fields; save/load round-trip. |
+| `tests/cache.test.ts` | Empty/missing cache; malformed JSON; wrong version; invalid folder and tracks containers; malformed entries dropped individually; nullable track/disc/year fields; required extras/quality shapes; save/load round-trip. |
+| `tests/tagExtras.test.ts` | Curated tag mapping, trimming/dedupe, blank filtering, caps, missing values, full release-date preference/fallback and invalid-date rejection. |
+| `tests/qualityFormat.test.ts` | Lossless/lossy format mapping, codec profiles, invalid numeric rejection, empty format. |
+| `tests/qualityLabel.test.ts` | FLAC/MP3/Vorbis/Opus/AAC/WAV labels, approximate bitrate, AAC bit-depth suppression, channel labels, album agree/mixed/hidden rules. |
+| `tests/copyrightText.test.ts` | Leading `(P)`/`(C)` case-insensitive normalization, already-correct symbols, mid-string preservation, trimming and blank input. |
+| `tests/releaseDate.test.ts` | English `Month D, YYYY` release-date formatting; missing, partial and invalid dates. |
+| `tests/albumMetadata.test.ts` | Genre/label/composer/catalog unions, first full release date, normalized standalone copyright line dedupe/order, four-credit cap, release row order, empty hiding. |
+| `tests/trackInfoDetails.test.ts` | Common-detail mapping, comment joining, format facts, invalid values. |
+| `tests/nativeTags.test.ts` | Group order, picture/lyric exclusion, primitive/array/text flattening, per-group caps, malformed input. |
+| `tests/trackInfoModel.test.ts` | Track/Release/Audio order, empty-section hiding, duration/bitrate/lossless formatting, native group labels and omitted counts. |
+| `tests/libraryMetadata.test.ts` | Cached extras/quality copied into the restored snapshot track. |
 | `tests/ids.test.ts` | Known SHA-1 digests; determinism; 40 lowercase hex characters; different inputs produce different ids. |
 | `tests/json-file.test.ts` | Missing and malformed JSON fall back; valid JSON parses; atomic string and binary writes; parent-directory creation; overwrite; no temporary files left behind; pretty-printed JSON. |
 | `tests/lyricChoices.test.ts` | Main-choice and translation round-trips; missing `translations` tolerance; tolerant reads (bad JSON, wrong version, malformed containers); invalid id rejection; independent 5000-entry caps and oldest eviction; existing choices surviving. |
@@ -62,8 +73,8 @@ workflow scope is owned by [build-and-config.md](build-and-config.md).
 | `tests/queue.test.ts` | Editable queue: start clamping, empty queue, advance/peek with repeat-one/all, shuffle on/off with injectable RNG, play-next/add ordering, remove/move/jump, clear/clear-upcoming, snapshot freezing/memoization/version, subscriptions, reconcile, and origins. |
 | `tests/queuePanelModel.test.ts` | Queue-panel rows and sections, collapsed/expanded history, current/upcoming/history classification, counts/duration/context labels, empty text, singular/plural labels, album-lookup fallbacks, and drag/remove affordances. |
 | `tests/dragReorder.test.ts` | Pointer row-gap rounding with scroll offset, upcoming-slot conversion, post-removal move destinations, drop-hole slots, per-row shift direction, keyboard move bounds, edge auto-scroll direction, and row-top offsets. |
-| `tests/contextMenuModels.test.ts` | Exact track/album/artist/queue-row/current-track/playlist-row labels, pluralized queue counts, separators, payloads, play closures, album first-track reveal payload/disabled state, playlist remove/move payloads, and current-row disabled actions. |
-| `tests/contextActions.test.ts` | Play vs queue dispatch, empty-queue play-next/add fallback, album/artist play/shuffle, album/track go-to-artist navigation (first credit, exact comma-name precedence), album reveal via the first track, missing navigation targets, reveal failure toast, queue-row jump/move/remove, and disabled-item no-ops. |
+| `tests/contextMenuModels.test.ts` | Exact track/album/artist/queue-row/current-track/playlist-row labels, `Track info…` placement on track/queue/playlist menus (not the current-track menu), pluralized queue counts, separators, payloads, play closures, album first-track reveal payload/disabled state, playlist remove/move payloads, and current-row disabled actions. |
+| `tests/contextActions.test.ts` | Play vs queue dispatch, empty-queue play-next/add fallback, album/artist play/shuffle, album/track go-to-artist navigation (first credit, exact comma-name precedence), album reveal via the first track, track-info dispatch, missing navigation targets, reveal failure toast, queue-row jump/move/remove, and disabled-item no-ops. |
 | `tests/toastMessages.test.ts` | Exact toast strings, single/multiple track messages, empty input, and title truncation. |
 | `tests/revealPath.test.ts` | Strict path containment, sibling-prefix/traversal rejection, FLAC-extension requirement, and null root/file guards. |
 | `tests/queueSession.test.ts` | Queue export/import round-trips, shuffled natural-order restore, vanished tracks/current, empty/malformed input, duplicate ids, and no reshuffle. |
@@ -135,7 +146,10 @@ E2E fixtures (committed and canonical):
 
 - `tests/e2e/fixtures/lyrics/` — one album with 20 FLAC tracks: line-timed (`01 - Lyric Test`),
   word-timed (`02 - Word Test`), untimed plain text (`03 - Plain Test`), missing lyrics
-  (`04 - No Lyrics`), 16 filler tracks, and an album `cover.jpg`.
+  (`04 - No Lyrics`), 16 filler tracks, and an album `cover.jpg`. All tracks carry a shared
+  genre/label/catalog/composer, a `(C) 2025` copyright, and `2024-11-13` date; the first track also
+  carries a `(P) 2026` copyright, ISRC, BPM, and comment so the footer and inspector exercise symbol
+  normalization, full-date formatting, raw-tag preservation, and real multi-value data.
 - `tests/e2e/fixtures/library/` — 5 albums across 7 `.flac` files: a shared album by two album
   artists, an embedded cover, a folder `cover.jpg`, an album without art, an untagged track, and
   one intentionally corrupt file.
@@ -151,9 +165,9 @@ Three tiers drive the built app through raw Chrome DevTools Protocol (CDP). They
 
 | Tier | Command | Scope | When to run |
 | --- | --- | --- | --- |
-| 1 - smoke | `npm run test:e2e` | Scan, album open, playback, player-card hover/hitbox, seek-bar drag preview/commit, shared queue/playlist drag pickup/settle, lineless track lists, queue header/count cleanup, shared floating-window chrome, shuffle/repeat controls, queue panel/drag/context menus + icon-only header actions + Escape priority, album-card menu Go to artist, favorites not-created/ready states, first-write LyrixData files, Favorites view/empty state, heart removal, F shortcut, queue hearts, history off/opt-in, counted play append, Recent view/meta, immediate Recent highlight on playback, recent queue context, Clear confirmation, shortcuts overlay + Escape layering, Media Session metadata/state, line/word/plain lyrics, missing lyrics, line seek, live track changes, Now Playing open/close, search/view/scroll preservation, console cleanliness. | Required on every change. |
+| 1 - smoke | `npm run test:e2e` | Scan, album open, playback, album quality header, shared list-header/post-rule gap, formatted release date above the normalized copyright block and release rows, Now Playing quality, Track info via context menu and the `i` toggle, player-card hover/hitbox, seek-bar drag preview/commit, shared queue/playlist drag pickup/settle, lineless track lists, queue header/count cleanup, shared floating-window chrome, shuffle/repeat controls, queue panel/drag/context menus + icon-only header actions + Escape priority, album-card menu Go to artist, favorites not-created/ready states, first-write LyrixData files, Favorites view/empty state, heart removal, F shortcut, queue hearts, history off/opt-in, counted play append, Recent view/meta, immediate Recent highlight on playback, recent queue context, Clear confirmation, shortcuts overlay + Escape layering, Media Session metadata/state, line/word/plain lyrics, missing lyrics, line seek, live track changes, Now Playing open/close, search/view/scroll preservation, console cleanliness. | Required on every change. |
 | 2 — full | `npm run test:e2e:full` | Startup and cached settings, library metadata, transport wiring, volume persistence, rescan, relaunch, views/search/sort, virtualization with 600 tracks, renderer health. | Opt-in for risky refactors and broad regression coverage. |
-| 3 — visual | `npm run test:e2e:visual` | Three-color word highlighting (white unsung current words, grey inactive, coral sweep/marker, coral retained on sung syllables), close/reopen stale-progress regression, active-line sharpness, player-bar button colors/sizes/icons, neutral shuffle/repeat states, and the mist play button. | Optional after CSS/UI changes. |
+| 3 — visual | `npm run test:e2e:visual` | Three-color word highlighting (white unsung current words, grey inactive, coral sweep/marker, coral retained on sung syllables), close/reopen stale-progress regression, active-line sharpness, neutral gray Now Playing info toggle, mono smoke quality line, player-bar button colors/sizes/icons, neutral shuffle/repeat states, and the mist play button. | Optional after CSS/UI changes. |
 
 Each script runs `npm run build` first. The harness layout is:
 
@@ -183,7 +197,19 @@ Each script runs `npm run build` first. The harness layout is:
   LyrixData state. Settings checks open the modal, assert the Library/Lyrics sections and
   toggle/radio controls, verify startup-refresh and preferred-source writes survive close/reopen,
   and drive a temporary sidecar plus embedded source through both Settings→source-menu and
-  source-menu→Settings preference changes. Player-bar checks assert the floating three-region
+  source-menu→Settings preference changes. Metadata checks open the fixture album and assert the
+  mono `FLAC · 16-bit / 44.1 kHz` header summary, the shared `#`/`Title`/clock `.list-header` at its
+  30px height and consistent label-to-rule gap, an 8px gap before the first row, the
+  Genre/Label/Composer/Catalog # release rows, a formatted `November 13, 2024` date with a 14px
+  gap above both distinct copyright lines, and no visible `RELEASE` heading or separator. They
+  verify `(P)`/`(C)` display as `℗`/`©` while the native `COPYRIGHT` tag stays raw, and Track info
+  keeps the raw `2024-11-13` date.
+  They play the first track, assert the Now Playing
+  `FLAC · 16-bit / 44.1 kHz · Stereo` line, open Track info from both a track context menu and the
+  `i` toggle, and verify Track/Release/Audio/native rows (composer, BPM, copyright, ISRC, format,
+  bit depth, sample rate, filename, `COMPOSER`), lyric/picture exclusion, no filesystem path,
+  `aria-expanded` sync, and Escape restoring focus without closing Now Playing. Player-bar checks
+  assert the floating three-region
   layout: queue toggle in the right block, exactly five centered transport buttons, the
   time/seek/duration progress row, the 44px cover, and the heart + chevron action group beside the
   track text. Player-card checks assert the card hugs its content, the title hitbox does not stretch
@@ -204,9 +230,10 @@ Each script runs `npm run build` first. The harness layout is:
   first, the right block hides at 760px, and the card/center never overlap or overflow. The Now Playing checks toggle the overlay from the card/chevron, verify the header owns
   Close + Translation + source controls on one row, confirm the duplicate heart is gone, and verify
   the track title opens the album instead.
-- `tests/e2e/artists.mjs` - Tier 1 companion. Seeds `library-cache.json` with patched multi-artist
-  credits, then checks split artist rows/counts, collab albums under both artists, the full display
-  credit, per-name Now Playing/player-bar links, and first-credit `Go to artist`.
+- `tests/e2e/artists.mjs` - Tier 1 companion. Seeds a v2 `library-cache.json` (including empty
+  extras and FLAC quality) with patched multi-artist credits, then checks split artist rows/counts,
+  collab albums under both artists, the full display credit, per-name Now Playing/player-bar links,
+  and first-credit `Go to artist`.
 - `tests/e2e/full/index.mjs` — Tier 2 orchestrator; `library.mjs`, `playback.mjs`, and `views.mjs`
   hold the domain checks.
 - `tests/e2e/full/visual.mjs` — Tier 3.

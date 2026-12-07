@@ -100,18 +100,25 @@ Component CSS must consume these tokens; no component sheet contains a literal h
   sibling).
 - Artists use borderless rows with 12px padding, obsidian hover, 14/600 name, and 12px smoke right
   meta.
-- Tracks/Favorites use the virtual list as a bare table: a sticky 30px header with mono 10px
-  Title/Artist/Album labels, 36px covers, 13px titles, 12px ash artist/album cells, mono 11px
-  durations, and a reserved 40px heart column. Recently played adds the mono meta column before the
-  duration. Header padding and row padding align exactly. Rows are lineless; only an inset top rule
-  (`--space-3` on each side) under the header separates it from the tracks.
+- Tracks/Favorites use the virtual list as a bare table: a sticky 30px shared `.list-header` with
+  mono 10px Title/Artist/Album labels, 36px covers, 13px titles, 12px ash artist/album cells, mono
+  11px durations, and a reserved 40px heart column. Recently played adds the mono meta column
+  before the duration. Header padding and row padding align exactly. The inset top rule
+  (`--space-3` on each side) is attached to the header's bottom edge, so labels and rule share one
+  consistent gap across every list.
 - Favorites and Recently played show their status line and actions on the second header row. The
   Recently played empty state is a structured block: `HISTORY` eyebrow, 20/500 “Nothing played yet”,
   a 14px smoke body, the primary Start recording action, and the mono `v… | local-first | <folder>`
   strip.
-- Album detail uses a 200px cover, 24/600 title, inline `Artist · Year` line, Play/Shuffle actions,
-  and a 40/1fr/auto/32 tracklist grid with mono numbers and durations. An inset top rule separates
-  the album info from the lineless rows. The app keeps its existing no-inline-back-control
+- Album detail uses a 200px cover, 24/600 title, inline `Artist · Year` line, a mono 11px smoke
+  quality-summary line, Play/Shuffle actions, and a 40/1fr/auto/32 tracklist grid with mono numbers
+  and durations. A static 30px shared `.list-header` carries `#` / `Title` / clock and owns the
+  inset top rule on its bottom edge; the list adds 8px padding before the first row so
+  hover/current backgrounds clear the rule. The release block
+  below the rows has no heading and no separator: a mist 12px formatted release-date line sits
+  above a standalone ash 12px copyright block (one line per value; leading `(P)`/`(C)` tokens
+  display as `℗`/`©`), with a 14px date-to-copyright gap. Both sit above mono uppercase labels and a
+  two-column responsive label/value grid. The app keeps its existing no-inline-back-control
   structure; sidebar history owns Back/Forward.
 - Playlist detail reuses the cover/heading/action language, a mono summary line, an inset top rule,
   the shared lineless track rows with drag/remove variants, and a centered empty state.
@@ -142,11 +149,12 @@ Component CSS must consume these tokens; no component sheet contains a literal h
 
 ## Now Playing and lyrics (`styles/lyrics.css`)
 
-- Header: ghost Close on the left; Translation and lyric-source ghost buttons on the right. The
-  header owns the controls and has no favorite heart. The source popover is positioned under its
-  trigger.
+- Header: ghost Close on the left; Translation, lyric-source, and neutral gray Track info `i`
+  controls on the right. The info icon is 34px, `--ash` at rest, and `--white` on the same
+  `--obsidian` hover as the other icon buttons; it is not a coral accent. The header owns the
+  controls and has no favorite heart. The source popover is positioned under its trigger.
 - Body: 300px left column / 1fr lyrics column with a 56px gap. The art is 300px at 20px radius;
-  title 22/600, artist 14 ash, album 12 smoke.
+  title 22/600, artist 14 ash, album 12 smoke, and one mono 11px smoke quality line under the album.
 - Lyrics use exactly three text colors: unsung current-line text is `--white`; non-active lines are
   `--smoke`; the active syllable progress, already-sung syllables, and the current-line marker are
   `--coral`. Hover changes only the blur (`2.5px` → `1px`), never the color. Translations inherit
@@ -194,7 +202,7 @@ Component CSS must consume these tokens; no component sheet contains a literal h
 - All floating windows share `styles/modal.css`: fixed z 80, blurred `--scrim` backdrop, borderless
   ink panel with 20px padding and a 16px radius, a header with a bottom hairline, a 34px ghost close
   button, and a scrollable body. Sizes vary only by purpose: confirmation 460px, page/disclaimer
-  520px, playlist/shortcuts 560px, and shortcuts cap at 74vh. There is no bordered modal.
+  520px, playlist/shortcuts/Track info 560px, and shortcuts cap at 74vh. There is no bordered modal.
 - Scrollable bodies add `modal__body--scroll`: a 14px top margin so the thumb clears the header rule,
   12px right padding, and `scrollbar-gutter: stable` so content never touches the scrollbar or shifts
   when it appears. Future scrollable menus reuse the same rule.
@@ -205,7 +213,9 @@ Component CSS must consume these tokens; no component sheet contains a literal h
   static 7px status dot (success/warning/error). Settings uses mono section eyebrows, 13px mist
   labels, 12px ash descriptions, a neutral pill switch, an inline native-radio group, 10px row
   padding without divider lines, and a 12px polite status line; its modal body uses the shared
-  scroll gutter. Toasts are graphite pills above the player and are not modal windows.
+  scroll gutter. Track info uses a 560px modal, a bordered summary, mono uppercase section
+  eyebrows, a 132px label/value grid, 12px mist values, and pre-wrapped native tag text. Toasts are
+  graphite pills above the player and are not modal windows.
 
 ## Verification
 

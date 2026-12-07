@@ -25,6 +25,7 @@ import { isValidLyricSourceId, isValidTrackId } from './lyrics/choices'
 import type { LyricChoiceStore } from './lyrics/choices'
 import { getLyricSources } from './lyrics/sources'
 import { revealTrackFile } from './reveal'
+import { readTrackInfo } from './trackInfo'
 import type { ScanCoordinator } from './scanCoordinator'
 import type { SessionStore } from './sessionStore'
 import { shouldRefreshOnStartup } from './startupPolicy'
@@ -101,6 +102,20 @@ export function registerIpc(
   ipcMain.handle('library:reveal-track', async (_event, trackId: unknown) => {
     // The renderer sends an id only; reveal.ts resolves and validates the path.
     return revealTrackFile(trackId)
+  })
+
+  ipcMain.handle('library:get-track-info', async (_event, trackId: unknown) => {
+    if (!isValidTrackId(trackId)) return null
+
+    try {
+      // The renderer only ever sends an id; the path comes from the scanned library.
+      const filePath = resolveTrackFile(trackId)
+      if (!filePath) return null
+      return await readTrackInfo(trackId, filePath)
+    } catch (error) {
+      console.warn(`[metadata] Could not load track info for ${trackId}`, error)
+      return null
+    }
   })
 
   ipcMain.handle('session:get', () => session.getSession())

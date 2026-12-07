@@ -15,6 +15,7 @@ import '../styles/drag.css'
 import '../styles/confirmDialog.css'
 import '../styles/appPageDialog.css'
 import '../styles/settings.css'
+import '../styles/trackInfo.css'
 import { buildDataDisclaimerModel } from '../favorites/dataDisclaimerModel'
 import { FavoritesController } from '../favorites/favoritesController'
 import { buildFavoritesStatusModel } from '../favorites/favoritesStatusModel'
@@ -58,6 +59,7 @@ import { PlaylistPicker } from '../ui/playlistPicker'
 import { QueuePanel } from '../ui/queuePanel'
 import { ShortcutOverlay } from '../ui/shortcutOverlay'
 import { Toast } from '../ui/toast'
+import { TrackInfoDialog } from '../ui/trackInfoDialog'
 import { createContextMenuOpeners } from './contextMenus'
 import type { ContextMenuOpeners } from './contextMenus'
 import { getAppElements } from './dom'
@@ -147,6 +149,18 @@ const disclaimer = new DataDisclaimer({
 })
 
 const confirmDialog = new ConfirmDialog()
+
+const trackInfoDialog = new TrackInfoDialog({
+  loadTrackInfo: (trackId) => window.library.getTrackInfo(trackId),
+  onOpenChange: (open) => {
+    elements.nowPlayingInfoButton.setAttribute('aria-expanded', String(open))
+  }
+})
+
+function toggleTrackInfo(track: Track): void {
+  if (trackInfoDialog.isOpen()) trackInfoDialog.close()
+  else trackInfoDialog.open(track)
+}
 
 const favoritesController: FavoritesController = new FavoritesController({
   api: window.library,
@@ -505,7 +519,8 @@ nowPlaying = new NowPlayingController({
   renderNowPlaying,
   closeFloatingMenus: () => closeFloatingMenus(),
   onOpenArtist: (artistName) => contextActions.goToArtistName(artistName),
-  onOpenAlbum: (albumId) => contextActions.goToAlbumId(albumId)
+  onOpenAlbum: (albumId) => contextActions.goToAlbumId(albumId),
+  toggleTrackInfo
 })
 
 toolbar = new ToolbarController({
@@ -727,6 +742,7 @@ contextActions = new ContextActions({
   openArtist: (artistName) => navigation.openArtist(artistName),
   toast: (message) => toast.show(message),
   revealTrack: (trackId) => window.library.revealTrack(trackId),
+  openTrackInfo: (track) => trackInfoDialog.open(track),
   toggleFavorite: (trackId) => void favoritesController.toggle(trackId),
   openAddToPlaylist: (tracks) => playlistPicker.open(tracks.map((track) => track.id)),
   removePlaylistItem: (playlistId, itemId) => void removePlaylistItem(playlistId, { itemId }),
@@ -1038,6 +1054,10 @@ shellFeatures = createShellFeatures({
   playlistImportResult,
   disclaimer,
   confirmDialog,
+  trackInfoDialog: {
+    isOpen: () => trackInfoDialog.isOpen(),
+    close: () => trackInfoDialog.close()
+  },
   appPageDialog: {
     isOpen: () => appPageDialog.isOpen(),
     close: () => appPageDialog.close()

@@ -26,6 +26,23 @@ export const LIBRARY_STATE_EXPRESSION = `(() => {
     detailHidden: document.querySelector('#detail-view')?.hidden ?? true,
     detailTitle: document.querySelector('#detail-title')?.textContent ?? '',
     detailArtist: document.querySelector('#detail-artist')?.textContent ?? '',
+    detailQuality: document.querySelector('#detail-quality')?.textContent ?? '',
+    detailQualityHidden: document.querySelector('#detail-quality')?.hidden ?? true,
+    detailInfo: {
+      hidden: document.querySelector('#detail-info')?.hidden ?? true,
+      releaseDate: document.querySelector('#detail-release-date')?.textContent ?? '',
+      releaseDateHidden: document.querySelector('#detail-release-date')?.hidden ?? true,
+      copyrightHidden: document.querySelector('#detail-copyright')?.hidden ?? true,
+      copyrightLines: [...document.querySelectorAll('#detail-copyright .detail-info__copyright-line')].map(
+        (value) => value.textContent ?? ''
+      ),
+      rows: [...document.querySelectorAll('#detail-info-list .detail-info__row')].map((row) => ({
+        label: row.querySelector('.detail-info__label')?.textContent ?? '',
+        values: [...row.querySelectorAll('.detail-info__value-line')].map(
+          (value) => value.textContent ?? ''
+        )
+      }))
+    },
     detailCoverLoaded: imgLoaded(document.querySelector('#detail-cover')),
     tracks: [...document.querySelectorAll('#track-list .track')].map((item) => ({
       title: item.querySelector('.track-title')?.textContent ?? '',
@@ -116,6 +133,10 @@ export const NOW_PLAYING_STATE_EXPRESSION = `(() => {
     title: document.querySelector('#now-playing-title')?.textContent ?? '',
     artist: document.querySelector('#now-playing-artist')?.textContent ?? '',
     album: document.querySelector('#now-playing-album')?.textContent ?? '',
+    quality: document.querySelector('#now-playing-quality')?.textContent ?? '',
+    qualityHidden: document.querySelector('#now-playing-quality')?.hidden ?? true,
+    infoExpanded:
+      document.querySelector('#now-playing-info')?.getAttribute('aria-expanded') ?? '',
     statusHidden: status?.hidden ?? true,
     statusText: status?.textContent ?? '',
     scrollerHidden: scroller?.hidden ?? true,
@@ -149,6 +170,31 @@ export async function readState(cdp) {
 
 export async function readNowPlaying(cdp) {
   return cdp.evaluate(NOW_PLAYING_STATE_EXPRESSION)
+}
+
+/** Reads the Track info modal, including its named sections and rows. */
+export async function readTrackInfoDialog(cdp) {
+  return cdp.evaluate(`(() => {
+    const dialog = document.querySelector('#track-info-dialog')
+    if (!dialog || dialog.hidden) return null
+    const sections = [...dialog.querySelectorAll('.track-info__section')].map((section) => ({
+      title: section.querySelector('.track-info__section-title')?.textContent ?? '',
+      rows: [...section.querySelectorAll('.track-info__row')].map((row) => ({
+        label: row.querySelector('.track-info__label')?.textContent ?? '',
+        value: row.querySelector('.track-info__value')?.textContent ?? ''
+      }))
+    }))
+    return {
+      title: dialog.querySelector('#track-info-dialog-title')?.textContent ?? '',
+      trackTitle: dialog.querySelector('.track-info__title')?.textContent ?? '',
+      trackMeta: dialog.querySelector('.track-info__meta')?.textContent ?? '',
+      status: dialog.querySelector('.track-info__status')?.textContent ?? '',
+      text: dialog.textContent ?? '',
+      sections,
+      nowPlayingExpanded:
+        document.querySelector('#now-playing-info')?.getAttribute('aria-expanded') ?? ''
+    }
+  })()`)
 }
 
 export async function clickSelector(cdp, selector) {

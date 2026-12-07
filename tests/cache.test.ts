@@ -8,6 +8,7 @@ import {
   loadLibraryCache,
   saveLibraryCache
 } from '../src/main/cache'
+import { emptyTrackExtras, emptyTrackQuality } from '../src/shared/metadata'
 import type { CachedTrack, LibraryCache } from '../src/shared/types'
 
 let directory = ''
@@ -28,6 +29,8 @@ function cachedTrack(overrides: Partial<CachedTrack> = {}): CachedTrack {
     discNumber: 1,
     year: 2020,
     duration: 180,
+    extras: emptyTrackExtras(),
+    quality: emptyTrackQuality(),
     ...overrides
   }
 }
@@ -104,7 +107,19 @@ describe('loadLibraryCache', () => {
         'bad-title.flac': { ...valid, title: undefined },
         'bad-mtime.flac': { ...valid, mtimeMs: '1' },
         'bad-duration.flac': { ...valid, duration: null },
-        'bad-year.flac': { ...valid, year: '2000' }
+        'bad-year.flac': { ...valid, year: '2000' },
+        'bad-extras.flac': { ...valid, extras: { ...valid.extras, genre: 'Rock' } },
+        'bad-release-date.flac': {
+          ...valid,
+          extras: { ...valid.extras, releaseDate: 20240101 }
+        },
+        'bad-quality.flac': { ...valid, quality: { ...valid.quality, bitDepth: '16' } },
+        'missing-extras.flac': { ...valid, extras: undefined },
+        'missing-release-date.flac': {
+          ...valid,
+          extras: { genre: [], copyright: null, composer: [], label: [], catalogNumber: [] }
+        },
+        'missing-quality.flac': { ...valid, quality: undefined }
       }
     })
 

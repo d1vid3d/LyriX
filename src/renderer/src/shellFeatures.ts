@@ -80,6 +80,7 @@ export interface ShellFeatureDeps {
   playlistImportResult: { isOpen(): boolean; close(): void }
   disclaimer: { isOpen(): boolean; close(): void }
   confirmDialog: { isOpen(): boolean; close(): void }
+  trackInfoDialog: { isOpen(): boolean; close(): void }
   appPageDialog: { isOpen(): boolean; close(): void }
   openFolder(): void
   rescan(): void
@@ -174,6 +175,12 @@ export function createShellFeatures(deps: ShellFeatureDeps): ShellFeatures {
     priority: ESCAPE_LAYER_PRIORITIES.dataDisclaimer,
     isOpen: () => deps.disclaimer.isOpen(),
     close: () => deps.disclaimer.close()
+  })
+  layers.register({
+    id: 'trackInfoDialog',
+    priority: ESCAPE_LAYER_PRIORITIES.trackInfoDialog,
+    isOpen: () => deps.trackInfoDialog.isOpen(),
+    close: () => deps.trackInfoDialog.close()
   })
   layers.register({
     id: 'confirmDialog',

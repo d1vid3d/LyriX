@@ -20,7 +20,7 @@ All paths are under Electron `userData`.
 | Path | Contents | Write strategy |
 | --- | --- | --- |
 | `settings.json` | `lastFolder`, `volume`, `sidebarWidth`, `sidebarCollapsed`, `lastView`, `sortByView`, `lyricPreference`, `translationEnabled`, `translationLanguage`, `shuffle`, `repeat`, `rescanOnStartup`. | Normalized, atomic. |
-| `library-cache.json` | Version, folder, per-path tag entries with `mtimeMs`/`size`. | Validated, atomic. |
+| `library-cache.json` | Version 3, folder, per-path tag entries with `mtimeMs`/`size`, curated `extras` (including a full `releaseDate`), and audio `quality`. | Validated, atomic. |
 | `lyric-choices.json` | Version 1 plus `tracks` and optional `translations`: `Record<trackId, sourceId>`. | Validated, atomic, capped at 5000 entries per map. |
 | `window-state.json` | Version 1, normal bounds `{ x, y, width, height }`, maximized flag. | Debounced 500 ms, atomic, flushed on close. |
 | `session-queue.json` | Version 1, library folder, and the exported queue state (entries by track id, natural order, current entry, context). | Validated, atomic, change-driven. |
@@ -64,9 +64,14 @@ by [main/window-and-session.md](main/window-and-session.md).
 
 ## Library cache (`src/main/cache.ts`)
 
-- Schema version `1`.
+- Schema version `3`.
 - `loadLibraryCache` validates the version, folder type, and every entry; malformed entries are
   dropped individually. Invalid top-level data yields an empty cache.
+- A v3 entry requires both `extras` (string arrays, nullable copyright, nullable full
+  `releaseDate`) and `quality` (nullable codec/container/profile, boolean lossless, and finite
+  nullable numerics). A version mismatch drops the cache; because the restored cache is then empty,
+  the startup policy still refreshes even when `rescanOnStartup` is off. Upgrading therefore performs
+  exactly one full rescan.
 - `saveLibraryCache` writes atomically.
 - `CachedTrack` field meanings and the `LibraryCache` shape are in [data-model.md](data-model.md).
 

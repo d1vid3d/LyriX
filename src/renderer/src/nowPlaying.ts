@@ -4,6 +4,7 @@ import type { Album, Track } from '../../shared/types'
 import type { LyricsState } from '../lyrics/lyricsController'
 import { buildSourceMenuModel } from '../lyrics/sourceMenuModel'
 import type { SourceMenuModel } from '../lyrics/sourceMenuModel'
+import { formatTrackQuality } from '../metadata/qualityLabel'
 import type { TranslationToggleModel } from '../lyrics/translationMenuModel'
 import { LyricSourceMenu } from '../ui/lyricSourceMenu'
 import { TranslationToggle } from '../ui/translationToggle'
@@ -41,6 +42,7 @@ export interface NowPlayingDeps {
   closeFloatingMenus(): void
   onOpenArtist(artistName: string): void
   onOpenAlbum(albumId: string): void
+  toggleTrackInfo(track: Track): void
 }
 
 /** Owns the Now Playing section lifecycle, its lyric subscription, and the source menu. */
@@ -69,6 +71,10 @@ export class NowPlayingController {
     deps.elements.nowPlayingTarget.addEventListener('click', () => this.toggle())
     deps.elements.nowPlayingCloseButton.addEventListener('click', () => this.closeNowPlaying())
     deps.elements.nowPlayingAlbum.addEventListener('click', () => this.openCurrentAlbum())
+    deps.elements.nowPlayingInfoButton.addEventListener('click', () => {
+      const track = this.deps.getCurrentTrack()
+      if (track) this.deps.toggleTrackInfo(track)
+    })
     deps.elements.nowExpandButton.addEventListener('click', (event) => {
       event.stopPropagation()
       this.toggle()
@@ -141,6 +147,9 @@ export class NowPlayingController {
       renderArtistLinks(elements.nowPlayingArtist, [], () => undefined)
       elements.nowPlayingAlbum.textContent = ''
       elements.nowPlayingAlbum.disabled = true
+      elements.nowPlayingQuality.textContent = ''
+      elements.nowPlayingQuality.hidden = true
+      elements.nowPlayingInfoButton.disabled = true
       setCoverImage(elements.nowPlayingCoverImage, null, '')
       return
     }
@@ -153,6 +162,10 @@ export class NowPlayingController {
     })
     elements.nowPlayingAlbum.textContent = track.album
     elements.nowPlayingAlbum.disabled = false
+    const quality = formatTrackQuality(track.quality)
+    elements.nowPlayingQuality.textContent = quality ?? ''
+    elements.nowPlayingQuality.hidden = quality === null
+    elements.nowPlayingInfoButton.disabled = false
     setCoverImage(
       elements.nowPlayingCoverImage,
       album ? album.coverUrl : null,

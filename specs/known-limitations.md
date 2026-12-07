@@ -23,7 +23,7 @@ inside a playlist, playlist undo, dragging library tracks directly into a playli
 detection in playlists, a playlists overview page, album-level favorites, per-entry history removal,
 statistics pages, scrobbling, history compaction/rotation, merging history across devices,
 multi-library switching, shared-drive locking, a portable scan index, fuzzy search, search history,
-filters, artist images, genres, grid/artist virtualization, online lyric or
+filters, artist images, genre browsing/filtering/search, grid/artist virtualization, online lyric or
 translation lookup, singer-specific styling, translation editing, swapping original/translation,
 side-by-side translation layout, word-level translation timing, per-language fonts, translation
 keyboard shortcuts, TTML, tag editing, packaging.
@@ -52,6 +52,10 @@ keyboard shortcuts, TTML, tag editing, packaging.
   fingerprint match.
 - **Playlist covers** accept JPEG/PNG only, are center-cropped to a square and downscaled to 512 px,
   and flatten transparent PNG areas to black. M3U8 import/export does not carry covers.
+- Extended tags and audio quality are display-only. Genre/label/composer/copyright/catalog appear in
+  the album footer; the Track info dialog reads the full tag set on demand. There is no tag editing,
+  genre browsing/filtering, or quality-based sorting. Quality is the file's declared container
+  metadata, not a measurement of fidelity (a 24-bit file may be upsampled from 16-bit).
 - No gapless playback, crossfade, media-key customization, or per-track position memory. Shuffle and
   repeat modes are persisted; the resume session restores one paused position for the current entry.
   The queue panel supports remove, clear, move, jump, and save-as-playlist, but not undo,

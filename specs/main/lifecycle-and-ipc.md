@@ -85,6 +85,7 @@ the in-memory snapshot.
 | `library:open-folder` | — | `LibrarySnapshot \| null` (null on cancel/empty) |
 | `library:rescan` | — | `LibrarySnapshot \| null` (null when no root) |
 | `library:reveal-track` | `trackId: unknown` | `boolean` (false on any invalid/missing/failed path) |
+| `library:get-track-info` | `trackId: unknown` | `TrackInfo \| null` (id-only; null on invalid id, missing file, or read failure) |
 | `session:get` | — | `RestoredSession \| null` (null on folder mismatch/corrupt data) |
 | `session:save-queue` | `SessionQueueState` candidate | `void` (validated, capped, folder-stamped) |
 | `session:save-position` | `SessionPositionState` candidate | `void` (validated, throttled write) |
@@ -141,6 +142,12 @@ The validation and security rationale are owned by
 [security-and-robustness.md](../security-and-robustness.md); the renderer side by
 [renderer/context-menu-and-toasts.md](../renderer/context-menu-and-toasts.md).
 
+`library:get-track-info` also accepts only a 40-hex track id, resolves the path from the scanned
+library, and parses the file on demand. It returns a sanitized `TrackInfo` containing `fileName`
+only, never a path, and resolves to `null` on invalid ids, missing files, or read failures. Values
+are length-capped and binary pictures/lyric bodies are excluded. The display contract is owned by
+[renderer/metadata.md](../renderer/metadata.md).
+
 The validators for ids and language patterns live in [data-model.md](../data-model.md) and
 [persistence.md](../persistence.md). Provider behavior behind `lyrics:get-sources` is owned by
 [main/lyric-sources.md](lyric-sources.md).
@@ -156,6 +163,7 @@ The preload exposes exactly one global, `window.library`, typed by `LibraryApi`:
 | `rescan()` | `library:rescan` | `null` when no folder is open. |
 | `revealTrack(trackId)` | `library:reveal-track` | Resolves `true` only when main revealed a validated file. |
 | `getAppInfo()` | `app:get-info` | Read-only runtime facts for About: `packaged`, `machineId`, and LyrixData status/format version. No paths. |
+| `getTrackInfo(trackId)` | `library:get-track-info` | Full sanitized tags/format for one scanned track, or `null`. No paths. |
 | `getSession()` | `session:get` | Returns the validated session for the current folder, or `null`. |
 | `saveSessionQueue(state)` | `session:save-queue` | Main validates/caps the payload and folder-stamps it. |
 | `saveSessionPosition(state)` | `session:save-position` | Main validates the entry/track/position and throttles writes. |

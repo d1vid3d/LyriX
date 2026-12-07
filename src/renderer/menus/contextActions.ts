@@ -38,6 +38,7 @@ export interface ContextActionDeps {
   toast(message: string): void
   /** Resolves true when the file manager was asked to reveal the track. */
   revealTrack(trackId: string): Promise<boolean>
+  openTrackInfo(track: Track): void
   toggleFavorite(trackId: string): void
   openAddToPlaylist(tracks: readonly Track[]): void
   removePlaylistItem(playlistId: string, itemId: string): void
@@ -134,6 +135,9 @@ export class ContextActions {
       case 'queueRow.reveal':
       case 'currentTrack.reveal':
         this.reveal(payload)
+        return
+      case 'track.info':
+        if (payload.track) this.deps.openTrackInfo(payload.track)
         return
       case 'track.toggleFavorite':
       case 'queueRow.toggleFavorite':

@@ -15,6 +15,7 @@ export type IconName =
   | 'sliders'
   | 'eraser'
   | 'close'
+  | 'info'
   | 'save'
   | 'copy'
   | 'check'

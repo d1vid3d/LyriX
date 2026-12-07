@@ -20,6 +20,7 @@ import {
   readNowPlaying,
   readSortOptions,
   readState,
+  readTrackInfoDialog,
   rightClickSelector,
   setSearch
 } from './lib/dom.mjs'
@@ -322,13 +323,13 @@ async function main(runner, ctx) {
     if (view === 'tracks' || view === 'favorites' || view === 'recent') {
       const scroll = `#${view === 'tracks' ? 'track' : view}-scroll`
       const listHeader = await cdp.evaluate(`(() => {
-        const root = document.querySelector('${scroll} .track-list-header')
-        const cells = [...root.querySelectorAll('.track-list-header__cell')]
+        const root = document.querySelector('${scroll} .list-header')
+        const cells = [...root.querySelectorAll('.list-header__cell')]
         const row = document.querySelector('${scroll} .track-row')
         const left = (element) => element.getBoundingClientRect().left
         return {
           labels: cells.map((cell) => cell.textContent ?? ''),
-          meta: root.classList.contains('track-list-header--meta'),
+          meta: root.classList.contains('list-header--meta'),
           aligned: row
             ? Math.abs(left(cells[1]) - left(row.querySelector('.track-row-title'))) <= 2 &&
               Math.abs(left(cells[2]) - left(row.querySelector('.track-row-artist'))) <= 2 &&
@@ -732,23 +733,140 @@ async function main(runner, ctx) {
   const opened = await clickAlbum(cdp, 'Lyric Album', 'Lyric Artist')
   runner.check('album opened', opened)
   await cdp.waitFor('detail view', `document.querySelector('#detail-view').hidden === false`)
+  const detailMetadata = await readState(cdp)
+  runner.equal(
+    'album header shows the track quality summary',
+    detailMetadata.detailQuality,
+    'FLAC · 16-bit / 44.1 kHz'
+  )
+  runner.check('album quality line is visible', !detailMetadata.detailQualityHidden)
+  runner.check('album release block is visible', !detailMetadata.detailInfo.hidden)
+  runner.equal(
+    'album release date is formatted',
+    detailMetadata.detailInfo.releaseDate,
+    'November 13, 2024'
+  )
+  runner.check(
+    'album release date is visible and sits above copyright',
+    !detailMetadata.detailInfo.releaseDateHidden &&
+      (await cdp.evaluate(`(() => {
+        const date = document.querySelector('#detail-release-date')
+        const copyright = document.querySelector('#detail-copyright')
+        return Boolean(date && copyright) &&
+          (date.compareDocumentPosition(copyright) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 &&
+          parseFloat(getComputedStyle(date).marginBottom) >= 12
+      })()`))
+  )
+  runner.equal(
+    'album release row order',
+    detailMetadata.detailInfo.rows.map((row) => row.label),
+    ['Genre', 'Label', 'Composer', 'Catalog #']
+  )
+  runner.equal(
+    'album release values',
+    detailMetadata.detailInfo.rows.map((row) => row.values),
+    [['Test Genre'], ['Lyrix Test Records'], ['Test Composer'], ['LYX-001']]
+  )
+  runner.check(
+    'album copyright is a standalone block',
+    !detailMetadata.detailInfo.copyrightHidden &&
+      JSON.stringify(detailMetadata.detailInfo.copyrightLines) ===
+        JSON.stringify(['℗ 2026 Lyrix Test', '© 2025 Lyrix Test'])
+  )
+  runner.check(
+    'album release block has no redundant heading',
+    await cdp.evaluate(
+      `document.querySelector('#detail-info-title') === null &&
+        !document.querySelector('#detail-info')?.textContent.includes('RELEASE')`
+    )
+  )
+  runner.check(
+    'album copyright sits above the release rows',
+    await cdp.evaluate(`(() => {
+      const copyright = document.querySelector('#detail-copyright')
+      const rows = document.querySelector('#detail-info-list')
+      return Boolean(copyright && rows) &&
+        (copyright.compareDocumentPosition(rows) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+    })()`)
+  )
+  runner.check(
+    'album release block sits below the track list',
+    await cdp.evaluate(`(() => {
+      const tracks = document.querySelector('#track-list')
+      const info = document.querySelector('#detail-info')
+      return Boolean(tracks && info) &&
+        (tracks.compareDocumentPosition(info) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+    })()`)
+  )
+  const albumTrackHeader = await cdp.evaluate(`(() => {
+    const header = document.querySelector('#album-track-header')
+    const list = document.querySelector('#track-list')
+    const first = list?.querySelector('li')
+    if (!header || !list || !first) return null
+    const headerRect = header.getBoundingClientRect()
+    const listRect = list.getBoundingClientRect()
+    const firstRect = first.getBoundingClientRect()
+    const titleRect = header
+      .querySelector('.list-header__cell--title')
+      ?.getBoundingClientRect()
+    return {
+      sharedClass:
+        header.classList.contains('list-header') &&
+        header.classList.contains('list-header--album'),
+      number: header.querySelector('.list-header__cell--number')?.textContent ?? '',
+      title: header.querySelector('.list-header__cell--title')?.textContent ?? '',
+      clock: header.querySelector('.list-header__cell--time use')?.getAttribute('href') ?? '',
+      headerAboveList: headerRect.bottom <= listRect.top + 1,
+      height: Math.round(headerRect.height),
+      textToRule: titleRect ? Math.round(headerRect.bottom - titleRect.bottom) : null,
+      gap: Math.round(firstRect.top - listRect.top)
+    }
+  })()`)
+  runner.check(
+    'album track header uses the shared list-header pattern',
+    albumTrackHeader?.sharedClass &&
+      albumTrackHeader?.number === '#' &&
+      albumTrackHeader?.title === 'Title' &&
+      albumTrackHeader?.clock === '#ui-clock' &&
+      albumTrackHeader?.headerAboveList,
+    JSON.stringify(albumTrackHeader)
+  )
+  runner.check(
+    'album header keeps the shared 30px label-to-rule geometry',
+    albumTrackHeader?.height === 30 &&
+      (albumTrackHeader?.textToRule ?? 0) >= 6 &&
+      (albumTrackHeader?.textToRule ?? 0) <= 9,
+    JSON.stringify(albumTrackHeader)
+  )
+  runner.check(
+    'album track list leaves a gap below the top rule',
+    (albumTrackHeader?.gap ?? 0) >= 7,
+    JSON.stringify(albumTrackHeader)
+  )
   const albumRowBorders = await cdp.evaluate(`(() => {
+    const header = document.querySelector('#album-track-header')
     const list = document.querySelector('#track-list')
     const row = document.querySelector('#track-list li')
-    const rule = list ? getComputedStyle(list, '::before') : null
+    const rule = header ? getComputedStyle(header, '::after') : null
     return {
       border: row ? getComputedStyle(row).borderBottomWidth : '',
       ruleHeight: rule?.height ?? '',
       ruleLeft: rule ? parseFloat(rule.left) : 0,
-      ruleRight: rule ? parseFloat(rule.right) : 0
+      ruleRight: rule ? parseFloat(rule.right) : 0,
+      ruleBottom: rule?.bottom ?? '',
+      headerLineAtBottom: header && list
+        ? Math.abs(header.getBoundingClientRect().bottom - list.getBoundingClientRect().top) <= 1
+        : false
     }
   })()`)
   runner.check(
-    'album track list uses an inset top rule',
+    'album header owns the inset top rule',
     albumRowBorders.border === '0px' &&
       albumRowBorders.ruleHeight === '1px' &&
       albumRowBorders.ruleLeft > 0 &&
-      albumRowBorders.ruleRight > 0,
+      albumRowBorders.ruleRight > 0 &&
+      albumRowBorders.ruleBottom === '0px' &&
+      albumRowBorders.headerLineAtBottom,
     JSON.stringify(albumRowBorders)
   )
   runner.check(
@@ -1215,7 +1333,7 @@ async function main(runner, ctx) {
   runner.equal(
     'queue row menu lists every row action',
     queueMenu.labels.join('|'),
-    'Play now|Play next|Move to top of Next up|Move to bottom|Remove|Add to Favorites|Add to playlist…|Go to album|Go to artist|Show in file manager'
+    'Play now|Play next|Move to top of Next up|Move to bottom|Remove|Add to Favorites|Add to playlist…|Go to album|Go to artist|Track info…|Show in file manager'
   )
   runner.check(
     'current queue row disables move and remove actions',
@@ -1411,15 +1529,28 @@ async function main(runner, ctx) {
     )`
   )
   runner.check(
-    'track menu offers playback, navigation, and reveal',
+    'track menu offers playback, navigation, reveal, and track info',
     trackMenuLabels.join('|') ===
-      'Play|Play next|Add to queue|Add to playlist…|Add to Favorites|Go to album|Go to artist|Show in file manager',
+      'Play|Play next|Add to queue|Add to playlist…|Add to Favorites|Go to album|Go to artist|Track info…|Show in file manager',
     trackMenuLabels.join('|')
+  )
+  const infoFromMenu = await clickMenuItem(cdp, 'Track info…')
+  runner.check('album track menu opens Track info', infoFromMenu)
+  await cdp.waitFor(
+    'Track info dialog opens from the context menu',
+    `document.querySelector('#track-info-dialog')?.hidden === false &&
+      document.querySelector('#track-info-dialog .track-info__section') !== null`
+  )
+  const menuInfo = await readTrackInfoDialog(cdp)
+  runner.equal(
+    'context-menu Track info targets the clicked track',
+    menuInfo?.trackTitle,
+    'Lyric Test'
   )
   await pressKey(cdp, 'Escape')
   await cdp.waitFor(
-    'album track menu closed',
-    `document.querySelector('.context-menu').hidden === true`
+    'context-menu Track info closes',
+    `document.querySelector('#track-info-dialog')?.hidden === true`
   )
 
   runner.step('album card menu navigation')
@@ -1480,6 +1611,7 @@ async function main(runner, ctx) {
     const close = document.querySelector('#now-playing-close')
     const translation = document.querySelector('#translation-toggle')
     const source = document.querySelector('#lyric-source-menu')
+    const info = document.querySelector('#now-playing-info')
     const centerY = (element) => {
       const rect = element.getBoundingClientRect()
       return (rect.top + rect.bottom) / 2
@@ -1492,11 +1624,16 @@ async function main(runner, ctx) {
       closeInHeader: close.closest('.now-playing-header') === header,
       translationInHeader: translation.closest('.now-playing-header') === header,
       sourceInHeader: source.closest('.now-playing-header') === header,
+      infoInHeader: info.closest('.now-playing-header') === header,
       controlsInBody:
-        body.contains(close) || body.contains(translation) || body.contains(source),
+        body.contains(close) ||
+        body.contains(translation) ||
+        body.contains(source) ||
+        body.contains(info),
       aligned:
         Math.abs(centerY(close) - centerY(translation)) <= 2 &&
-        Math.abs(centerY(close) - centerY(source)) <= 2,
+        Math.abs(centerY(close) - centerY(source)) <= 2 &&
+        Math.abs(centerY(close) - centerY(info)) <= 2,
       aboveBody: headerRect.bottom <= bodyRect.top + 1
     }
   })()`)
@@ -1507,6 +1644,7 @@ async function main(runner, ctx) {
       nowHeader.closeInHeader &&
       nowHeader.translationInHeader &&
       nowHeader.sourceInHeader &&
+      nowHeader.infoInHeader &&
       !nowHeader.controlsInBody,
     JSON.stringify(nowHeader)
   )
@@ -1538,6 +1676,110 @@ async function main(runner, ctx) {
   runner.check(
     'line data-agent absent',
     now.lines.every((line) => line.agent === '')
+  )
+  runner.equal('Now Playing quality', now.quality, 'FLAC · 16-bit / 44.1 kHz · Stereo')
+  runner.check('Now Playing quality is visible', !now.qualityHidden)
+  runner.equal('Now Playing info toggle starts collapsed', now.infoExpanded, 'false')
+
+  runner.step('open Track info from Now Playing')
+  const infoOpened = await clickSelector(cdp, '#now-playing-info')
+  runner.check('Now Playing info toggle opens Track info', infoOpened)
+  await cdp.waitFor(
+    'Track info dialog visible',
+    `document.querySelector('#track-info-dialog')?.hidden === false &&
+      document.querySelector('#track-info-dialog .track-info__section') !== null &&
+      document.querySelector('#track-info-dialog .track-info__status')?.hidden === true`
+  )
+  const infoDialog = await readTrackInfoDialog(cdp)
+  const rowsFor = (sectionTitle) =>
+    infoDialog.sections.find((section) => section.title === sectionTitle)?.rows ?? []
+  runner.equal('Track info dialog title', infoDialog.title, 'Track info')
+  runner.equal('Track info summary title', infoDialog.trackTitle, 'Lyric Test')
+  runner.equal('Track info summary meta', infoDialog.trackMeta, 'Lyric Artist · Lyric Album')
+  runner.check(
+    'Track info exposes Track, Release, Audio, and native groups',
+    ['Track', 'Release', 'Audio', 'Vorbis comments'].every((title) =>
+      infoDialog.sections.some((section) => section.title === title)
+    ),
+    JSON.stringify(infoDialog.sections.map((section) => section.title))
+  )
+  runner.equal(
+    'Track info composer row',
+    rowsFor('Track').find((row) => row.label === 'Composer')?.value,
+    'Test Composer'
+  )
+  runner.equal(
+    'Track info BPM row',
+    rowsFor('Track').find((row) => row.label === 'BPM')?.value,
+    '120'
+  )
+  runner.equal(
+    'Track info date row',
+    rowsFor('Track').find((row) => row.label === 'Date')?.value,
+    '2024-11-13'
+  )
+  runner.equal(
+    'Track info copyright row',
+    rowsFor('Release').find((row) => row.label === 'Copyright')?.value,
+    '℗ 2026 Lyrix Test'
+  )
+  runner.equal(
+    'Track info keeps the raw copyright tag',
+    rowsFor('Vorbis comments').find((row) => row.label === 'COPYRIGHT')?.value,
+    '(P) 2026 Lyrix Test'
+  )
+  runner.equal(
+    'Track info ISRC row',
+    rowsFor('Release').find((row) => row.label === 'ISRC')?.value,
+    'US-LYX-26-00001'
+  )
+  runner.equal(
+    'Track info format row',
+    rowsFor('Audio').find((row) => row.label === 'Format')?.value,
+    'FLAC'
+  )
+  runner.equal(
+    'Track info bit depth row',
+    rowsFor('Audio').find((row) => row.label === 'Bit depth')?.value,
+    '16-bit'
+  )
+  runner.equal(
+    'Track info sample rate row',
+    rowsFor('Audio').find((row) => row.label === 'Sample rate')?.value,
+    '44.1 kHz'
+  )
+  runner.equal(
+    'Track info shows the file name only',
+    rowsFor('Audio').find((row) => row.label === 'File')?.value,
+    '01 - Lyric Test.flac'
+  )
+  runner.equal(
+    'Track info exposes a native composer tag',
+    rowsFor('Vorbis comments').find((row) => row.label === 'COMPOSER')?.value,
+    'Test Composer'
+  )
+  runner.check(
+    'Track info omits binary and lyric tags',
+    !rowsFor('Vorbis comments').some((row) => row.label === 'LYRICS') &&
+      !infoDialog.text.includes('First line of the song')
+  )
+  runner.check(
+    'Track info adds no filesystem path',
+    !/[A-Za-z]:\\/.test(infoDialog.text),
+    infoDialog.text
+  )
+  runner.equal('Track info sets the toggle expanded state', infoDialog.nowPlayingExpanded, 'true')
+  await pressKey(cdp, 'Escape')
+  await cdp.waitFor(
+    'Escape closes Track info',
+    `document.querySelector('#track-info-dialog')?.hidden === true`
+  )
+  runner.check(
+    'Track info closes without closing Now Playing',
+    await cdp.evaluate(
+      `document.querySelector('#now-playing-view').hidden === false &&
+        document.querySelector('#now-playing-info').getAttribute('aria-expanded') === 'false'`
+    )
   )
 
   runner.step('settings and lyric source stay in sync')
@@ -1953,7 +2195,7 @@ async function main(runner, ctx) {
   )
   const trackListBorders = await cdp.evaluate(`(() => {
     const row = document.querySelector('#track-scroll .track-row-wrap')
-    const header = document.querySelector('#track-scroll .track-list-header')
+    const header = document.querySelector('#track-scroll .list-header')
     const rule = header ? getComputedStyle(header, '::after') : null
     return {
       row: row ? getComputedStyle(row).borderBottomWidth : '',

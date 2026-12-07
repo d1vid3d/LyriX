@@ -5,10 +5,11 @@ player predictable when inputs are malformed or files disappear.
 
 **Owning source paths:** `src/main/media-protocol.ts`, `src/main/ipc.ts`, `src/main/reveal.ts`,
 `src/main/pathContainment.ts`, `src/main/sessionValidation.ts`, `src/main/sessionStore.ts`,
-`src/main/lyrixdata/`, `src/main/lyrics/`, `src/main/settings.ts`, `src/main/cache.ts`,
-`src/main/json-file.ts`, `src/preload/index.ts`, `src/renderer/index.html`.
+`src/main/lyrixdata/`, `src/main/lyrics/`, `src/main/trackInfo.ts`, `src/main/nativeTags.ts`,
+`src/main/settings.ts`, `src/main/cache.ts`, `src/main/json-file.ts`, `src/preload/index.ts`,
+`src/renderer/index.html`.
 
-**Last verified:** 2026-12-05 against LyriX 0.1.0.
+**Last verified:** 2026-12-07 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](TechnicalSpecs.md) (invariants),
 [main/covers-and-media.md](main/covers-and-media.md), [main/library-scanning.md](main/library-scanning.md),
@@ -48,6 +49,10 @@ player predictable when inputs are malformed or files disappear.
   `/^[A-Za-z0-9_-]{1,32}$/` (or null).
 - **No sidecar paths cross IPC**: `LyricSourceOption.detail`, ids, and variants carry file names
   only.
+- **Track info is id-only and sanitized**: `library:get-track-info` accepts only a 40-hex track id,
+  resolves the path from the scanned library, and returns `null` on invalid/missing/failed reads.
+  It exposes `fileName` only, caps native tags/values, excludes binary pictures and lyric bodies, and
+  never throws across the boundary.
 - **Tolerant persistence**: bad JSON, wrong cache/choice versions, and malformed entries degrade to
   defaults instead of crashing; translation alignment is pure and never throws on mismatched counts.
 - **Atomic writes** avoid partially written settings/cache/choice/cover files.

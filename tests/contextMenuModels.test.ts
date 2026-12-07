@@ -66,6 +66,7 @@ describe('track menu', () => {
       'Add to Favorites',
       'Go to album',
       'Go to artist',
+      'Track info…',
       'Show in file manager'
     ])
     expect(items.filter((item) => item.separator)).toHaveLength(2)
@@ -203,6 +204,7 @@ describe('queue row menu', () => {
       'Add to playlist…',
       'Go to album',
       'Go to artist',
+      'Track info…',
       'Show in file manager'
     ])
   })
@@ -248,6 +250,7 @@ describe('playlist item menu', () => {
       'Move to bottom',
       'Go to album',
       'Go to artist',
+      'Track info…',
       'Show in file manager'
     ])
     expect(items.find((item) => item.action === 'playlist.removeItem')?.payload).toMatchObject({

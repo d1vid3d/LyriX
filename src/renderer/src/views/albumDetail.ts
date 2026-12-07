@@ -2,6 +2,13 @@ import type { Album, Track } from '../../../shared/types'
 import type { MenuPosition } from '../../ui/contextMenu'
 import { createFavoriteButton } from '../../ui/favoriteButton'
 import { attachMenuTrigger } from '../../ui/menuTrigger'
+import {
+  buildAlbumCopyrightLines,
+  buildAlbumInfoRows,
+  buildAlbumReleaseDate
+} from '../../metadata/albumMetadata'
+import { formatAlbumQuality } from '../../metadata/qualityLabel'
+import { formatReleaseDate } from '../../metadata/releaseDate'
 import { formatTime, setCoverImage } from '../format'
 
 export interface AlbumDetailOptions {
@@ -9,6 +16,11 @@ export interface AlbumDetailOptions {
   title: HTMLElement
   artist: HTMLElement
   year: HTMLElement
+  quality: HTMLElement
+  info: HTMLElement
+  releaseDate: HTMLElement
+  copyright: HTMLElement
+  infoList: HTMLElement
   playButton: HTMLButtonElement
   shuffleButton: HTMLButtonElement
   trackList: HTMLElement
@@ -35,8 +47,66 @@ export function renderAlbumDetail(options: AlbumDetailOptions, album: Album): vo
     options.year.textContent = String(album.year)
   }
 
+  const quality = formatAlbumQuality(album.tracks)
+  options.quality.hidden = quality === null
+  options.quality.textContent = quality ?? ''
+
   setCoverImage(options.coverImage, album.coverUrl, `${album.title} cover`)
+  renderAlbumInfo(options, album)
   renderTrackList(options, album)
+}
+
+function renderAlbumInfo(options: AlbumDetailOptions, album: Album): void {
+  const releaseDate = formatReleaseDate(buildAlbumReleaseDate(album))
+  const copyrightLines = buildAlbumCopyrightLines(album)
+  const rows = buildAlbumInfoRows(album)
+  if (releaseDate === null && copyrightLines.length === 0 && rows.length === 0) {
+    options.info.hidden = true
+    options.releaseDate.hidden = true
+    options.releaseDate.textContent = ''
+    options.copyright.hidden = true
+    options.copyright.replaceChildren()
+    options.infoList.hidden = true
+    options.infoList.replaceChildren()
+    return
+  }
+
+  options.info.hidden = false
+  options.releaseDate.hidden = releaseDate === null
+  options.releaseDate.textContent = releaseDate ?? ''
+  options.copyright.hidden = copyrightLines.length === 0
+  const copyrightFragment = document.createDocumentFragment()
+  for (const line of copyrightLines) {
+    const entry = document.createElement('span')
+    entry.className = 'detail-info__copyright-line'
+    entry.textContent = line
+    copyrightFragment.append(entry)
+  }
+  options.copyright.replaceChildren(copyrightFragment)
+
+  options.infoList.hidden = rows.length === 0
+  const fragment = document.createDocumentFragment()
+  for (const row of rows) {
+    const wrapper = document.createElement('div')
+    wrapper.className = 'detail-info__row'
+
+    const label = document.createElement('dt')
+    label.className = 'detail-info__label'
+    label.textContent = row.label
+
+    const value = document.createElement('dd')
+    value.className = 'detail-info__value'
+    for (const line of row.values) {
+      const entry = document.createElement('span')
+      entry.className = 'detail-info__value-line'
+      entry.textContent = line
+      value.append(entry)
+    }
+
+    wrapper.append(label, value)
+    fragment.append(wrapper)
+  }
+  options.infoList.replaceChildren(fragment)
 }
 
 function renderTrackList(options: AlbumDetailOptions, album: Album): void {

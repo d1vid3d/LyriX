@@ -202,7 +202,7 @@ export async function runRescan(ctx) {
     }
     await delay(50)
   }
-  runner.equal('cache version', cache?.version, 1)
+  runner.equal('cache version', cache?.version, 3)
   runner.equal('cache folder', cache?.folder, musicDir)
   runner.equal('cache track count', Object.keys(cache?.tracks ?? {}).length, 607)
 }

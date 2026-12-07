@@ -23,6 +23,8 @@ of every module. Exact imports and call graphs belong to graphify, not to this f
 
 - Recursively scan a chosen folder for `.flac` files.
 - Read tags with `music-metadata`, cache results, and reuse them when file `mtime` and size match.
+- Display extended release tags and audio quality in the album view and a lean Now Playing quality
+  line, with a full on-demand Track info inspector for every native tag and format detail.
 - Group tracks into albums by album artist + album title, with disc/track ordering.
 - Extract embedded or folder cover art, resize it, and cache JPEGs.
 - Browse **Albums**, **Artists**, and **Tracks** views with search and per-view sorting.
@@ -82,8 +84,8 @@ state, and lyric presentation.**
 ┌───────────────────────────────┴──────────────────────────────────────┐
 │ Preload (contextIsolation, sandbox)                                  │
 │  window.library: getState, openFolder, rescan, revealTrack,            │
-│                  getSettings, updateSettings, saveVolume, saveUiState, │
-│                  savePlaybackSettings, getLyricSources,              │
+│                  getTrackInfo, getSettings, updateSettings, saveVolume,│
+│                  saveUiState, savePlaybackSettings, getLyricSources,  │
 │                  saveLyricChoice, saveLyricPreference,               │
 │                  saveTranslationChoice, saveTranslationSettings,     │
 │                  onScanProgress, onLibraryUpdated                    │
@@ -105,6 +107,7 @@ state, and lyric presentation.**
 │    ├─ nowPlaying.ts + playerBar.ts ── playback views                 │
 │    ├─ queuePanelController.ts ── panel model + queue intents        │
 │    ├─ screen.ts + views/* ── section choice + rendering              │
+│    ├─ metadata/ + ui/trackInfoDialog.ts ── quality/album/Track info  │
 │    ├─ library/query.ts ── pure index + view/sort registry + search   │
 │    ├─ player/engine.ts ── PlaybackEngine + HtmlAudioEngine           │
 │    ├─ player/transportDecisions.ts ── pure ended/prev/failure rules  │
@@ -119,6 +122,7 @@ state, and lyric presentation.**
 │    ├─ ui/favoriteButton.ts + dataDisclaimer.ts ── hearts/modal       │
 │    ├─ library/artistTracks.ts ── pure artist playback ordering       │
 │    ├─ ui/virtualList.ts ── fixed-row virtual scroller                │
+│    ├─ ui/listHeader.ts ── shared list columns + inset rule            │
 │    ├─ ui/queuePanel.ts ── virtualized queue slide-over               │
 │    ├─ ui/contextMenu.ts + menuTrigger.ts ── floating menu + triggers │
 │    ├─ ui/toast.ts ── one-at-a-time status toast                      │
@@ -143,6 +147,7 @@ state, and lyric presentation.**
 | Cover extraction/resizing/cache | Main | Only via `media://cover/<id>` |
 | Audio bytes | Main (`media://track/<id>`) | `<audio src>` only |
 | Lyrics from embedded tags and sidecars | Main | `getLyricSources(trackId)` |
+| Extended tags/audio format inspection | Main | `getTrackInfo(trackId)` → sanitized `TrackInfo` |
 | Reveal a scanned file in the OS file manager | Main | `revealTrack(trackId)` → boolean |
 | Window state + resume session | Main | `getSession`, `saveSessionQueue`, `saveSessionPosition` |
 | Portable Favorites in `<library>/LyrixData` | Main | `getFavorites`, `setFavorite`, status/event subscriptions |
@@ -199,6 +204,12 @@ who-depends-on-whom, run `graphify query "<question>"`, `graphify path "<A>" "<B
 | `store.ts` | Shared settings/cache state container. |
 | `library.ts` | Scanning, cache reuse, snapshots, path index. |
 | `tags.ts` | Tag reading + fallbacks. |
+| `tagValues.ts` | Shared tag value trimming, dedupe, cap, and number/boolean sanitizers. |
+| `tagExtras.ts` | Pure common-tag → curated `TrackExtras` mapping. |
+| `qualityFormat.ts` | Pure format → cached `TrackQuality` mapping. |
+| `trackInfo.ts` | On-demand full tag/format inspector reader. |
+| `trackInfoDetails.ts` | Pure common-tag/format → `TrackInfo` detail mapping. |
+| `nativeTags.ts` | Pure native-group flattening, filtering, and caps. |
 | `albums.ts` | Pure album grouping/sorting. |
 | `cache.ts` | Versioned library cache. |
 | `settings.ts` | Settings normalization + persistence. |
@@ -252,8 +263,15 @@ who-depends-on-whom, run `graphify query "<question>"`, `graphify path "<A>" "<B
 | `src/playerBar.ts` | Bottom bar + transport control view. |
 | `src/queuePanelController.ts` | Queue-panel model, queue mutations, and playback intents. |
 | `src/screen.ts` | Section choice + view rendering. |
-| `src/style.css` | Theme + app layout. |
+| `src/style.css` | Theme + app layout + album detail/footer styling. |
 | `src/views/` | Album grid, artist list, tracks, detail renderers. |
+| `metadata/qualityLabel.ts` | Pure track/album quality name, format, and summary rules. |
+| `metadata/albumMetadata.ts` | Pure album footer aggregation and row model. |
+| `metadata/copyrightText.ts` | Pure display normalization of leading `(P)`/`(C)` copyright tokens. |
+| `metadata/releaseDate.ts` | Pure English formatting for cached full release dates. |
+| `metadata/trackInfoModel.ts` | Pure Track info sections, rows, and native group labels. |
+| `ui/trackInfoDialog.ts` | On-demand Track info modal reader/renderer. |
+| `styles/trackInfo.css` | Track info summary, sections, rows, and native tag styling. |
 | `styles/lyrics.css` | Lyric + Now Playing styling. |
 | `styles/lyricSourceMenu.css` | Source chip/popover + translation toggle styling. |
 | `styles/contextMenu.css` | Floating context-menu styling. |
@@ -315,6 +333,7 @@ who-depends-on-whom, run `graphify query "<question>"`, `graphify path "<A>" "<B
 | `ui/lyricSourceMenuView.ts` | Stateless popover body builder. |
 | `ui/translationToggle.ts` | Translation quick-toggle pill. |
 | `ui/virtualList.ts` | Fixed-row virtual scroller with an optional post-render hook. |
+| `ui/listHeader.ts` | Shared list-column header with the inset separator rule and optional icon/action cells. |
 | `ui/listDrag.ts` | Shared pointer drag-reorder controller: ghost, row shifts, auto-scroll, settle/cancel. |
 | `ui/contextMenu.ts` | Generic floating menu with ARIA, focus, positioning, and close rules. |
 | `ui/menuTrigger.ts` | Right-click and Shift+F10/Menu-key trigger wiring. |

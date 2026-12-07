@@ -8,11 +8,11 @@ Now Playing lifecycle, and the bottom bar.
 `src/renderer/player/engine.ts`, `src/renderer/player/transportDecisions.ts`,
 `src/renderer/player/queue/`.
 
-**Last verified:** 2026-12-06 against LyriX 0.1.0.
+**Last verified:** 2026-12-07 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md) (invariants 9 and 10),
 [renderer/shell-and-navigation.md](shell-and-navigation.md),
-[renderer/lyrics-controller.md](lyrics-controller.md),
+[renderer/metadata.md](metadata.md), [renderer/lyrics-controller.md](lyrics-controller.md),
 [renderer/lyric-source-menu.md](lyric-source-menu.md), [flows.md](../flows.md).
 
 ## Transport (`src/renderer/src/transport.ts`)
@@ -75,9 +75,9 @@ DOM-free helpers used by the transport:
 
 `NowPlayingController` owns `nowPlayingOpen` and `libraryDirtyWhileNowPlaying`:
 
-- The screen is a top header row (Close on the left, Translation + lyric-source controls on the
-  right) above the body with the cover/meta column and lyric column. The header owns the controls;
-  there is no favorite heart in Now Playing (the player-bar card is the only one).
+- The screen is a top header row (Close on the left, Translation + lyric-source + Track info `i`
+  controls on the right) above the body with the cover/meta column and lyric column. The header owns
+  the controls; there is no favorite heart in Now Playing (the player-bar card is the only one).
 - `openNowPlaying` renders the current track, shows the Now Playing section, and applies the current
   lyric state.
 - `closeNowPlaying` restores the previous section, or re-renders first when the library changed while
@@ -114,6 +114,10 @@ through callbacks.
   credit renders one button.
 - The Now Playing artist line uses the same per-name links; they close Now Playing first and then
   navigate. The album line remains one link. Missing targets use the existing context-action toast.
+- A single per-track quality line sits under the album link. It is hidden when quality is unknown.
+  The header also carries the neutral gray Track info `i` toggle. Genre/label/composer stay out of
+  Now Playing; the album footer and Track info dialog own them. Rules:
+  [renderer/metadata.md](metadata.md).
 - All artist links are keyboard-focusable buttons inside a non-interactive container, never nested
   inside another button; the container is hidden when no track is loaded.
 - Shuffle sets `aria-pressed` and a `Shuffle: on|off` label/title.

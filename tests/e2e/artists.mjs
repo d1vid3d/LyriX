@@ -35,6 +35,24 @@ async function cachedEntry(source, target, overrides) {
     discNumber: 1,
     year: 2020,
     duration: 2,
+    extras: {
+      genre: [],
+      copyright: null,
+      composer: [],
+      label: [],
+      catalogNumber: [],
+      releaseDate: null
+    },
+    quality: {
+      codec: 'FLAC',
+      container: 'FLAC',
+      lossless: true,
+      bitDepth: 16,
+      sampleRate: 44100,
+      bitrate: null,
+      channels: 2,
+      codecProfile: null
+    },
     ...overrides
   }
 }
@@ -195,7 +213,7 @@ async function run() {
     await fs.writeFile(
       join(userDataDir, 'library-cache.json'),
       JSON.stringify({
-        version: 1,
+        version: 3,
         folder: musicDir,
         tracks: {
           [join(musicDir, 'Collab', '01 - Together One.flac')]: collabOne,

@@ -11,7 +11,7 @@ stack, the generated shortcuts dialog, and the renderer's Media Session integrat
 `src/renderer/styles/shortcutOverlay.css`, `src/renderer/styles/modal.css`,
 `src/renderer/src/shellFeatures.ts`, `src/renderer/session/`, `src/renderer/media/`.
 
-**Last verified:** 2026-12-06 against LyriX 0.1.0.
+**Last verified:** 2026-12-07 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md) (invariant 12),
 [renderer/ui-map.md](ui-map.md), [renderer/playback.md](playback.md),
@@ -88,7 +88,8 @@ The navigation registry appends generated `Ctrl/Cmd+1…N` definitions (`nav.<it
 as "Go to Albums") before the table is used for matching and for the help overlay, so a new sidebar
 item also gets a shortcut and a help row without editing the shortcut table. Playlist dialogs are
 registered as Escape layers (`playlistNameDialog` 54, `playlistImportResult` 52, `playlistPicker`
-51) below the context menu and data disclaimer.
+51), and the Track info dialog is `trackInfoDialog` 56, below the floating menus and above the data
+disclaimer.
 
 ## Controller (`shortcutController.ts`)
 
@@ -123,8 +124,9 @@ class EscapeLayerStack {
 }
 ```
 
-Priorities, highest first: `contextMenu` 60, `appMenu` 59, `sortMenu` 58, `dataDisclaimer` 55,
-`confirmDialog` 53, `shortcutsOverlay` 50, `appPageDialog` 49, `lyricSourceMenu` 40, `queuePanel` 30,
+Priorities, highest first: `contextMenu` 60, `appMenu` 59, `sortMenu` 58, `trackInfoDialog` 56,
+`dataDisclaimer` 55, `playlistNameDialog` 54, `confirmDialog` 53, `playlistImportResult` 52,
+`playlistPicker` 51, `shortcutsOverlay` 50, `appPageDialog` 49, `lyricSourceMenu` 40, `queuePanel` 30,
 `nowPlaying` 20, `searchClear` 10. Later registrations win ties. `shellFeatures.ts` registers the
 owners; the context menu and source menu no longer close on Escape themselves, so behavior
 (including focus restore) matches the previous chain exactly.

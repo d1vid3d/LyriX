@@ -9,7 +9,7 @@ the one-at-a-time toast region, and the reveal-in-file-manager entry point.
 `src/renderer/styles/contextMenu.css`, `src/renderer/styles/toast.css`,
 `src/main/pathContainment.ts`, `src/main/reveal.ts`.
 
-**Last verified:** 2026-12-06 against LyriX 0.1.0.
+**Last verified:** 2026-12-07 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md) (invariants 1 and 2),
 [renderer/playback.md](playback.md), [renderer/queue-panel.md](queue-panel.md),
@@ -55,18 +55,20 @@ Builders are pure and return `ContextMenuItem` values with a typed `action` and 
 
 | Builder | Labels |
 | --- | --- |
-| `buildTrackMenu({ track, album, play, isFavorite })` | `Play`, `Play next`, `Add to queue`, `Add to playlist…`, `Add to Favorites`/`Remove from Favorites`, `Go to album`, `Go to artist`, `Show in file manager` |
+| `buildTrackMenu({ track, album, play, isFavorite })` | `Play`, `Play next`, `Add to queue`, `Add to playlist…`, `Add to Favorites`/`Remove from Favorites`, `Go to album`, `Go to artist`, `Track info…`, `Show in file manager` |
 | `buildAlbumMenu({ album })` | `Play`, `Shuffle`, `Play next`, `Add to queue`, `Add to playlist…`, `Go to artist`, `Show in file manager` |
 | `buildArtistMenu({ artist })` | `Play`, `Shuffle`, `Play next`, `Add to queue`, `Add to playlist…` |
-| `buildQueueRowMenu(row)` | `Play now`, `Play next`, `Move to top of Next up`, `Move to bottom`, `Remove`, favorite toggle, `Add to playlist…`, `Go to album`, `Go to artist`, `Show in file manager` |
+| `buildQueueRowMenu(row)` | `Play now`, `Play next`, `Move to top of Next up`, `Move to bottom`, `Remove`, favorite toggle, `Add to playlist…`, `Go to album`, `Go to artist`, `Track info…`, `Show in file manager` |
 | `buildCurrentTrackMenu({ track, albumId, artistName, isFavorite })` | Favorite toggle, `Add to playlist…`, `Go to album`, `Go to artist`, `Show in file manager` |
-| `buildPlaylistItemMenu(target)` | `Play`, `Add to queue`, `Add to playlist…`, favorite toggle, `Remove from playlist`, `Move to top`, `Move to bottom`, `Go to album`, `Go to artist`, `Show in file manager` (missing rows keep only remove/move) |
+| `buildPlaylistItemMenu(target)` | `Play`, `Add to queue`, `Add to playlist…`, favorite toggle, `Remove from playlist`, `Move to top`, `Move to bottom`, `Go to album`, `Go to artist`, `Track info…`, `Show in file manager` (missing rows keep only remove/move) |
 
 Album queue labels append `(N tracks)` when the count is greater than one. Track menus use
 the exact row play closure and an album context (or an `other`/`Tracks` context when the track has no
 album). Album menus reveal the album's first track (the reveal item is disabled for a trackless album)
 and dispatch `album.goToArtist` through the same navigation path as the track menu. For a current
-queue row, `Play next`, the two move actions, and `Remove` are disabled.
+queue row, `Play next`, the two move actions, and `Remove` are disabled. The current-track menu (the
+player-bar card) intentionally does not add `Track info…`; the Now Playing `i` toggle covers that
+track.
 
 The composition root attaches these builders to album cards, artist rows, album-detail tracks,
 virtual track rows, queue rows, and the player-bar current-track target.
@@ -96,6 +98,8 @@ injected queue, transport, navigation, library-lookup, toast, and reveal depende
   to the picker. Playlist-row actions remove an item or move it to the top/bottom through the
   playlists controller.
 - Reveal calls `revealTrack(trackId)` and toasts `Couldn't show the file` when main returns `false`.
+- `track.info` opens the shared Track info dialog for the payload track. The same dialog is reachable
+  from the Now Playing `i` toggle; details are in [renderer/metadata.md](metadata.md).
 
 Toast text owns no punctuation drift: `Playing next: <title>` (or `Playing next: N tracks`),
 `Added to queue: <title>` (or `Added N tracks to queue`), `Removed from queue`, `Queue cleared`,
