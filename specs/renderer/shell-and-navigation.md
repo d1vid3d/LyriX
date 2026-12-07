@@ -77,8 +77,8 @@ separate Back button.
 - Builds the application menu, the shared Collection-header sort menu, and one
   `closeFloatingMenus` helper so the context, app, sort, and lyric-source menus stay mutually
   exclusive. Settings/About open the shared floating `AppPageDialog` modal (`ModalShell`); they do
-  not create navigation history. About refreshes its detail rows on every open; Settings stays
-  static.
+  not create navigation history. Settings reloads its controls on every open through the settings
+  controller; About refreshes its detail rows on every open.
 - Uses `contextMenus.ts` for every menu trigger and `shellFeatures.ts` for shortcut commands, the
   Escape layer stack, session tracking, and Media Session wiring.
 - Builds the sidebar model from the navigation registry, the current route, library counts, the
@@ -91,7 +91,8 @@ separate Back button.
 - Subscribes to engine, library, lyric, queue, and queue-panel events, starts the restore/session/
   media flow after `library.initialize()`, and cleans up on `beforeunload`.
 - `applySettings` restores volume, shuffle/repeat, view/sort, sidebar width, lyric preference, and
-  translation settings without writing them back to disk.
+  translation settings without writing them back to disk. The Settings controller calls the same
+  function after a successful page write, so the source menu and other surfaces see one state.
 - Wires the DOM-free favorites/status controllers, the Favorites view/list, the disclaimer modal,
   and every heart surface; favorites state changes sync rendered hearts and refresh the library
   index/Favorites view/sidebar badge without touching the library snapshot.
@@ -301,7 +302,8 @@ menu. The app bar no longer contains a view switcher, sort select, or help butto
 The application menu is a separate `AppMenu` (`src/renderer/ui/appMenu.ts`) fed by the pure
 `buildAppMenuModel` (`src/renderer/menus/appMenuModel.ts`); its Open folder/Rescan actions call the
 library controller, Settings/About open the floating `AppPageDialog`, and Keyboard shortcuts opens
-the help overlay. The search/sort definitions and validators live in
+the help overlay. The Settings page's schema, controller, rows, and lyric-preference synchronization
+are owned by [renderer/settings.md](settings.md). The search/sort definitions and validators live in
 [renderer/library-query-and-lists.md](library-query-and-lists.md). The keyboard map is in
 [renderer/ui-map.md](ui-map.md).
 

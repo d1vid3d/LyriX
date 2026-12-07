@@ -14,6 +14,7 @@ import '../styles/playlists.css'
 import '../styles/drag.css'
 import '../styles/confirmDialog.css'
 import '../styles/appPageDialog.css'
+import '../styles/settings.css'
 import { buildDataDisclaimerModel } from '../favorites/dataDisclaimerModel'
 import { FavoritesController } from '../favorites/favoritesController'
 import { buildFavoritesStatusModel } from '../favorites/favoritesStatusModel'
@@ -24,6 +25,7 @@ import { PlayTracker } from '../history/playTracker'
 import { formatHistoryMeta } from '../history/relativeTime'
 import { LyricsController } from '../lyrics/lyricsController'
 import type { Album, Track } from '../../shared/types'
+import type { Settings } from '../../shared/types'
 import { SIDEBAR_DEFAULT_WIDTH } from '../../shared/types'
 import type { PlaylistDetailView, PlaylistSummary } from '../../shared/playlists'
 import type { RecentItem } from '../library/query'
@@ -39,6 +41,7 @@ import { isCompactSidebar } from '../navigation/sidebarResizeModel'
 import { SidebarResizer } from '../navigation/sidebarResizer'
 import { HtmlAudioEngine } from '../player/engine'
 import { PlaybackQueue } from '../player/queue'
+import { SettingsController } from '../settings/settingsController'
 import { DEFAULT_SHORTCUTS } from '../shortcuts/defaultShortcuts'
 import { AppMenu } from '../ui/appMenu'
 import { AppPageDialog } from '../ui/appPageDialog'
@@ -111,9 +114,6 @@ const shortcutDefinitions = [...DEFAULT_SHORTCUTS, ...buildNavShortcuts(navItems
 
 const toast = new Toast({ container: elements.toastRegion })
 const shortcutOverlay = new ShortcutOverlay(shortcutDefinitions, isMac)
-const appPageDialog = new AppPageDialog({
-  loadAppInfo: () => window.library.getAppInfo()
-})
 const contextMenu = new ContextMenu<ContextMenuItem>({
   onSelect: (item) => contextActions.run(item),
   onOpen: () => closeFloatingMenus()
@@ -624,6 +624,40 @@ sidebarResizer = new SidebarResizer({
   }
 })
 
+function applySettings(settings: Settings): void {
+  engine.setVolume(settings.volume)
+  elements.volumeSlider.value = String(settings.volume)
+  playerBar.syncVolumeFill()
+  queue.setShuffle(settings.shuffle)
+  queue.setRepeat(settings.repeat)
+  sidebarWidth = settings.sidebarWidth
+  sidebarResizer.setWidth(sidebarWidth)
+  toolbar.applyUiSettings(settings)
+  syncSidebar()
+  lyricsController.setPreference(settings.lyricPreference, { persist: false })
+  lyricsController.applyTranslationSettings(
+    {
+      enabled: settings.translationEnabled,
+      language: settings.translationLanguage
+    },
+    { persist: false }
+  )
+}
+
+const settingsController = new SettingsController({
+  getSettings: () => window.library.getSettings(),
+  updateSettings: (patch) => window.library.updateSettings(patch),
+  apply: (settings) => applySettings(settings)
+})
+
+const appPageDialog = new AppPageDialog({
+  loadAppInfo: () => window.library.getAppInfo(),
+  settingsController,
+  getLyricPreference: () => lyricsController.getState().preference,
+  subscribeLyricPreference: (listener) =>
+    lyricsController.subscribe((state) => listener(state.preference))
+})
+
 library = new LibraryController({
   elements,
   api: window.library,
@@ -635,25 +669,7 @@ library = new LibraryController({
   updateTrackHighlight: () => screen.updateTrackHighlight(),
   updateControls: () => playerBar.updateControls(),
   leaveNowPlaying: () => nowPlaying.leaveForNavigation(),
-  applySettings: (settings) => {
-    engine.setVolume(settings.volume)
-    elements.volumeSlider.value = String(settings.volume)
-    playerBar.syncVolumeFill()
-    queue.setShuffle(settings.shuffle)
-    queue.setRepeat(settings.repeat)
-    sidebarWidth = settings.sidebarWidth
-    sidebarResizer.setWidth(sidebarWidth)
-    toolbar.applyUiSettings(settings)
-    syncSidebar()
-    lyricsController.setPreference(settings.lyricPreference, { persist: false })
-    lyricsController.applyTranslationSettings(
-      {
-        enabled: settings.translationEnabled,
-        language: settings.translationLanguage
-      },
-      { persist: false }
-    )
-  },
+  applySettings,
   refreshLyrics: () => lyricsController.clearCacheAndReload(),
   getFavorites: () => ({
     ids: favoritesController.getState().ids,
@@ -1034,7 +1050,10 @@ shellFeatures = createShellFeatures({
     closeFloatingMenus()
     void library.rescanLibrary()
   },
-  openSettings: () => appPageDialog.open('settings'),
+  openSettings: () => {
+    closeFloatingMenus()
+    appPageDialog.open('settings')
+  },
   toggleCurrentFavorite: () => {
     const track = transport.getCurrentTrack()
     if (track) void favoritesController.toggle(track.id)

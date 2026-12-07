@@ -78,6 +78,7 @@ them.
 | Cover extraction/resizing/cache, `media://` and byte ranges | [main/covers-and-media.md](main/covers-and-media.md) |
 | Embedded lyric tags, sidecar discovery/decoding, provider order | [main/lyric-sources.md](main/lyric-sources.md) |
 | Composition root, DOM lookup, routing, sidebar registry, toolbar, snapshot, screen, views | [renderer/shell-and-navigation.md](renderer/shell-and-navigation.md) |
+| Settings schema, validated page writes, controls, startup refresh, lyric-preference sync | [renderer/settings.md](renderer/settings.md) |
 | Library index, search, sort registry, virtual track list | [renderer/library-query-and-lists.md](renderer/library-query-and-lists.md) |
 | Transport, Now Playing lifecycle, player bar, engine, queue model | [renderer/playback.md](renderer/playback.md) |
 | Visible queue panel, row model, drag/keyboard reorder, queue toggle | [renderer/queue-panel.md](renderer/queue-panel.md) |
@@ -134,6 +135,7 @@ contracts that the graph cannot.
 | [main/covers-and-media.md](main/covers-and-media.md) | Cover extraction/resizing/cache, `media://` track/cover serving, ranges. |
 | [main/lyric-sources.md](main/lyric-sources.md) | Embedded tags, sidecar discovery/decoding, canonical provider list. |
 | [renderer/shell-and-navigation.md](renderer/shell-and-navigation.md) | Composition root, DOM lookup, shell layout, navigation history, sidebar registry, toolbar, library state, screen, view renderers. |
+| [renderer/settings.md](renderer/settings.md) | Shared settings schema, validated page writes, controls, startup refresh, and lyric-preference sync. |
 | [renderer/library-query-and-lists.md](renderer/library-query-and-lists.md) | Pure view/sort/search registry and the fixed-row virtual scroller. |
 | [renderer/playback.md](renderer/playback.md) | Transport, queue model, engine, Now Playing, player bar. |
 | [renderer/queue-panel.md](renderer/queue-panel.md) | Visible queue panel, pure row model, drag/keyboard reordering, queue toggle. |

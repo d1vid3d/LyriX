@@ -187,7 +187,17 @@ export interface Settings extends UiState {
   translationLanguage: string | null
   shuffle: boolean
   repeat: RepeatMode
+  /** Refresh the restored library after launch; false uses the usable cache without a scan. */
+  rescanOnStartup: boolean
 }
+
+/** Fields exposed on the Settings page; main validates patches against this set. */
+export type SettingsPageFieldId = 'lyricPreference' | 'rescanOnStartup'
+
+export type SettingsPatch = Partial<Pick<Settings, SettingsPageFieldId>>
+
+export type SettingsUpdateResult =
+  { ok: true; settings: Settings } | { ok: false; reason: 'invalid' | 'unavailable' }
 
 /** Input for the translation toggle and sticky language. */
 export interface TranslationSettingsInput {
@@ -213,6 +223,7 @@ export interface LibraryApi {
   revealTrack(trackId: string): Promise<boolean>
   getAppInfo(): Promise<AppInfo>
   getSettings(): Promise<Settings>
+  updateSettings(patch: SettingsPatch): Promise<SettingsUpdateResult>
   saveVolume(volume: number): Promise<void>
   saveSidebarCollapsed(collapsed: boolean): Promise<void>
   saveSidebarWidth(width: number): Promise<void>

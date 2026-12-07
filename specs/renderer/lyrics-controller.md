@@ -6,7 +6,7 @@ pure word grouping for the lyric view.
 **Owning source paths:** `src/renderer/lyrics/lyricsController.ts`,
 `src/renderer/lyrics/segmentGroups.ts`, `src/renderer/lyrics/translationState.ts`.
 
-**Last verified:** 2026-11-06 against LyriX 0.1.0.
+**Last verified:** 2026-12-07 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md) (invariants 4, 5, 9),
 [shared-lyric-core.md](../shared-lyric-core.md), [main/lyric-sources.md](../main/lyric-sources.md),
@@ -73,7 +73,11 @@ Behavior:
   the choice. `selectSource(null)` clears the choice and returns to auto. Unavailable or unusable
   ids are ignored.
 - `setPreference(pref)` persists the preference and recomputes the current track. Startup settings
-  application passes `{ persist: false }`.
+  application passes `{ persist: false }`. The Settings page drives the same method: it saves through
+  `settings:update` and then calls `setPreference(..., { persist: false })`; the existing source-menu
+  preference persists directly. Both surfaces read `state.preference` and subscribe, so changing
+  either updates the other, and Auto mode may switch the active source when both exist. A saved
+  per-track choice still wins. Details: [renderer/settings.md](settings.md).
 - Translation state is derived by the pure `buildTranslation` helper in `translationState.ts` on
   every recompute; only parsed source entries are cached. Eligible options are available, usable,
   and not the current primary; each carries its alignment report.

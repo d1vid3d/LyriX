@@ -29,6 +29,8 @@ import type {
   SessionPositionState,
   SessionQueueState,
   Settings,
+  SettingsPatch,
+  SettingsUpdateResult,
   TranslationSettingsInput,
   UiState
 } from '../shared/types'
@@ -49,6 +51,8 @@ const library: LibraryApi = {
     ipcRenderer.invoke('library:reveal-track', trackId),
   getAppInfo: (): Promise<AppInfo> => ipcRenderer.invoke('app:get-info'),
   getSettings: (): Promise<Settings> => ipcRenderer.invoke('settings:get'),
+  updateSettings: (patch: SettingsPatch): Promise<SettingsUpdateResult> =>
+    ipcRenderer.invoke('settings:update', patch),
   getSession: () => ipcRenderer.invoke('session:get'),
   saveSessionQueue: (state: SessionQueueState): Promise<void> =>
     ipcRenderer.invoke('session:save-queue', state),

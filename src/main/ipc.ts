@@ -27,8 +27,11 @@ import { getLyricSources } from './lyrics/sources'
 import { revealTrackFile } from './reveal'
 import type { ScanCoordinator } from './scanCoordinator'
 import type { SessionStore } from './sessionStore'
+import { shouldRefreshOnStartup } from './startupPolicy'
 import type { TranslationSettingsInput } from '../shared/types'
+import type { Settings } from '../shared/types'
 import { SIDEBAR_MIN_WIDTH } from '../shared/types'
+import { parseSettingsPatch, SETTINGS_FIELDS } from '../shared/settingsSchema'
 import {
   clampVolume,
   normalizeRepeat,
@@ -54,14 +57,40 @@ export function registerIpc(
 ): void {
   let startupRefreshStarted = false
 
+  // Settings writes merge a fresh snapshot, so serialize them: two quick toggles must not overwrite
+  // each other with stale copies of the whole settings object.
+  let settingsWriteQueue: Promise<unknown> = Promise.resolve()
+
+  function enqueueSettingsWrite<T>(task: () => Promise<T>): Promise<T> {
+    const run = settingsWriteQueue.then(task, task)
+    settingsWriteQueue = run.then(
+      () => undefined,
+      () => undefined
+    )
+    return run
+  }
+
+  async function writeSettings(next: Settings): Promise<void> {
+    await saveSettings(store.settingsFile, next)
+    store.settings = next
+  }
+
   ipcMain.handle('library:get-state', () => {
     // The renderer subscribes to events before calling this, so starting the refresh
     // here guarantees the progress/update messages have a listener.
     if (!startupRefreshStarted && store.settings.lastFolder) {
       startupRefreshStarted = true
-      setTimeout(() => {
-        void scan.refreshInBackground()
-      }, 0)
+      if (
+        shouldRefreshOnStartup(
+          store.settings.rescanOnStartup,
+          store.cache,
+          store.settings.lastFolder
+        )
+      ) {
+        setTimeout(() => {
+          void scan.refreshInBackground()
+        }, 0)
+      }
     }
     return getSnapshot()
   })
@@ -360,94 +389,118 @@ export function registerIpc(
 
   ipcMain.handle('settings:get', () => store.settings)
 
+  ipcMain.handle('settings:update', async (_event, value: unknown) => {
+    const patch = parseSettingsPatch(value)
+    if (!patch) return { ok: false as const, reason: 'invalid' as const }
+
+    return enqueueSettingsWrite(async () => {
+      const next = { ...store.settings, ...patch }
+      try {
+        await writeSettings(next)
+        return { ok: true as const, settings: next }
+      } catch (error) {
+        console.error('[settings] Could not save settings', error)
+        return { ok: false as const, reason: 'unavailable' as const }
+      }
+    })
+  })
+
   ipcMain.handle('settings:set-volume', async (_event, volume: unknown) => {
-    store.settings = {
-      ...store.settings,
-      volume: clampVolume(typeof volume === 'number' ? volume : store.settings.volume)
-    }
-    try {
-      await saveSettings(store.settingsFile, store.settings)
-    } catch (error) {
-      console.error('[settings] Could not save volume', error)
-    }
+    await enqueueSettingsWrite(async () => {
+      try {
+        await writeSettings({
+          ...store.settings,
+          volume: clampVolume(typeof volume === 'number' ? volume : store.settings.volume)
+        })
+      } catch (error) {
+        console.error('[settings] Could not save volume', error)
+      }
+    })
   })
 
   ipcMain.handle('settings:set-sidebar-collapsed', async (_event, collapsed: unknown) => {
-    store.settings = {
-      ...store.settings,
-      sidebarCollapsed: normalizeSidebarCollapsed(collapsed)
-    }
-    try {
-      await saveSettings(store.settingsFile, store.settings)
-    } catch (error) {
-      console.error('[settings] Could not save sidebar state', error)
-    }
+    await enqueueSettingsWrite(async () => {
+      try {
+        await writeSettings({
+          ...store.settings,
+          sidebarCollapsed: normalizeSidebarCollapsed(collapsed)
+        })
+      } catch (error) {
+        console.error('[settings] Could not save sidebar state', error)
+      }
+    })
   })
 
   ipcMain.handle('settings:set-sidebar-width', async (_event, value: unknown) => {
-    const sidebarWidth = normalizeSidebarWidth(value)
-    store.settings = {
-      ...store.settings,
-      sidebarWidth,
-      sidebarCollapsed: sidebarWidth <= SIDEBAR_MIN_WIDTH
-    }
-    try {
-      await saveSettings(store.settingsFile, store.settings)
-    } catch (error) {
-      console.error('[settings] Could not save sidebar width', error)
-    }
+    await enqueueSettingsWrite(async () => {
+      const sidebarWidth = normalizeSidebarWidth(value)
+      try {
+        await writeSettings({
+          ...store.settings,
+          sidebarWidth,
+          sidebarCollapsed: sidebarWidth <= SIDEBAR_MIN_WIDTH
+        })
+      } catch (error) {
+        console.error('[settings] Could not save sidebar width', error)
+      }
+    })
   })
 
   ipcMain.handle('settings:set-ui', async (_event, value: unknown) => {
-    store.settings = { ...store.settings, ...normalizeUiState(value) }
-    try {
-      await saveSettings(store.settingsFile, store.settings)
-    } catch (error) {
-      console.error('[settings] Could not save UI state', error)
-    }
+    await enqueueSettingsWrite(async () => {
+      try {
+        await writeSettings({ ...store.settings, ...normalizeUiState(value) })
+      } catch (error) {
+        console.error('[settings] Could not save UI state', error)
+      }
+    })
   })
 
   ipcMain.handle('settings:set-playback', async (_event, value: unknown) => {
     if (typeof value !== 'object' || value === null || Array.isArray(value)) return
 
     const candidate = value as Record<string, unknown>
-    store.settings = {
-      ...store.settings,
-      shuffle: normalizeShuffle(candidate.shuffle),
-      repeat: normalizeRepeat(candidate.repeat)
-    }
-    try {
-      await saveSettings(store.settingsFile, store.settings)
-    } catch (error) {
-      console.error('[settings] Could not save playback settings', error)
-    }
+    await enqueueSettingsWrite(async () => {
+      try {
+        await writeSettings({
+          ...store.settings,
+          shuffle: normalizeShuffle(candidate.shuffle),
+          repeat: normalizeRepeat(candidate.repeat)
+        })
+      } catch (error) {
+        console.error('[settings] Could not save playback settings', error)
+      }
+    })
   })
 
   ipcMain.handle('settings:set-lyric-preference', async (_event, preference: unknown) => {
-    if (preference !== 'sidecar' && preference !== 'embedded') return
+    const parsed = SETTINGS_FIELDS.lyricPreference.parse(preference)
+    if (parsed === null) return
 
-    store.settings = { ...store.settings, lyricPreference: preference }
-    try {
-      await saveSettings(store.settingsFile, store.settings)
-    } catch (error) {
-      console.error('[settings] Could not save lyric preference', error)
-    }
+    await enqueueSettingsWrite(async () => {
+      try {
+        await writeSettings({ ...store.settings, lyricPreference: parsed })
+      } catch (error) {
+        console.error('[settings] Could not save lyric preference', error)
+      }
+    })
   })
 
   ipcMain.handle('settings:set-translation', async (_event, value: unknown) => {
     const input = parseTranslationSettings(value)
     if (!input) return
 
-    store.settings = {
-      ...store.settings,
-      translationEnabled: input.enabled,
-      translationLanguage: input.language
-    }
-    try {
-      await saveSettings(store.settingsFile, store.settings)
-    } catch (error) {
-      console.error('[settings] Could not save translation settings', error)
-    }
+    await enqueueSettingsWrite(async () => {
+      try {
+        await writeSettings({
+          ...store.settings,
+          translationEnabled: input.enabled,
+          translationLanguage: input.language
+        })
+      } catch (error) {
+        console.error('[settings] Could not save translation settings', error)
+      }
+    })
   })
 }
 

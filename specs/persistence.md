@@ -7,7 +7,7 @@ atomic-write helpers shared by all stores.
 `src/main/json-file.ts`, `src/main/windowState.ts`, `src/main/sessionStore.ts`,
 `src/main/lyrixdata/`.
 
-**Last verified:** 2026-12-06 against LyriX 0.1.0.
+**Last verified:** 2026-12-07 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](TechnicalSpecs.md) (invariants 6 and 8),
 [data-model.md](data-model.md), [main/library-scanning.md](main/library-scanning.md),
@@ -19,7 +19,7 @@ All paths are under Electron `userData`.
 
 | Path | Contents | Write strategy |
 | --- | --- | --- |
-| `settings.json` | `lastFolder`, `volume`, `sidebarWidth`, `sidebarCollapsed`, `lastView`, `sortByView`, `lyricPreference`, `translationEnabled`, `translationLanguage`, `shuffle`, `repeat`. | Normalized, atomic. |
+| `settings.json` | `lastFolder`, `volume`, `sidebarWidth`, `sidebarCollapsed`, `lastView`, `sortByView`, `lyricPreference`, `translationEnabled`, `translationLanguage`, `shuffle`, `repeat`, `rescanOnStartup`. | Normalized, atomic. |
 | `library-cache.json` | Version, folder, per-path tag entries with `mtimeMs`/`size`. | Validated, atomic. |
 | `lyric-choices.json` | Version 1 plus `tracks` and optional `translations`: `Record<trackId, sourceId>`. | Validated, atomic, capped at 5000 entries per map. |
 | `window-state.json` | Version 1, normal bounds `{ x, y, width, height }`, maximized flag. | Debounced 500 ms, atomic, flushed on close. |
@@ -85,6 +85,7 @@ Defaults:
 - `translationLanguage: null`
 - `shuffle: false`
 - `repeat: 'off'`
+- `rescanOnStartup: true`
 
 Normalization rules:
 
@@ -97,11 +98,15 @@ Normalization rules:
 - `translationEnabled` is true only for the boolean `true`.
 - `normalizeShuffle` returns true only for the boolean `true`.
 - `normalizeRepeat` accepts only `"all"` or `"one"`; anything else becomes `"off"`.
+- `normalizeRescanOnStartup` accepts only a boolean; invalid or missing values become `true`.
 - `normalize` validates the folder string, clamps volume, merges normalized UI state, clamps the
   sidebar width (deriving it from the legacy collapsed flag when absent and writing the flag back as
-  `width <= 64`), validates the lyric preference, normalizes both translation fields, and normalizes
-  shuffle/repeat.
+  `width <= 64`), validates the lyric preference, normalizes both translation fields, normalizes
+  shuffle/repeat, and defaults `rescanOnStartup` to on.
 - Reads use `readJsonFile`; writes use `writeJsonAtomic` with normalization.
+- The Settings page writes through the strict shared schema (`src/shared/settingsSchema.ts`) and
+  `settings:update`; the settings IPC handlers serialize their writes so concurrent toggles cannot
+  overwrite each other with stale snapshots. Details: [renderer/settings.md](renderer/settings.md).
 
 Unknown view and sort keys currently pass through main-side normalization and are validated by the
 renderer ([renderer/library-query-and-lists.md](renderer/library-query-and-lists.md)); the test that
@@ -110,7 +115,7 @@ sidebar width is written through `settings:set-sidebar-width` (which also refres
 collapsed flag) and read back with the rest of `Settings`.
 
 The artist-split rule is not a persisted setting yet: main uses the shared default policy in
-`src/shared/artistNames.ts` through `src/main/artistSplitPolicy.ts`. A future settings page should map
+`src/shared/artistNames.ts` through `src/main/artistSplitPolicy.ts`. A future settings row should map
 its choices to that policy and rebuild the snapshot; no cache migration is needed.
 
 ## Lyric choice store (`src/main/lyrics/choices.ts`)

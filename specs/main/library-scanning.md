@@ -6,7 +6,7 @@ cancellable scans with progress events.
 **Owning source paths:** `src/main/library.ts`, `src/main/tags.ts`, `src/main/albums.ts`,
 `src/main/artistSplitPolicy.ts`, `src/shared/artistNames.ts`, `src/main/scanCoordinator.ts`.
 
-**Last verified:** 2026-12-06 against LyriX 0.1.0.
+**Last verified:** 2026-12-07 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md) (invariants 2, 4, 7, 8),
 [persistence.md](../persistence.md), [data-model.md](../data-model.md),
@@ -49,7 +49,7 @@ what lets the renderer work with ids only (invariant 1 in [TechnicalSpecs.md](..
   strings with the active `ArtistSplitPolicy` (`src/shared/artistNames.ts`, selected in
   `src/main/artistSplitPolicy.ts`). Defaults split on `,`/`;`, keep the word after a comma when it
   starts with “The”, and keep `Jr`/`Sr`/`II`–`IV` suffixes. The cache and display strings are
-  unchanged, so no rescan is needed; a future settings page can swap the policy and rebuild the
+  unchanged, so no rescan is needed; a future settings row can swap the policy and rebuild the
   snapshot.
 - Track/disc/year become `null` when missing or non-finite; duration becomes `0`.
 - Any read error is logged and returns the same filename/unknown fallbacks, so one bad file cannot
@@ -78,7 +78,9 @@ The id formulas live in [data-model.md](../data-model.md). Cover URLs are genera
 - `chooseFolder()` opens the directory dialog, canonicalizes the path when possible, and scans.
 - `rescan()` re-scans the current root without changing the persisted folder.
 - `refreshInBackground()` scans the restored root on startup and emits `library:updated` only when
-  the scan was not superseded.
+  the scan was not superseded. `library:get-state` starts it when `rescanOnStartup` is on or the cache
+  is missing/empty/mismatched; the decision is owned by
+  [renderer/settings.md](../renderer/settings.md) and `src/main/startupPolicy.ts`.
 
 `library:updated` and the renderer's response are described in [flows.md](../flows.md); the IPC
 channel surface is in [main/lifecycle-and-ipc.md](lifecycle-and-ipc.md).

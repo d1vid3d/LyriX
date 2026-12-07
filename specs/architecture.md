@@ -5,7 +5,7 @@ of every module. Exact imports and call graphs belong to graphify, not to this f
 
 **Owning source paths:** `src/main/`, `src/preload/`, `src/renderer/`, `src/shared/`.
 
-**Last verified:** 2026-12-06 against LyriX 0.1.0.
+**Last verified:** 2026-12-07 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](TechnicalSpecs.md) (invariants), [build-and-config.md](build-and-config.md),
 [data-model.md](data-model.md), [flows.md](flows.md).
@@ -82,7 +82,7 @@ state, and lyric presentation.**
 ┌───────────────────────────────┴──────────────────────────────────────┐
 │ Preload (contextIsolation, sandbox)                                  │
 │  window.library: getState, openFolder, rescan, revealTrack,            │
-│                  getSettings, saveVolume, saveUiState,                │
+│                  getSettings, updateSettings, saveVolume, saveUiState, │
 │                  savePlaybackSettings, getLyricSources,              │
 │                  saveLyricChoice, saveLyricPreference,               │
 │                  saveTranslationChoice, saveTranslationSettings,     │
@@ -202,6 +202,7 @@ who-depends-on-whom, run `graphify query "<question>"`, `graphify path "<A>" "<B
 | `albums.ts` | Pure album grouping/sorting. |
 | `cache.ts` | Versioned library cache. |
 | `settings.ts` | Settings normalization + persistence. |
+| `startupPolicy.ts` | Pure `rescanOnStartup`/cache startup-refresh decision. |
 | `covers.ts` | Cover extraction/resizing/cache. |
 | `media-protocol.ts` | `media://` handler. |
 | `pathContainment.ts` | Pure strict-containment and reveal-path guards. |
@@ -234,6 +235,8 @@ who-depends-on-whom, run `graphify query "<question>"`, `graphify path "<A>" "<B
 | `src/toolbar.ts` | Scoped search, sort state, and the Collection sort menu. |
 | `renderer/ui/appMenu.ts` + `menus/appMenuModel.ts` | Application menu trigger, pure item model, and command selection. |
 | `renderer/navigation/appPageModel.ts` + `renderer/navigation/aboutModel.ts` + `renderer/ui/appPageDialog.ts` | Pure Settings/About copy, data-driven About rows, and floating modal dialogs. |
+| `renderer/settings/settingsPageModel.ts` + `settingsController.ts` | Pure Settings sections/rows and the load/save/apply controller. |
+| `renderer/ui/settingsView.ts` + `styles/settings.css` | Reusable toggle/radio settings rows and the scrollable Settings modal body. |
 | `renderer/navigation/navRegistry.ts` | Declarative sidebar sections/items/icons/shortcut generation. |
 | `renderer/navigation/navModel.ts` | Pure sidebar model: active item, badges, collapsed state. |
 | `renderer/navigation/sidebar.ts` | Sidebar DOM + roving focus. |
@@ -337,6 +340,7 @@ than silently folded into the menu specs.
 | `lyrics/sync.ts` | Synchronization helpers. |
 | `lyrics/index.ts` | Public re-exports. |
 | `lyrics/parsers/{shared,plain,lrc,enhanced-lrc}.ts` | Parser implementations and shared finalization. |
+| `settingsSchema.ts` | Page-field defaults, strict write parsers, and `parseSettingsPatch`. |
 
 ### Tests
 

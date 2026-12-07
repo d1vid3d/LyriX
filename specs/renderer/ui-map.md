@@ -54,11 +54,13 @@ and components named below.
   source chip on the right; body with large cover, title, per-name artist links, an album link, and
   the lyric status/scroller. No favorite heart on this screen.
 - **Settings / About floating windows** — shared `ModalShell` dialogs with a blurred backdrop,
-  header title, close button, and Lyrix eyebrow. Settings keeps its placeholder description. About
-  is permanent and data-driven: left-aligned mono plaintext rows (`Label: value`) under mono section
-  eyebrows, always-lowercase field content, icon-only Copy controls for the ids, and a static
-  green/yellow/red status dot beside the LyrixData state. They float over the current library view
-  without changing navigation or the active sidebar item.
+  header title, close button, and Lyrix eyebrow. Settings is data-driven: a Library section with a
+  Refresh-on-startup toggle and a Lyrics section with a Sidecar/Embedded preferred-source radio,
+  rendered as a scrollable body with a polite save-status line. About is permanent and data-driven:
+  left-aligned mono plaintext rows (`Label: value`) under mono section eyebrows, always-lowercase
+  field content, icon-only Copy controls for the ids, and a static green/yellow/red status dot beside
+  the LyrixData state. They float over the current library view without changing navigation or the
+  active sidebar item.
 - **Queue panel** — fixed slide-over with context/summary header, icon-only floppy save / eraser
   clear / X close actions, Now playing/Next up/History sections, and a virtualized entry list.
 - **Player bar** - floating three-region footer: 44px cover with title/artist and a heart + expand
@@ -158,6 +160,8 @@ listener; component-local keys are listed separately. The full table and matchin
   `aria-modal="true"`, a labelled title, a Tab focus trap, backdrop/close-button dismissal, focus
   restore to the opener, and Escape through the layer stack. About's details render as a semantic
   `dl`; each Copy control is a labelled button and reports success through a polite live region.
+  Settings uses native radio inputs in a labelled group, a `role="switch"` button with
+  `aria-checked`, and a polite `role="status"` line for load/save failures.
 - Sidebar items are buttons with an accessible label, a native `title` tooltip containing the label
   and shortcut, and `aria-current="page"` only on the active destination. Detail views keep their
   parent item current. Settings/About floating windows leave the library navigation untouched and

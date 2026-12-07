@@ -7,7 +7,7 @@ typed preload bridge.
 `src/main/ipc.ts`, `src/main/appInfo.ts`, `src/main/reveal.ts`, `src/main/pathContainment.ts`,
 `src/preload/index.ts`, `src/preload/index.d.ts`.
 
-**Last verified:** 2026-11-08 against LyriX 0.1.0.
+**Last verified:** 2026-12-07 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md) (invariants 2, 5, 8),
 [persistence.md](../persistence.md), [data-model.md](../data-model.md),
@@ -73,9 +73,11 @@ normalization and file formats by [persistence.md](../persistence.md).
 
 `registerIpc(store, scan, choices, session, lyrixData, favorites, history, playlists)` registers the
 existing channels.
-`library:get-state` starts the
-one-time startup refresh only when a last folder exists, after the renderer has had a chance to
-subscribe.
+`library:get-state` starts the one-time startup refresh only when a last folder exists, after the
+renderer has had a chance to subscribe. The refresh is skipped when `rescanOnStartup` is false and
+the cache matches the folder and contains entries; a missing/empty/mismatched cache always refreshes.
+The settings IPC handlers serialize their writes through one promise queue and save before swapping
+the in-memory snapshot.
 
 | Channel | Input | Output |
 | --- | --- | --- |
@@ -106,6 +108,7 @@ subscribe.
 | `lyrics:set-choice` | `trackId: unknown`, `sourceId: string \| null` | `void` |
 | `lyrics:set-translation-choice` | `trackId: unknown`, `sourceId: string \| null` | `void` |
 | `settings:get` | — | `Settings` |
+| `settings:update` | `SettingsPatch` candidate | `{ ok: true, settings } \| { ok: false, reason: 'invalid' \| 'unavailable' }` |
 | `settings:set-volume` | `volume: unknown` | `void` (clamped) |
 | `settings:set-sidebar-width` | `width: unknown` | `void` (clamped 64–360; refreshes the legacy collapsed flag) |
 | `settings:set-sidebar-collapsed` | `collapsed: unknown` | `void` (legacy boolean flag) |
@@ -122,11 +125,14 @@ store).
 `lyrics:get-sources` rejects non-string/empty ids with `null`, resolves the path through
 `resolveTrackFile(trackId)`, and catches every error. `lyrics:set-choice` and
 `lyrics:set-translation-choice` validate the track id and source id; `null` clears the saved choice,
-and invalid input is a no-op. Preference writes accept only `"sidecar"` or `"embedded"`.
+and invalid input is a no-op. `settings:update` accepts only the shared page fields with strict types;
+unknown keys or invalid values reject the whole patch. Preference writes accept only `"sidecar"` or
+`"embedded"`.
 `settings:set-translation` requires a boolean `enabled` and a `language` that is `null` or matches
 the language pattern; invalid input is a no-op. `settings:set-playback` requires a plain object and
 normalizes `shuffle` (only `true` enables it) and `repeat` (`"all"`/`"one"`, otherwise `"off"`).
-Write failures are logged and never thrown across the boundary.
+All settings writes are serialized, save before assigning, and never throw across the boundary.
+Write failures are logged.
 
 `library:reveal-track` accepts only a valid track id, resolves the path from the scanned library,
 canonicalizes both the file and the library root, requires a `.flac` regular file strictly inside the
@@ -167,6 +173,7 @@ The preload exposes exactly one global, `window.library`, typed by `LibraryApi`:
 | `addPlaylistTracks` / `removePlaylistItems` / `movePlaylistItem` / `removePlaylistMissing` | matching channels | Id/item-id-only mutations. |
 | `exportPlaylist(id)` / `importPlaylist()` | `playlists:export` / `import` | Native dialogs live in main; only counts/ids cross. |
 | `getSettings()` | `settings:get` | Returns normalized settings. |
+| `updateSettings(patch)` | `settings:update` | Strict field patch (`lyricPreference`, `rescanOnStartup`); returns the saved settings or a failure. |
 | `saveVolume(volume)` | `settings:set-volume` | Main clamps the value. |
 | `saveSidebarWidth(width)` | `settings:set-sidebar-width` | Main clamps to 64–360 and syncs the collapsed flag. |
 | `saveSidebarCollapsed(collapsed)` | `settings:set-sidebar-collapsed` | Legacy boolean; the renderer now saves the width. |

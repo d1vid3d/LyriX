@@ -1,6 +1,7 @@
 import type { RepeatMode, Settings, UiState } from '../shared/types'
 import { SIDEBAR_DEFAULT_WIDTH, SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH } from '../shared/types'
 import type { LyricPreference } from '../shared/lyrics/sources'
+import { SETTINGS_FIELDS } from '../shared/settingsSchema'
 import { readJsonFile, writeJsonAtomic } from './json-file'
 
 const DEFAULT_SETTINGS: Settings = {
@@ -10,17 +11,26 @@ const DEFAULT_SETTINGS: Settings = {
   sidebarCollapsed: false,
   lastView: 'albums',
   sortByView: {},
-  lyricPreference: 'sidecar',
+  lyricPreference: SETTINGS_FIELDS.lyricPreference.defaultValue,
   translationEnabled: false,
   translationLanguage: null,
   shuffle: false,
-  repeat: 'off'
+  repeat: 'off',
+  rescanOnStartup: SETTINGS_FIELDS.rescanOnStartup.defaultValue
 }
 
 const TRANSLATION_LANGUAGE_PATTERN = /^[A-Za-z0-9_-]{1,32}$/
 
 export function normalizeLyricPreference(value: unknown): LyricPreference {
-  return value === 'embedded' ? 'embedded' : 'sidecar'
+  return (
+    SETTINGS_FIELDS.lyricPreference.parse(value) ?? SETTINGS_FIELDS.lyricPreference.defaultValue
+  )
+}
+
+export function normalizeRescanOnStartup(value: unknown): boolean {
+  return (
+    SETTINGS_FIELDS.rescanOnStartup.parse(value) ?? SETTINGS_FIELDS.rescanOnStartup.defaultValue
+  )
 }
 
 /** Only short ASCII language tags such as "en", "en-US", or "zh_Hans" are accepted. */
@@ -92,7 +102,8 @@ function normalize(value: Partial<Settings> | null): Settings {
     translationEnabled: value?.translationEnabled === true,
     translationLanguage: normalizeTranslationLanguage(value?.translationLanguage),
     shuffle: normalizeShuffle(value?.shuffle),
-    repeat: normalizeRepeat(value?.repeat)
+    repeat: normalizeRepeat(value?.repeat),
+    rescanOnStartup: normalizeRescanOnStartup(value?.rescanOnStartup)
   }
 }
 

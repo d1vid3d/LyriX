@@ -6,7 +6,7 @@ the index routes by concern. Use `graphify query` for the current file/import ma
 
 **Owning source paths:** the paths named in each recipe.
 
-**Last verified:** 2026-11-08 against LyriX 0.1.0.
+**Last verified:** 2026-12-07 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](TechnicalSpecs.md), [main/lyric-sources.md](main/lyric-sources.md),
 [renderer/library-query-and-lists.md](renderer/library-query-and-lists.md),
@@ -84,9 +84,18 @@ only needs `getPosition` and `seek`; the rest of the UI uses the interface.
 ## Add a persisted setting
 
 1. Extend `Settings` in `src/shared/types.ts`.
-2. Add validation/defaults in `src/main/settings.ts`.
-3. Add an IPC handler if the renderer writes it, and expose it in the preload `LibraryApi`.
-4. Read it during renderer initialization and save on change.
+2. Add a strict field definition to `src/shared/settingsSchema.ts` with its default, apply mode, and
+   parser; include it in `parseSettingsPatch` if the Settings page can write it.
+3. Add the tolerant loading default/normalization in `src/main/settings.ts`.
+4. Add a row and control to `src/renderer/settings/settingsPageModel.ts`. The existing toggle/radio
+   renderers pick it up; a new control type also needs DOM/CSS in `settingsView.ts` and
+   `styles/settings.css`.
+5. Immediate side effects belong in the composition-root `applySettings` (or a controller callback);
+   next-launch fields only need main-side reads. The generic `settings:update`/preload path already
+   carries the patch, so no new channel is needed for a page field.
+6. Add unit tests for parsing/defaults and a smoke interaction for the control.
+
+Details: [renderer/settings.md](renderer/settings.md), [persistence.md](persistence.md).
 
 ## Add a context-menu action
 
@@ -146,7 +155,8 @@ Details: [main/lyrixdata.md](main/lyrixdata.md), [renderer/favorites.md](rendere
   [renderer/history.md](renderer/history.md).
 - View/sort registry behavior: [renderer/library-query-and-lists.md](renderer/library-query-and-lists.md).
 - `PlaybackEngine` interface: [renderer/playback.md](renderer/playback.md).
-- Settings defaults and normalization: [persistence.md](persistence.md).
+- Settings defaults and normalization: [persistence.md](persistence.md) and
+  [renderer/settings.md](renderer/settings.md).
 - Preload/IPC surface: [main/lifecycle-and-ipc.md](main/lifecycle-and-ipc.md).
 - Shortcut registry and Escape layers: [renderer/shortcuts.md](renderer/shortcuts.md).
 - Session files and restore flow: [main/window-and-session.md](main/window-and-session.md).

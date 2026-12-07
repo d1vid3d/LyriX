@@ -5,7 +5,7 @@ albums.
 
 **Owning source paths:** `src/shared/types.ts`, `src/shared/appInfo.ts`, `src/main/ids.ts`.
 
-**Last verified:** 2026-12-06 against LyriX 0.1.0.
+**Last verified:** 2026-12-07 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](TechnicalSpecs.md), [persistence.md](persistence.md),
 [shared-lyric-core.md](shared-lyric-core.md), [main/lifecycle-and-ipc.md](main/lifecycle-and-ipc.md).
@@ -19,7 +19,9 @@ albums.
 | `CachedTrack` | Tag values plus `mtimeMs` and `size` for cache validation. |
 | `LibraryCache` | `version`, `folder`, `tracks: Record<absolutePath, CachedTrack>`. |
 | `UiState` | `lastView`, `sortByView`. |
-| `Settings` | `UiState` + `lastFolder`, `volume`, `sidebarWidth`, `sidebarCollapsed`, `lyricPreference`, `translationEnabled`, `translationLanguage`, `shuffle`, `repeat`. |
+| `Settings` | `UiState` + `lastFolder`, `volume`, `sidebarWidth`, `sidebarCollapsed`, `lyricPreference`, `translationEnabled`, `translationLanguage`, `shuffle`, `repeat`, `rescanOnStartup`. |
+| `SettingsPatch` / `SettingsUpdateResult` | Page-write contract: a partial of the exposed fields, and `{ ok, settings }` or `{ ok: false, reason }` with `invalid`/`unavailable`. |
+| `SettingsPageFieldId` | `"lyricPreference"` or `"rescanOnStartup"`; the fields accepted by `settings:update`. |
 | `Sidebar width constants` | `SIDEBAR_MIN_WIDTH` (64), `SIDEBAR_DEFAULT_WIDTH` (246), `SIDEBAR_MAX_WIDTH` (360), shared by settings normalization and the renderer. |
 | `ArtistSplitPolicy` | Data-driven credit rule: `enabled`, `separators`, `keepPrefixes`, `keepSuffixes`; defaults live in `src/shared/artistNames.ts` and main selects the active policy. |
 | `RepeatMode` | `"off"`, `"all"`, or `"one"` (shared by settings and the renderer queue). |
@@ -48,7 +50,7 @@ albums.
 | `LyricSourceKind` | `"embedded"` or `"sidecar"`. |
 | `LyricSourceOption` | `id`, `kind`, `label`, `detail`, `available`, `text`, `variant`; ids are `"embedded"` or `"sidecar:<file name>"` (file name only). `variant` is the text between the base name and `.lrc` as written, or `null` for embedded and the exact sidecar. |
 | `LyricSources` | `trackId`, ordered `options`, `savedChoice`, `savedTranslationChoice`, `preference`, `expectedSidecarName` (file name only). |
-| `LibraryApi` | Typed preload surface (see [main/lifecycle-and-ipc.md](main/lifecycle-and-ipc.md)). |
+| `LibraryApi` | Typed preload surface (see [main/lifecycle-and-ipc.md](main/lifecycle-and-ipc.md)); includes `getSettings` and the validated `updateSettings(patch)` page write. |
 
 Queue implementation types (`QueueEntry`, `QueueSnapshot`) live in
 `src/renderer/player/queue/types.ts`, which re-exports `QueueContext`, `QueueOrigin`, and

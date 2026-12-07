@@ -23,7 +23,8 @@ const DEFAULTS: Settings = {
   translationEnabled: false,
   translationLanguage: null,
   shuffle: false,
-  repeat: 'off'
+  repeat: 'off',
+  rescanOnStartup: true
 }
 
 let directory = ''
@@ -92,7 +93,8 @@ describe('loadSettings', () => {
       translationEnabled: false,
       translationLanguage: null,
       shuffle: false,
-      repeat: 'off'
+      repeat: 'off',
+      rescanOnStartup: true
     })
   })
 
@@ -185,6 +187,21 @@ describe('loadSettings', () => {
       await writeJson({ lyricPreference: preference })
 
       expect((await loadSettings(settingsPath())).lyricPreference).toBe(expected)
+    }
+  )
+
+  it.each([
+    [true, true],
+    [false, false],
+    ['false', true],
+    [0, true],
+    [null, true]
+  ] as Array<[unknown, boolean]>)(
+    'normalizes rescanOnStartup %j to %j',
+    async (value, expected) => {
+      await writeJson({ rescanOnStartup: value })
+
+      expect((await loadSettings(settingsPath())).rescanOnStartup).toBe(expected)
     }
   )
 
@@ -300,7 +317,8 @@ describe('saveSettings', () => {
       translationEnabled: false,
       translationLanguage: null,
       shuffle: false,
-      repeat: 'off'
+      repeat: 'off',
+      rescanOnStartup: true
     })
   })
 

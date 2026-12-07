@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { buildAppPageModel, isAppPageKind } from '../src/renderer/navigation/appPageModel'
 
 describe('application page model', () => {
-  it('builds the Settings placeholder', () => {
+  it('builds the Settings identity', () => {
     expect(buildAppPageModel('settings')).toMatchObject({
       kind: 'settings',
       eyebrow: 'LyriX',

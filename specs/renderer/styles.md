@@ -202,8 +202,10 @@ Component CSS must consume these tokens; no component sheet contains a literal h
   eyebrow and description; playlist dialogs keep their picker/list rows. About uses left-aligned
   plaintext rows with a mono 11px smoke label and mist value, an 8px row gap, and lowercase field
   content. Long ids are mono with an icon-only Copy control; the LyrixData state row carries a
-  static 7px status dot (success/warning/error). Toasts are graphite pills above the player and are
-  not modal windows.
+  static 7px status dot (success/warning/error). Settings uses mono section eyebrows, 13px mist
+  labels, 12px ash descriptions, a neutral pill switch, an inline native-radio group, 10px row
+  padding without divider lines, and a 12px polite status line; its modal body uses the shared
+  scroll gutter. Toasts are graphite pills above the player and are not modal windows.
 
 ## Verification
 

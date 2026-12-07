@@ -24,7 +24,8 @@ export function createAppStore(): AppStore {
       translationEnabled: false,
       translationLanguage: null,
       shuffle: false,
-      repeat: 'off'
+      repeat: 'off',
+      rescanOnStartup: true
     },
     cache: emptyLibraryCache(),
     settingsFile: '',

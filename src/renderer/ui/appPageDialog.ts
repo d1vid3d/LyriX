@@ -1,4 +1,6 @@
 import type { AppInfo } from '../../shared/appInfo'
+import type { LyricPreference } from '../../shared/lyrics/sources'
+import type { SettingsController } from '../settings/settingsController'
 import { buildAboutContent } from '../navigation/aboutModel'
 import type { AboutContent } from '../navigation/aboutModel'
 import { buildAppPageModel } from '../navigation/appPageModel'
@@ -6,14 +8,19 @@ import type { AppPageKind } from '../navigation/appPageModel'
 import { APP_VERSION } from '../src/appVersion'
 import { createIcon } from './icons'
 import { ModalShell } from './modalShell'
+import { SettingsView } from './settingsView'
 
 export interface AppPageDialogDeps {
   loadAppInfo(): Promise<AppInfo>
+  settingsController: SettingsController
+  getLyricPreference(): LyricPreference
+  subscribeLyricPreference(listener: (preference: LyricPreference) => void): () => void
 }
 
 interface PageHandle {
   shell: ModalShell
   refresh?(): void
+  destroy?(): void
 }
 
 /**
@@ -28,7 +35,7 @@ export class AppPageDialog {
 
   constructor(deps: AppPageDialogDeps) {
     this.pages = {
-      settings: { shell: createStaticPage('settings') },
+      settings: createSettingsPage(deps),
       about: createAboutPage(deps.loadAppInfo)
     }
   }
@@ -52,13 +59,16 @@ export class AppPageDialog {
 
   destroy(): void {
     this.close()
-    for (const page of Object.values(this.pages)) page.shell.destroy()
+    for (const page of Object.values(this.pages)) {
+      page.destroy?.()
+      page.shell.destroy()
+    }
   }
 }
 
-function createStaticPage(kind: AppPageKind): ModalShell {
-  const model = buildAppPageModel(kind)
-  const shell = createShell(kind, model.title)
+function createSettingsPage(deps: AppPageDialogDeps): PageHandle {
+  const model = buildAppPageModel('settings')
+  const shell = createShell('settings', model.title, true)
 
   const eyebrow = document.createElement('span')
   eyebrow.className = 'app-page-dialog__eyebrow'
@@ -68,8 +78,18 @@ function createStaticPage(kind: AppPageKind): ModalShell {
   description.className = 'app-page-dialog__description'
   description.textContent = model.description
 
-  shell.body.append(eyebrow, description)
-  return shell
+  const view = new SettingsView({
+    controller: deps.settingsController,
+    getLyricPreference: deps.getLyricPreference,
+    subscribeLyricPreference: deps.subscribeLyricPreference
+  })
+
+  shell.body.append(eyebrow, description, view.element)
+  return {
+    shell,
+    refresh: () => view.refresh(),
+    destroy: () => view.destroy()
+  }
 }
 
 function createAboutPage(loadAppInfo: () => Promise<AppInfo>): PageHandle {
@@ -109,12 +129,13 @@ function createAboutPage(loadAppInfo: () => Promise<AppInfo>): PageHandle {
   return { shell, refresh }
 }
 
-function createShell(kind: AppPageKind, title: string): ModalShell {
+function createShell(kind: AppPageKind, title: string, scrollable = false): ModalShell {
   return new ModalShell({
     id: `app-page-${kind}`,
     className: 'app-page-dialog',
     title,
-    sizeClass: 'modal__dialog--page'
+    sizeClass: 'modal__dialog--page',
+    scrollable
   })
 }
 

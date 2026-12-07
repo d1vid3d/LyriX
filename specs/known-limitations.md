@@ -5,7 +5,7 @@ that is intentionally out of scope.
 
 **Owning source paths:** cross-cutting; see linked specs for the implemented behavior.
 
-**Last verified:** 2026-12-06 against LyriX 0.1.0.
+**Last verified:** 2026-12-07 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](TechnicalSpecs.md), [shared-lyric-core.md](shared-lyric-core.md),
 [main/lyric-sources.md](main/lyric-sources.md), [renderer/lyrics-controller.md](renderer/lyrics-controller.md),
@@ -16,7 +16,7 @@ that is intentionally out of scope.
 ## Non-goals (current scope)
 
 Gapless playback, crossfade, queue undo, queue multi-select, context-menu submenus, dragging tracks
-from the library into the queue, user-configurable shortcut overrides, a settings view, mute,
+from the library into the queue, user-configurable shortcut overrides, mute,
 tray/mini-player, system-wide shortcuts other than media keys, per-track position memory, autoplay on
 launch, smart/auto playlists, playlist folders, playlist sharing, multi-select
 inside a playlist, playlist undo, dragging library tracks directly into a playlist, duplicate

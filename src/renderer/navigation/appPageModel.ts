@@ -14,7 +14,7 @@ const APP_PAGES: Readonly<Record<AppPageKind, AppPageModel>> = {
     kind: 'settings',
     eyebrow: 'LyriX',
     title: 'Settings',
-    description: 'Settings will live here. Nothing is configurable yet.'
+    description: 'Preferences for this machine.'
   },
   about: {
     kind: 'about',

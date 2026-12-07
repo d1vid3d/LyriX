@@ -60,7 +60,8 @@ npm run test:e2e:visual # CSS/visual CDP suite
 | `src/main/lyrics/choices.ts` | Per-track lyric and translation choices at `userData/lyric-choices.json`. |
 | `src/main/albums.ts` | Pure album grouping and sorting (album artist + album, disc/track). |
 | `src/main/cache.ts` | Versioned library cache at `userData/library-cache.json`. |
-| `src/main/settings.ts` | Settings at `userData/settings.json` (last folder, volume, last view, per-view sort, lyric preference and translation toggle/language). |
+| `src/main/settings.ts` | Settings at `userData/settings.json` (last folder, volume, last view, per-view sort, lyric preference, translation toggle/language, startup refresh). |
+| `src/main/startupPolicy.ts` | Pure decision for whether the restored library needs a startup rescan. |
 | `src/main/covers.ts` | Extracts/resizes cover art and caches full and thumbnail JPEGs in `userData/covers`. |
 | `src/main/json-file.ts` | Tolerant JSON reads and atomic writes. |
 | `src/main/ids.ts` | Stable SHA-1 ids for file paths and albums. |
@@ -80,6 +81,9 @@ npm run test:e2e:visual # CSS/visual CDP suite
 | `src/renderer/index.html` | App shell: app bar with application menu + centered scoped search, Library header, album grid, artists, tracks, detail views, floating Settings/About dialogs and player controls. |
 | `src/renderer/library/query.ts` | Pure library index, view/sort registry, normalized search and filtering (no DOM). |
 | `src/renderer/ui/virtualList.ts` | Fixed-row virtual scroller used by the tracks view. |
+| `src/renderer/settings/` | Pure Settings page sections plus the load/save/apply controller. |
+| `src/renderer/ui/settingsView.ts` | Reusable toggle/radio Settings rows and status handling. |
+| `src/renderer/styles/settings.css` | Settings sections, rows, controls, and status styling. |
 | `src/renderer/player/engine.ts` | `PlaybackEngine` interface and the single-`HTMLAudioElement` implementation. |
 | `src/renderer/player/queue/` | Editable playback queue with contexts, shuffle, repeat, play-next/add/remove/move and history-preserving snapshots (no DOM). |
 | `src/renderer/queue/queuePanelModel.ts` | Pure queue-panel rows, sections, counts, duration, context and empty-state model. |
@@ -137,6 +141,7 @@ npm run test:e2e:visual # CSS/visual CDP suite
 | `src/renderer/src/tokens.css` | Self-hosted Geist fonts, color/type/radius/layer tokens, and shell sizes. |
 | `src/renderer/src/style.css` | Application layout and shared controls using the design tokens. |
 | `src/shared/types.ts` | Types shared by main, preload and renderer (no runtime code). |
+| `src/shared/settingsSchema.ts` | Settings page field defaults, strict write parsers, and the patch validator. |
 | `src/shared/lyrics/types.ts` | Lyric format, document, line, segment, metadata and parse-option types. |
 | `src/shared/lyrics/sources.ts` | Lyric source types plus the pure main-source and translation selectors. |
 | `src/shared/lyrics/translation.ts` | Pure line alignment and non-mutating translation attachment. |
@@ -399,7 +404,9 @@ from the application menu's Keyboard shortcuts item). Typing in a text field kee
 **Escape** closes exactly one layer at a time: context menu, application/sort menu, shortcuts
 dialog, Settings/About floating window, lyric source menu, queue panel, Now Playing, then clears
 search. Settings and About open as floating modal windows over the current library view (from the
-application menu or **Ctrl+,**); close them with the X, the backdrop, or **Escape**.
+application menu or **Ctrl+,**); close them with the X, the backdrop, or **Escape**. Settings offers
+refresh-on-startup and the preferred lyric source; the lyric preference stays in sync with the
+source menu and applies immediately when both sources exist.
 
 Playback metadata is published to the OS through Chromium's Media Session API so the Windows media
 overlay and hardware media keys can control playback while LyriX is in the background. The

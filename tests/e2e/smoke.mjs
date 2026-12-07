@@ -26,6 +26,11 @@ import {
 import { runSuite } from './lib/runner.mjs'
 
 const EXPECTED_LINE_TEXT = 'First line of the song|Second line follows|Third line ends here'
+const SIDECAR_LYRICS = [
+  '[00:00.50]First line of the song',
+  '[00:02.00]Second line follows',
+  '[00:04.00]Third line ends here'
+].join('\n')
 
 async function main(runner, ctx) {
   const { cdp } = ctx
@@ -398,6 +403,120 @@ async function main(runner, ctx) {
       settingsDialog.headerRule === '1px' &&
       settingsDialog.zIndex === '80',
     JSON.stringify(settingsDialog)
+  )
+  await cdp.waitFor(
+    'Settings controls rendered',
+    `document.querySelectorAll('#app-page-settings .settings-row').length === 2`
+  )
+  const settingsContent = await cdp.evaluate(`(() => {
+    const root = document.querySelector('#app-page-settings')
+    const body = root.querySelector('.modal__body')
+    const toggle = root.querySelector('[data-setting="rescanOnStartup"] .settings-toggle')
+    const sidecar = root.querySelector(
+      'input[name="setting-lyricPreference"][value="sidecar"]'
+    )
+    const embedded = root.querySelector(
+      'input[name="setting-lyricPreference"][value="embedded"]'
+    )
+    return {
+      sections: [...root.querySelectorAll('.settings-section__title')].map(
+        (element) => element.textContent ?? ''
+      ),
+      labels: [...root.querySelectorAll('.settings-row__label')].map(
+        (element) => element.textContent ?? ''
+      ),
+      scrollable: body?.classList.contains('modal__body--scroll') ?? false,
+      gutter: body ? getComputedStyle(body).scrollbarGutter : '',
+      toggleRole: toggle?.getAttribute('role') ?? '',
+      toggleChecked: toggle?.getAttribute('aria-checked') ?? '',
+      sidecarChecked: sidecar?.checked ?? false,
+      embeddedChecked: embedded?.checked ?? false
+    }
+  })()`)
+  runner.check(
+    'Settings groups the library and lyric preferences',
+    settingsContent.sections.join('|') === 'Library|Lyrics' &&
+      settingsContent.labels.join('|') === 'Refresh on startup|Preferred source',
+    JSON.stringify(settingsContent)
+  )
+  runner.check(
+    'Settings uses a scrollable shared modal body',
+    settingsContent.scrollable && settingsContent.gutter === 'stable',
+    JSON.stringify(settingsContent)
+  )
+  runner.check(
+    'Settings starts from the current defaults',
+    settingsContent.toggleRole === 'switch' &&
+      settingsContent.toggleChecked === 'true' &&
+      settingsContent.sidecarChecked &&
+      !settingsContent.embeddedChecked,
+    JSON.stringify(settingsContent)
+  )
+
+  await cdp.evaluate(
+    `document.querySelector('#app-page-settings [data-setting="rescanOnStartup"] .settings-toggle').click()`
+  )
+  await cdp.waitFor(
+    'refresh-on-startup setting saved',
+    `(async () => (await window.library.getSettings()).rescanOnStartup === false)()`
+  )
+  const toggleOff = await cdp.evaluate(
+    `document.querySelector('#app-page-settings [data-setting="rescanOnStartup"] .settings-toggle').getAttribute('aria-checked')`
+  )
+  runner.equal('Settings persists the startup refresh toggle', toggleOff, 'false')
+
+  await cdp.evaluate(
+    `document.querySelector('#app-page-settings input[name="setting-lyricPreference"][value="embedded"]').click()`
+  )
+  await cdp.waitFor(
+    'preferred lyric source saved',
+    `(async () => (await window.library.getSettings()).lyricPreference === 'embedded')()`
+  )
+  const embeddedChecked = await cdp.evaluate(
+    `document.querySelector('#app-page-settings input[name="setting-lyricPreference"][value="embedded"]').checked`
+  )
+  runner.check('Settings persists the preferred lyric source', embeddedChecked)
+
+  await pressKey(cdp, 'Escape')
+  await cdp.waitFor(
+    'Settings dialog closed after changes',
+    `document.querySelector('#app-page-settings').hidden === true`
+  )
+  await clickAppMenuItem(cdp, 'Settings')
+  await cdp.waitFor(
+    'Settings reopened',
+    `document.querySelector('#app-page-settings').hidden === false &&
+      document.querySelectorAll('#app-page-settings .settings-row').length === 2`
+  )
+  const reopenedSettings = await cdp.evaluate(`(() => {
+    const root = document.querySelector('#app-page-settings')
+    const toggle = root.querySelector('[data-setting="rescanOnStartup"] .settings-toggle')
+    const embedded = root.querySelector(
+      'input[name="setting-lyricPreference"][value="embedded"]'
+    )
+    return {
+      toggleChecked: toggle?.getAttribute('aria-checked') ?? '',
+      embeddedChecked: embedded?.checked ?? false
+    }
+  })()`)
+  runner.check(
+    'Settings reopens with the saved values',
+    reopenedSettings.toggleChecked === 'false' && reopenedSettings.embeddedChecked,
+    JSON.stringify(reopenedSettings)
+  )
+
+  await cdp.evaluate(
+    `document.querySelector('#app-page-settings [data-setting="rescanOnStartup"] .settings-toggle').click()`
+  )
+  await cdp.evaluate(
+    `document.querySelector('#app-page-settings input[name="setting-lyricPreference"][value="sidecar"]').click()`
+  )
+  await cdp.waitFor(
+    'default settings restored',
+    `(async () => {
+      const settings = await window.library.getSettings()
+      return settings.rescanOnStartup === true && settings.lyricPreference === 'sidecar'
+    })()`
   )
   await pressKey(cdp, 'Escape')
   await cdp.waitFor(
@@ -1419,6 +1538,127 @@ async function main(runner, ctx) {
   runner.check(
     'line data-agent absent',
     now.lines.every((line) => line.agent === '')
+  )
+
+  runner.step('settings and lyric source stay in sync')
+  const sourceMenuOpened = await clickSelector(cdp, '#lyric-source-trigger')
+  runner.check('lyric source menu opens', sourceMenuOpened)
+  await cdp.waitFor(
+    'lyric source menu visible',
+    `document.querySelector('#lyric-source-popover').hidden === false`
+  )
+  const initialSourceSync = await cdp.evaluate(`(() => {
+    const popover = document.querySelector('#lyric-source-popover')
+    return {
+      trigger: document.querySelector('#lyric-source-trigger')?.textContent ?? '',
+      sidecar: popover?.querySelector('[data-preference="sidecar"]')?.getAttribute('aria-checked') ?? '',
+      embedded:
+        popover?.querySelector('[data-preference="embedded"]')?.getAttribute('aria-checked') ?? ''
+    }
+  })()`)
+  runner.check(
+    'Auto mode starts from the sidecar preference',
+    initialSourceSync.trigger.includes('Sidecar file') &&
+      initialSourceSync.sidecar === 'true' &&
+      initialSourceSync.embedded === 'false',
+    JSON.stringify(initialSourceSync)
+  )
+  await pressKey(cdp, 'Escape')
+  await cdp.waitFor(
+    'lyric source menu closed',
+    `document.querySelector('#lyric-source-popover').hidden === true`
+  )
+
+  await clickAppMenuItem(cdp, 'Settings')
+  await cdp.waitFor(
+    'Settings opened over Now Playing',
+    `document.querySelector('#app-page-settings').hidden === false &&
+      document.querySelectorAll('#app-page-settings .settings-row').length === 2`
+  )
+  await cdp.evaluate(
+    `document.querySelector('#app-page-settings input[name="setting-lyricPreference"][value="embedded"]').click()`
+  )
+  await cdp.waitFor(
+    'embedded preference saved from settings',
+    `(async () => (await window.library.getSettings()).lyricPreference === 'embedded')()`
+  )
+  await cdp.waitFor(
+    'source trigger follows the settings preference',
+    `document.querySelector('#lyric-source-trigger')?.textContent.includes('Embedded tag') === true`
+  )
+  await pressKey(cdp, 'Escape')
+  await cdp.waitFor(
+    'Settings closed after sync change',
+    `document.querySelector('#app-page-settings').hidden === true`
+  )
+
+  await clickSelector(cdp, '#lyric-source-trigger')
+  await cdp.waitFor(
+    'lyric source menu reopened',
+    `document.querySelector('#lyric-source-popover').hidden === false`
+  )
+  const settingsToSource = await cdp.evaluate(`(() => {
+    const popover = document.querySelector('#lyric-source-popover')
+    return {
+      trigger: document.querySelector('#lyric-source-trigger')?.textContent ?? '',
+      sidecar: popover?.querySelector('[data-preference="sidecar"]')?.getAttribute('aria-checked') ?? '',
+      embedded:
+        popover?.querySelector('[data-preference="embedded"]')?.getAttribute('aria-checked') ?? ''
+    }
+  })()`)
+  runner.check(
+    'the source menu reflects the Settings preference',
+    settingsToSource.trigger.includes('Embedded tag') &&
+      settingsToSource.sidecar === 'false' &&
+      settingsToSource.embedded === 'true',
+    JSON.stringify(settingsToSource)
+  )
+
+  await cdp.evaluate(
+    `document.querySelector('#lyric-source-popover [data-preference="sidecar"]').click()`
+  )
+  await cdp.waitFor(
+    'sidecar preference restored from the source menu',
+    `(async () => (await window.library.getSettings()).lyricPreference === 'sidecar')()`
+  )
+  await cdp.waitFor(
+    'source trigger returns to sidecar',
+    `document.querySelector('#lyric-source-trigger')?.textContent.includes('Sidecar file') === true`
+  )
+  const sourceToSettings = await cdp.evaluate(`(() => ({
+    sidecar: document
+      .querySelector('#lyric-source-popover [data-preference="sidecar"]')
+      ?.getAttribute('aria-checked') ?? '',
+    embedded:
+      document
+        .querySelector('#lyric-source-popover [data-preference="embedded"]')
+        ?.getAttribute('aria-checked') ?? ''
+  }))()`)
+  runner.check(
+    'the source menu can switch the preference back',
+    sourceToSettings.sidecar === 'true' && sourceToSettings.embedded === 'false',
+    JSON.stringify(sourceToSettings)
+  )
+  await pressKey(cdp, 'Escape')
+  await cdp.waitFor(
+    'source menu closed after restoring sidecar',
+    `document.querySelector('#lyric-source-popover').hidden === true`
+  )
+
+  await clickAppMenuItem(cdp, 'Settings')
+  await cdp.waitFor(
+    'Settings reopened for source-menu sync',
+    `document.querySelector('#app-page-settings').hidden === false &&
+      document.querySelectorAll('#app-page-settings .settings-row').length === 2`
+  )
+  const sourceToSettingsPage = await cdp.evaluate(
+    `document.querySelector('#app-page-settings input[name="setting-lyricPreference"][value="sidecar"]').checked`
+  )
+  runner.check('Settings reflects the source-menu preference', sourceToSettingsPage)
+  await pressKey(cdp, 'Escape')
+  await cdp.waitFor(
+    'Settings closed after source-menu sync',
+    `document.querySelector('#app-page-settings').hidden === true`
   )
 
   runner.step('line timing and line seeking')
@@ -2599,6 +2839,7 @@ async function run() {
 
   try {
     await copyFixtureTree('lyrics', musicDir)
+    await fs.writeFile(join(musicDir, '01 - Lyric Test.lrc'), `${SIDECAR_LYRICS}\n`, 'utf8')
     const app = await launchApp({
       userDataDir,
       settings: { lastFolder: musicDir, volume: 0.5 }

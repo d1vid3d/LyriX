@@ -17,9 +17,9 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run format:check` | Passes (Prettier, code and configuration only). |
 | `npm run lint` | Passes (ESLint flat config, including type-aware TypeScript rules). |
 | `npm run typecheck` | Passes (main/preload and renderer projects). |
-| `npm test` | 769 tests pass across 76 files. |
+| `npm test` | 792 tests pass across 80 files. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
-| `npm run test:e2e` | Passes; 238 smoke checks plus 9 multi-artist checks (Tier 1). |
+| `npm run test:e2e` | Passes; 249 smoke checks plus 9 multi-artist checks (Tier 1). |
 | `npm run test:e2e:full` | Passes; 161 checks (Tier 2 regression). |
 | `npm run test:e2e:visual` | Passes; 32 checks (Tier 3 visual). |
 | `npm run dev` | Starts electron-vite and Electron. |
@@ -113,7 +113,11 @@ workflow scope is owned by [build-and-config.md](build-and-config.md).
 | `tests/playlistModels.test.ts` | Playlist row status/missing/search/summary/cover precedence and fallback, cover menu enablement, status-line read-only, queue/album/artist id conversions. |
 | `tests/detailKinds.test.ts` | Playlist detail-kind registration and id validation. |
 | `tests/segmentGroups.test.ts` | Syllable grouping; `spaceAfter` boundaries; trailing final group; empty input. |
-| `tests/settings.test.ts` | Volume clamping; missing/malformed files; invalid fields; empty sort values dropped; folder, view, sidebar-width clamp/legacy-collapsed fallback, sidebar-collapsed, lyric-preference, translation, shuffle, and repeat fallbacks; save normalization. Documents that unknown view and sort keys currently pass through main-side normalization and are validated by the renderer. |
+| `tests/settings.test.ts` | Volume clamping; missing/malformed files; invalid fields; empty sort values dropped; folder, view, sidebar-width clamp/legacy-collapsed fallback, sidebar-collapsed, lyric-preference, translation, shuffle, repeat, and rescan-on-startup fallbacks; save normalization. Documents that unknown view and sort keys currently pass through main-side normalization and are validated by the renderer. |
+| `tests/settingsSchema.test.ts` | Page-field defaults/apply modes, strict lyric-preference and boolean parsing, known patches, and rejection of unknown keys/wrong containers/invalid values. |
+| `tests/settingsPageModel.test.ts` | Library/Lyrics section order, row fields, toggle/radio controls, and next-launch/Auto descriptions. |
+| `tests/settingsController.test.ts` | Load caching, successful update/apply, rejected update rollback, slow-load revision guard, and IPC-throw handling. |
+| `tests/startupPolicy.test.ts` | Refresh-on-startup decision for the setting, matching/empty/mismatched cache, and no folder. |
 | `tests/sidebarResize.test.ts` | Width clamping, compact threshold, release snapping, and keyboard Home/End/arrow stepping for the resizable sidebar. |
 | `tests/translation.test.ts` | Time matching within/outside tolerance; equal-count index fallback; partial/none; missing and extra lines; blank and music-note lines; duet timestamps; untimed documents; custom options; non-mutating attachment with merged translations. |
 
@@ -176,7 +180,10 @@ Each script runs `npm run build` first. The harness layout is:
   closing through Escape or their close button. The app-menu footer check asserts it shows only the
   app version. About checks assert left-aligned plaintext lowercase rows, one mono font for labels
   and values, no tag chips, icon-only Copy controls, and a status dot whose color matches the
-  LyrixData state. Player-bar checks assert the floating three-region
+  LyrixData state. Settings checks open the modal, assert the Library/Lyrics sections and
+  toggle/radio controls, verify startup-refresh and preferred-source writes survive close/reopen,
+  and drive a temporary sidecar plus embedded source through both Settings→source-menu and
+  source-menu→Settings preference changes. Player-bar checks assert the floating three-region
   layout: queue toggle in the right block, exactly five centered transport buttons, the
   time/seek/duration progress row, the 44px cover, and the heart + chevron action group beside the
   track text. Player-card checks assert the card hugs its content, the title hitbox does not stretch
