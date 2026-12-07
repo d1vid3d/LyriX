@@ -118,6 +118,30 @@ describe('formatTrackQuality', () => {
         })
       )
     ).toBe('WAV · 16-bit / 44.1 kHz · Stereo')
+    expect(
+      formatTrackQuality(
+        quality({
+          codec: 'non-PCM (65534)',
+          container: 'WAVE',
+          lossless: true,
+          bitDepth: 24,
+          sampleRate: 48000,
+          channels: 2
+        })
+      )
+    ).toBe('WAV · 24-bit / 48 kHz · Stereo')
+    expect(
+      formatTrackQuality(
+        quality({
+          codec: 'IEEE_FLOAT',
+          container: 'WAVE',
+          lossless: false,
+          bitrate: 1_411_200,
+          sampleRate: 44100,
+          channels: 2
+        })
+      )
+    ).toBe('WAV · ~1411 kbps · 44.1 kHz · Stereo')
   })
 
   it('returns null when no quality facts exist', () => {

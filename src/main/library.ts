@@ -11,6 +11,7 @@ import type {
 import { parseArtistNames } from '../shared/artistNames'
 import { groupTracks } from './albums'
 import { getArtistSplitPolicy } from './artistSplitPolicy'
+import { isPlayableAudioFile, isSupportedAudioFile } from './audioFormats'
 import { hashId } from './ids'
 import { isLyrixDataDirName } from './lyrixdata/paths'
 import { readTrackTags } from './tags'
@@ -69,6 +70,8 @@ function applyEntries(entries: Record<string, CachedTrack>): LibrarySnapshot {
   const artistPolicy = getArtistSplitPolicy()
 
   for (const [filePath, entry] of Object.entries(entries)) {
+    if (!isPlayableAudioFile(filePath, entry.quality)) continue
+
     const id = hashId(filePath)
     trackPaths.set(id, filePath)
     tracks.push({
@@ -113,7 +116,7 @@ export async function scanLibrary(
   onProgress: (progress: ScanProgress) => void,
   isCancelled: () => boolean
 ): Promise<Record<string, CachedTrack>> {
-  const files = await collectFlacFiles(folder)
+  const files = await collectAudioFiles(folder)
   const total = files.length
   const previousEntries = previous && previous.folder === folder ? previous.tracks : {}
   const entries: Record<string, CachedTrack> = {}
@@ -143,7 +146,9 @@ export async function scanLibrary(
 
       if (isCancelled()) return
 
-      entries[file.path] = entry
+      if (isPlayableAudioFile(file.path, entry.quality)) {
+        entries[file.path] = entry
+      }
       scanned += 1
       onProgress({ scanned, total })
     }
@@ -154,7 +159,7 @@ export async function scanLibrary(
   return entries
 }
 
-async function collectFlacFiles(
+export async function collectAudioFiles(
   dir: string,
   files: ScannedFile[] = [],
   isLibraryRoot = true
@@ -177,7 +182,7 @@ async function collectFlacFiles(
       // LyrixData is LyriX's own portable data, never music or lyrics.
       if (isLibraryRoot && isLyrixDataDirName(entry.name)) continue
       subfolders.push(fullPath)
-    } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.flac')) {
+    } else if (entry.isFile() && isSupportedAudioFile(entry.name)) {
       try {
         const stats = await fs.stat(fullPath)
         files.push({ path: fullPath, mtimeMs: stats.mtimeMs, size: stats.size })
@@ -188,7 +193,7 @@ async function collectFlacFiles(
   }
 
   for (const subfolder of subfolders) {
-    await collectFlacFiles(subfolder, files, false)
+    await collectAudioFiles(subfolder, files, false)
   }
 
   return files

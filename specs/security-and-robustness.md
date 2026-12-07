@@ -37,11 +37,13 @@ player predictable when inputs are malformed or files disappear.
   `isPathInside` — for track files, cached album covers, and LyrixData playlist covers alike.
 - **Reveal never trusts a renderer path**: `library:reveal-track` takes only a track id, resolves the
   path from the scanned library, re-runs `realpath` on both the file and the root,
-  `isRevealPathAllowed` requires a strict descendant with a `.flac` extension, and the canonical path
-  must be a regular file before `shell.showItemInFolder`. Errors resolve to `false`.
+  `isRevealPathAllowed` requires a strict descendant with a supported audio extension, and the
+  canonical path must be a regular file before `shell.showItemInFolder`. Errors resolve to `false`.
 - **Symlinks are skipped** during scanning and sidecar discovery, preventing cycles and escapes.
-- **Only `.flac` regular files** are served; sidecar reads accept only regular files in the track's
-  own directory and enforce the size cap owned by [main/lyric-sources.md](main/lyric-sources.md).
+- **Only supported audio regular files** are served; the extension/MIME matrix and codec gate are
+  owned by [main/audio-formats.md](main/audio-formats.md). Sidecar reads accept only regular files in
+  the track's own directory and enforce the size cap owned by
+  [main/lyric-sources.md](main/lyric-sources.md).
 - **IPC input validation**: track ids must be 40-character lowercase SHA-1 hex strings; volume is
   clamped; UI state is normalized; malformed lyric ids return `null`; lyric and translation choice
   ids must be `embedded` or `sidecar:<file name>` with no path separators; preferences accept only

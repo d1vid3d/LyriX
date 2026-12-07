@@ -11,7 +11,7 @@ files relevant to the task.
 
 ## Summary
 
-LyriX is a minimal desktop player for local FLAC libraries built with **Electron**, **electron-vite**,
+LyriX is a minimal desktop player for local audio libraries built with **Electron**, **electron-vite**,
 **TypeScript**, and plain **HTML/CSS**. It has no UI framework, no runtime state library, and no
 dependencies beyond `music-metadata` (main process) plus the Electron/Vite/Vitest/ESLint/Prettier
 toolchain.
@@ -36,7 +36,8 @@ them.
 2. **Main process validates every id and every path.** Track paths are looked up from the scanned
    library, never accepted from the renderer.
 3. **`media://` enforces path containment** using `realpath` + relative-path checks, and only serves
-   regular `.flac` files, cached album-cover JPEGs, or playlist-cover JPEGs inside `LyrixData`.
+   regular audio files whose extension and parsed codec are in the supported format registry, cached
+   album-cover JPEGs, or playlist-cover JPEGs inside `LyrixData`.
 4. **Lyrics are on-demand only.** They are not read during scan and not stored in the library cache.
 5. **Lyric source IPC never throws across the boundary.** Invalid ids, missing files, and parse
    failures resolve to `null`; choice writes validate their input and no-op on failure.
@@ -75,6 +76,7 @@ them.
 | Playlist controller, dynamic sidebar section, playlist view, picker, queue save | [renderer/playlists.md](renderer/playlists.md) |
 | Play-history log, opt-in recording, aggregation, history IPC | [main/history.md](main/history.md) |
 | Folder walking, tag reads, album grouping, scan generation/progress | [main/library-scanning.md](main/library-scanning.md) |
+| Supported extensions, MIME map, codec gate, format matrix | [main/audio-formats.md](main/audio-formats.md) |
 | Cover extraction/resizing/cache, `media://` and byte ranges | [main/covers-and-media.md](main/covers-and-media.md) |
 | Embedded lyric tags, sidecar discovery/decoding, provider order | [main/lyric-sources.md](main/lyric-sources.md) |
 | Composition root, DOM lookup, routing, sidebar registry, toolbar, snapshot, screen, views | [renderer/shell-and-navigation.md](renderer/shell-and-navigation.md) |
@@ -133,6 +135,7 @@ contracts that the graph cannot.
 | [main/playlists.md](main/playlists.md) | Playlist files/store, playlist IPC, M3U8 import/export and resolution. |
 | [main/history.md](main/history.md) | Play-history format, opt-in flag, aggregation, tracker rules, history IPC. |
 | [main/library-scanning.md](main/library-scanning.md) | Folder walk, tag fallbacks, album grouping, scan coordinator. |
+| [main/audio-formats.md](main/audio-formats.md) | Supported format matrix, MIME registry, codec gate, scanner/media/reveal policy. |
 | [main/covers-and-media.md](main/covers-and-media.md) | Cover extraction/resizing/cache, `media://` track/cover serving, ranges. |
 | [main/lyric-sources.md](main/lyric-sources.md) | Embedded tags, sidecar discovery/decoding, canonical provider list. |
 | [renderer/shell-and-navigation.md](renderer/shell-and-navigation.md) | Composition root, DOM lookup, shell layout, navigation history, sidebar registry, toolbar, library state, screen, view renderers. |

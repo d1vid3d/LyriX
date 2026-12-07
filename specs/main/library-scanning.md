@@ -28,14 +28,21 @@ Key functions:
 - `applyLibrary(folder, entries)` — sets the active root and rebuilds from a fresh scan.
 - `applyEntries(entries)` — creates `Track` objects, builds path maps, groups albums with
   `groupTracks`, and stores the snapshot.
-- `scanLibrary(folder, previous, onProgress, isCancelled)` — recursively collects `.flac` files,
-  reuses entries whose `mtimeMs` and `size` match, reads changed files with up to **8** concurrent
-  workers, reports progress for cached and parsed files alike, and stops when cancelled.
-- `collectFlacFiles(dir)` — skips symbolic links, ignores unreadable folders/files with a warning,
-  matches `.flac` case-insensitively, and skips a root-level `LyrixData` directory entirely.
+- `scanLibrary(folder, previous, onProgress, isCancelled)` — recursively collects supported audio
+  files, reuses entries whose `mtimeMs` and `size` match, reads changed files with up to **8**
+  concurrent workers, reports progress for cached and parsed files alike, and stops when cancelled.
+- `collectAudioFiles(dir)` — skips symbolic links, ignores unreadable folders/files with a warning,
+  matches the supported extension set case-insensitively, and skips a root-level `LyrixData`
+  directory entirely.
 - `getSnapshot()`, `getLibraryRoot()`, `resolveTrackFile(id)`, `getAlbumTrackPaths(albumId)`.
 - Containment itself lives in `src/main/pathContainment.ts` (`isPathInside`), shared by the media
   protocol and the reveal path.
+
+After an entry is read or reused, `isPlayableAudioFile` rejects supported extensions whose parsed
+codec Chromium cannot decode (for example ALAC-in-M4A, Speex-in-Ogg, or ADPCM WAV). Rejected files
+are omitted from the snapshot but still count toward scan progress. A null codec from a failed tag
+read keeps the filename/unknown fallback instead of being hidden. The extension/MIME matrix and
+codec policy are owned by [audio-formats.md](audio-formats.md).
 
 The cache shape and reuse key are owned by [persistence.md](../persistence.md). The path index is
 what lets the renderer work with ids only (invariant 1 in [TechnicalSpecs.md](../TechnicalSpecs.md)).

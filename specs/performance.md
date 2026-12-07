@@ -21,7 +21,8 @@ intent without duplicating volatile values.
   [main/library-scanning.md](main/library-scanning.md).
 - **Cache reuse:** unchanged files are not parsed again; reuse is keyed by `mtimeMs` + `size` and is
   owned by [main/library-scanning.md](main/library-scanning.md) and
-  [persistence.md](persistence.md).
+  [persistence.md](persistence.md). Non-FLAC formats use the same bounded tag-read path; there is no
+  per-format duration scan or extra worker pool.
 - **Progress events:** throttled to one per fixed interval, with the final event always sent; owned
   by [main/library-scanning.md](main/library-scanning.md).
 - **Covers:** full and small JPEGs are cached; the small variant is derived from the full cover; and

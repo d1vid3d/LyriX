@@ -136,8 +136,9 @@ All settings writes are serialized, save before assigning, and never throw acros
 Write failures are logged.
 
 `library:reveal-track` accepts only a valid track id, resolves the path from the scanned library,
-canonicalizes both the file and the library root, requires a `.flac` regular file strictly inside the
-root, and only then calls `shell.showItemInFolder`. Every failure is caught and resolves to `false`.
+canonicalizes both the file and the library root, requires a regular file with a supported audio
+extension strictly inside the root, and only then calls `shell.showItemInFolder`. Every failure is
+caught and resolves to `false`.
 The validation and security rationale are owned by
 [security-and-robustness.md](../security-and-robustness.md); the renderer side by
 [renderer/context-menu-and-toasts.md](../renderer/context-menu-and-toasts.md).

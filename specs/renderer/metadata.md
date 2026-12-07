@@ -95,12 +95,13 @@ the per-stream format facts. Full cached/extras types are owned by
 | `Vorbis I` | `Vorbis` |
 | `Opus` | `Opus` |
 | `AAC` / `MPEG-4 AAC` | `AAC` |
-| `PCM` + `WAVE` | `WAV` |
+| `PCM` / `IEEE_FLOAT` / `non-PCM (65534)` + `WAVE` | `WAV` |
 | `PCM` + `AIFF` | `AIFF` |
 
 Per-track labels:
 
 - lossless: `FLAC · 24-bit / 96 kHz · Stereo`
+- lossless WAV: `WAV · 24-bit / 48 kHz · Stereo`
 - MP3 CBR: `MP3 · 320 kbps · 44.1 kHz · Stereo`
 - MP3 VBR: `MP3 · VBR V2 · ~190 kbps · 44.1 kHz · Stereo`
 - Vorbis/Opus/AAC: bitrate is approximate, so it uses `~`; AAC never shows container bit depth.
@@ -153,8 +154,8 @@ file may contain upsampled 16-bit audio.
 - `tests/tagExtras.test.ts` — curated tag mapping, trimming/dedupe, caps, missing values, full-date
   preference/fallback and invalid-date rejection.
 - `tests/qualityFormat.test.ts` — format mapping, invalid numerics, codec profiles.
-- `tests/qualityLabel.test.ts` — lossless/lossy labels, approximate bitrate, AAC bit depth,
-  channel labels, album agree/mixed rules.
+- `tests/qualityLabel.test.ts` — lossless/lossy labels, WAV 16/24-bit and float labels, approximate
+  bitrate, AAC bit depth, channel labels, album agree/mixed rules.
 - `tests/copyrightText.test.ts` — leading `(P)`/`(C)` normalization, already-correct symbols,
   mid-string preservation, trimming and blank input.
 - `tests/releaseDate.test.ts` — English `Month D, YYYY` formatting; missing, partial and invalid

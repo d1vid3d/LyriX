@@ -81,6 +81,19 @@ size cap, NFC/case-insensitive matching, and UTF-8/UTF-16 BOM decoding.
 Implement `PlaybackEngine` and construct it in `main.ts` instead of `HtmlAudioEngine`. The lyric view
 only needs `getPosition` and `seek`; the rest of the UI uses the interface.
 
+## Add a supported audio format
+
+1. Verify actual Electron load, duration, playback, and seek behavior for the candidate with the
+   exact MIME string the `media://` response will send. `canPlayType` alone is not enough.
+2. Add the extension/MIME entry to `AUDIO_FORMATS` in `src/main/audioFormats.ts`; do not add a second
+   extension list to the scanner, protocol, or reveal guard.
+3. If the extension is a container that can carry unsupported codecs, extend `isPlayableAudioFile`
+   with the measured codec allowlist. A null codec keeps the tag-read-failure fallback.
+4. Add a committed fixture and a `readTrackTags` assertion for its codec/duration/tags. Add playback
+   and seek to `tests/e2e/formats.mjs`, and update the matrix in [main/audio-formats.md](main/audio-formats.md).
+5. Keep the cache version unchanged unless the cached entry shape changes; new formats are parsed on
+   the next scan and existing entries are reused.
+
 ## Add a persisted setting
 
 1. Extend `Settings` in `src/shared/types.ts`.

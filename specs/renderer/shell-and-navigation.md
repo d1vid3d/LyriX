@@ -319,8 +319,8 @@ Owns `albums`, `libraryIndex`, `folderName`, and `libraryEventReceived`.
 - `initialize` loads settings first, then `getState`; a `library:updated` event that arrives first
   wins. Loaded settings are applied through the composition root's `applySettings`.
 - `start()` subscribes to scan progress and library updates and returns one disposer.
-- `emptyMessage`, `updateStatus`, and `findAlbumForTrack` keep view text and cover lookup out of the
-  renderers.
+- `emptyMessage` uses generic supported-audio copy; `updateStatus` and `findAlbumForTrack` keep view
+  text and cover lookup out of the renderers.
 
 Startup ordering is summarized in [flows.md](../flows.md); scan-side behavior is in
 [main/library-scanning.md](../main/library-scanning.md).

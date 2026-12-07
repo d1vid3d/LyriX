@@ -2,7 +2,7 @@
   "name": "lyrix",
   "version": "0.1.0",
   "private": true,
-  "description": "A minimal desktop FLAC player built with Electron and TypeScript",
+  "description": "A minimal desktop audio player built with Electron and TypeScript",
   "main": "./build/main/index.js",
   "scripts": {
     "dev": "node scripts/dev.mjs",
@@ -18,7 +18,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:e2e": "npm run build && node tests/e2e/smoke.mjs && node tests/e2e/artists.mjs",
+    "test:e2e": "npm run build && node tests/e2e/smoke.mjs && node tests/e2e/artists.mjs && node tests/e2e/formats.mjs",
     "test:e2e:full": "npm run build && node tests/e2e/full/index.mjs",
     "test:e2e:visual": "npm run build && node tests/e2e/full/visual.mjs",
     "fixtures:e2e": "node tests/e2e/fixtures/generate.mjs"

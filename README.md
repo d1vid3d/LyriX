@@ -1,13 +1,28 @@
 # LyriX
 
-Notice: This project is still in early development and may be unstable. It is not yet packaged for distribution. As it stands it is a proof-of-concept for a local FLAC player with lyrics support. Tech stack, API, architecture and features may change significantly before a stable release.
+Notice: This project is still in early development and may be unstable. It is not yet packaged for distribution. As it stands it is a proof-of-concept for a local audio player with lyrics support. Tech stack, API, architecture and features may change significantly before a stable release.
 
-A minimal desktop player for local FLAC files, built with Electron, electron-vite and plain
+A minimal desktop player for local audio files, built with Electron, electron-vite and plain
 TypeScript/HTML/CSS. It reads tags, groups tracks into albums, shows cover art, offers album,
 artist and track views with search and sorting, displays release tags and audio quality with an
 on-demand Track info inspector, loads embedded or sidecar `.lrc` lyrics, renders an aligned
 translation under each line, and remembers the last folder, volume, view, lyric preference and
 translation settings between launches.
+
+## Supported audio formats
+
+LyriX plays the formats the bundled Chromium audio engine can load and seek:
+
+| Format | Extensions | Notes |
+| --- | --- | --- |
+| FLAC | `.flac` | Lossless |
+| MP3 | `.mp3` | MPEG Layer III |
+| Ogg Vorbis / Opus | `.ogg`, `.opus` | Vorbis and Opus only |
+| AAC in MP4 | `.m4a` | AAC only; ALAC is not playable |
+| WAV | `.wav` | Integer PCM, 32-bit float, or 24-bit extensible PCM |
+
+AIFF, WMA, APE, DSD/DSF, Speex, ADPCM WAV, raw ADTS AAC, ALAC, and `.oga` are not scanned. LyriX
+does not transcode or ship a dedicated audio engine; unsupported files stay out of the library.
 
 ## Requirements
 
@@ -34,7 +49,7 @@ npm start           # preview the production bundle
 npm run package     # package the app without creating an installer
 npm run make        # build a Windows .exe installer with Electron Forge
 npm test            # run the Vitest suite
-npm run test:e2e    # required CDP smoke suite (builds first)
+npm run test:e2e    # required CDP smoke, artists, and format suites (builds first)
 npm run test:e2e:full   # broader CDP regression suite
 npm run test:e2e:visual # CSS/visual CDP suite
 ```
@@ -53,13 +68,14 @@ npm run test:e2e:visual # CSS/visual CDP suite
 | `tsconfig.node.json` | TypeScript config for the main process, preload and shared types. |
 | `tsconfig.web.json` | TypeScript config for the renderer and preload global declarations. |
 | `src/main/index.ts` | App startup, IPC, background refresh and scan coordination. |
-| `src/main/library.ts` | Recursive `.flac` scanning, cache reuse, album snapshots and path containment. |
+| `src/main/library.ts` | Recursive supported-audio scanning, cache reuse, album snapshots and path containment. |
+| `src/main/audioFormats.ts` | Extension/MIME registry and parsed-codec support gate. |
 | `src/main/tags.ts` | Reads tags with `music-metadata` and applies filename/unknown fallbacks. |
 | `src/main/tagValues.ts` | Shared tag trimming, dedupe, cap, and numeric/boolean sanitizers. |
 | `src/main/tagExtras.ts` | Maps common tags to the cached album-display extras. |
 | `src/main/qualityFormat.ts` | Maps format facts to the cached audio quality. |
 | `src/main/trackInfo.ts` + `trackInfoDetails.ts` + `nativeTags.ts` | On-demand full Track info reader, detail mapping, and native-tag sanitizer. |
-| `src/main/lyrics/embedded.ts` | Reads embedded `LYRICS`/`UNSYNCEDLYRICS` tags on demand. |
+| `src/main/lyrics/embedded.ts` | Reads embedded Vorbis, ID3 USLT/SYLT, and MP4 `©lyr` lyrics on demand. |
 | `src/main/lyrics/sidecar.ts` | Finds and decodes same-directory `.lrc` sidecars. |
 | `src/main/lyrics/sources.ts` | Provider list and canonical lyric source options. |
 | `src/main/lyrics/choices.ts` | Per-track lyric and translation choices at `userData/lyric-choices.json`. |
@@ -175,6 +191,10 @@ npm run test:e2e:visual # CSS/visual CDP suite
 | `tests/contextMenuModels.test.ts` | Vitest coverage for exact menu labels, pluralized counts, payloads, separators and disabled queue-row actions. |
 | `tests/contextActions.test.ts` | Vitest coverage for play/queue dispatch, empty-queue fallback, navigation misses, reveal failure, track-info opening and queue-row actions. |
 | `tests/tagExtras.test.ts` | Vitest coverage for curated tag mapping, trimming/dedupe, caps, missing values and full release-date selection. |
+| `tests/audioFormats.test.ts` | Vitest coverage for the extension/MIME registry, case handling, unsupported paths and the parsed-codec gate. |
+| `tests/scannerFormats.test.ts` | Vitest coverage for recursive supported-extension collection and unsupported-file exclusion. |
+| `tests/tagFormats.test.ts` | Vitest coverage for MP3, Vorbis, Opus, AAC-in-M4A, WAV and the rejected format fixtures. |
+| `tests/embeddedLyrics.test.ts` | Vitest coverage for FLAC, MP3 USLT, Ogg, Opus and MP4 `©lyr` embedded lyrics. |
 | `tests/qualityFormat.test.ts` | Vitest coverage for format mapping, invalid numerics and codec profiles. |
 | `tests/qualityLabel.test.ts` | Vitest coverage for track/album quality labels, approximate bitrate, lossless bit depth and mixed summaries. |
 | `tests/copyrightText.test.ts` | Vitest coverage for leading `(P)`/`(C)` normalization, already-correct symbols, mid-string preservation and blank input. |
@@ -183,9 +203,9 @@ npm run test:e2e:visual # CSS/visual CDP suite
 | `tests/trackInfoDetails.test.ts` | Vitest coverage for common-detail and audio-format inspector mapping. |
 | `tests/nativeTags.test.ts` | Vitest coverage for native group order, excluded binary/lyrics tags, value flattening and caps. |
 | `tests/trackInfoModel.test.ts` | Vitest coverage for Track info section order, empty hiding, audio rows and native labels. |
-| `tests/libraryMetadata.test.ts` | Vitest coverage for cached extras/quality propagation into the snapshot. |
+| `tests/libraryMetadata.test.ts` | Vitest coverage for cached extras/quality propagation and dropping cached unsupported codecs. |
 | `tests/toastMessages.test.ts` | Vitest coverage for exact toast strings, pluralization and title truncation. |
-| `tests/revealPath.test.ts` | Vitest coverage for containment, traversal/sibling rejection and reveal extension guards. |
+| `tests/revealPath.test.ts` | Vitest coverage for containment, traversal/sibling rejection and the supported-audio reveal guard. |
 | `tests/queueSession.test.ts` | Vitest coverage for queue export/import round-trips, shuffled natural order, vanished tracks/current, malformed input and duplicate ids. |
 | `tests/windowBounds.test.ts` | Vitest coverage for default fallback, invalid data, min-size clamp, partial overlap, unplugged monitors and the maximized flag. |
 | `tests/sessionValidation.test.ts` | Vitest coverage for queue/position validation, caps, ids, origins, current entry and position matching. |
@@ -226,10 +246,11 @@ npm run test:e2e:visual # CSS/visual CDP suite
 
 ## How the library works
 
-After a folder is selected, the main process walks it for `.flac` files (skipping symlinks) and
-reads tags with `music-metadata`, at most eight files at a time. Missing tags fall back to the
-filename for the title and `Unknown Artist` / `Unknown Album`; one unreadable file is reported and
-does not stop the scan.
+After a folder is selected, the main process walks it for supported audio files (skipping symlinks)
+and reads tags with `music-metadata`, at most eight files at a time. Files whose parsed codec the
+Chromium audio engine cannot decode are skipped; a failed tag read still falls back to the filename
+for the title and `Unknown Artist` / `Unknown Album`. One unreadable file is reported and does not
+stop the scan.
 
 Tag data is cached in `userData/library-cache.json`, keyed by absolute path with the file's
 `mtimeMs` and size. Since cache version 3 the entry also stores the curated release extras (including
@@ -393,8 +414,9 @@ it. Requests are served by `protocol.handle` in `src/main/media-protocol.ts`, wh
 
 - resolves the id back to a real file and rejects anything outside the folder the user selected
   (including symlink escapes),
-- only serves regular `.flac` files,
-- responds with `206 Partial Content` and `Content-Range` for byte ranges, which makes seeking work,
+- only serves regular files whose extension and parsed codec are in the supported audio registry,
+- responds with the format's MIME type, `206 Partial Content`, and `Content-Range` for byte ranges,
+  which makes seeking work,
 - serves covers only from the generated cover cache.
 
 The bottom bar shows the current track, artist and a small cover. Clicking a track in an album queues

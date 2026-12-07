@@ -21,7 +21,7 @@ of every module. Exact imports and call graphs belong to graphify, not to this f
 
 ## Current capabilities
 
-- Recursively scan a chosen folder for `.flac` files.
+- Recursively scan a chosen folder for supported audio files.
 - Read tags with `music-metadata`, cache results, and reuse them when file `mtime` and size match.
 - Display extended release tags and audio quality in the album view and a lean Now Playing quality
   line, with a full on-demand Track info inspector for every native tag and format detail.
@@ -65,12 +65,13 @@ state, and lyric presentation.**
 │    ├─ scanCoordinator.ts ── generation, progress, folder persistence │
 │    ├─ store.ts ── settings/cache state                               │
 │    ├─ library.ts ── scan, cache reuse, snapshot, path index          │
+│    │    ├─ audioFormats.ts ── extension/MIME registry + codec gate   │
 │    │    ├─ tags.ts ── music-metadata tag reads + fallbacks           │
 │    │    ├─ albums.ts ── pure album grouping/sorting                  │
 │    │    └─ ids.ts ── SHA-1 ids                                       │
 │    ├─ cache.ts / settings.ts / json-file.ts ── persistence           │
 │    ├─ covers.ts ── embedded/folder art → cached JPEGs                │
-│    ├─ reveal.ts + pathContainment.ts ── reveal validated FLAC        │
+│    ├─ reveal.ts + pathContainment.ts ── reveal validated audio       │
 │    ├─ windowBounds.ts + windowState.ts ── bounds restore/save        │
 │    ├─ sessionValidation.ts + sessionStore.ts ── resume session       │
 │    ├─ mediaKeys.ts ── opt-in global media-key fallback               │

@@ -56,6 +56,10 @@ keyboard shortcuts, TTML, tag editing, packaging.
   the album footer; the Track info dialog reads the full tag set on demand. There is no tag editing,
   genre browsing/filtering, or quality-based sorting. Quality is the file's declared container
   metadata, not a measurement of fidelity (a 24-bit file may be upsampled from 16-bit).
+- Playback uses Chromium's native audio pipeline only. The supported set is FLAC, MP3, Ogg
+  Vorbis/Opus, AAC-in-M4A, and PCM/IEEE-float WAV. ALAC, AIFF, WMA, APE, DSD/DSF, Speex, ADPCM WAV,
+  raw ADTS AAC, and `.oga` are not scanned. There is no transcoding, dedicated decoder, or gapless
+  engine.
 - No gapless playback, crossfade, media-key customization, or per-track position memory. Shuffle and
   repeat modes are persisted; the resume session restores one paused position for the current entry.
   The queue panel supports remove, clear, move, jump, and save-as-playlist, but not undo,

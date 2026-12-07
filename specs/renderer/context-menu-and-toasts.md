@@ -122,7 +122,7 @@ The renderer never sends a path. `window.library.revealTrack(trackId)` invokes
 1. The id must be a 40-character lowercase SHA-1 string.
 2. `resolveTrackFile(trackId)` must return an indexed path and the library root must exist.
 3. Both paths are passed through `fs.realpath`; `isRevealPathAllowed` requires a strict descendant of
-   the root (via `isPathInside` in `src/main/pathContainment.ts`) with a `.flac` extension.
+   the root (via `isPathInside` in `src/main/pathContainment.ts`) with a supported audio extension.
 4. The canonical path must be a regular file.
 5. `shell.showItemInFolder` is called; any error is logged and resolves to `false`.
 

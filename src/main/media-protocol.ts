@@ -1,6 +1,7 @@
 import { createReadStream, promises as fs } from 'node:fs'
 import { Readable } from 'node:stream'
 import { protocol } from 'electron'
+import { mimeTypeForAudioFile } from './audioFormats'
 import type { CoverService } from './covers'
 import { getLibraryRoot, resolveTrackFile } from './library'
 import type { LyrixDataStore } from './lyrixdata/lyrixDataStore'
@@ -14,11 +15,13 @@ const PLAYLIST_COVER_HOST = 'playlist-cover'
 const ID_PATTERN = /^[a-f0-9]{40}$/
 const PLAYLIST_ID_PATTERN = /^[a-f0-9]{32}$/
 
-const FLAC_HEADERS = {
-  'Content-Type': 'audio/flac',
-  'Accept-Ranges': 'bytes',
-  'Cache-Control': 'no-store'
-} as const
+function audioHeaders(mimeType: string): Record<string, string> {
+  return {
+    'Content-Type': mimeType,
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': 'no-store'
+  }
+}
 
 /** Must run before app.whenReady(); `stream: true` is required for media seeking. */
 export function registerMediaScheme(): void {
@@ -56,6 +59,7 @@ async function serveTrack(trackId: string, request: Request): Promise<Response> 
 
   let filePath: string
   let size: number
+  let mimeType: string
   try {
     // Re-check the canonical path so a replaced symlink cannot escape the selected folder.
     filePath = await fs.realpath(indexedPath)
@@ -63,9 +67,11 @@ async function serveTrack(trackId: string, request: Request): Promise<Response> 
     if (!isPathInside(realRoot, filePath)) return new Response(null, { status: 404 })
 
     const stats = await fs.stat(filePath)
-    if (!stats.isFile() || !filePath.toLowerCase().endsWith('.flac')) {
+    const detectedMimeType = mimeTypeForAudioFile(filePath)
+    if (!stats.isFile() || !detectedMimeType) {
       return new Response(null, { status: 404 })
     }
+    mimeType = detectedMimeType
     size = stats.size
   } catch {
     return new Response(null, { status: 404 })
@@ -74,26 +80,26 @@ async function serveTrack(trackId: string, request: Request): Promise<Response> 
   if (request.method === 'HEAD') {
     return new Response(null, {
       status: 200,
-      headers: { ...FLAC_HEADERS, 'Content-Length': String(size) }
+      headers: { ...audioHeaders(mimeType), 'Content-Length': String(size) }
     })
   }
 
   if (size === 0) {
     return new Response(null, {
       status: 200,
-      headers: { ...FLAC_HEADERS, 'Content-Length': '0' }
+      headers: { ...audioHeaders(mimeType), 'Content-Length': '0' }
     })
   }
 
   const rangeHeader = request.headers.get('range')
   if (!rangeHeader) {
-    return streamFile(filePath, 0, size - 1, size, 200, request)
+    return streamFile(filePath, 0, size - 1, size, 200, mimeType, request)
   }
 
   const range = parseByteRange(rangeHeader, size)
   if (range === 'invalid') {
     // Malformed Range headers are ignored per HTTP semantics: send the whole file.
-    return streamFile(filePath, 0, size - 1, size, 200, request)
+    return streamFile(filePath, 0, size - 1, size, 200, mimeType, request)
   }
   if (range === 'unsatisfiable') {
     return new Response(null, {
@@ -102,7 +108,7 @@ async function serveTrack(trackId: string, request: Request): Promise<Response> 
     })
   }
 
-  return streamFile(filePath, range.start, range.end, size, 206, request)
+  return streamFile(filePath, range.start, range.end, size, 206, mimeType, request)
 }
 
 async function serveCover(
@@ -167,6 +173,7 @@ function streamFile(
   end: number,
   size: number,
   status: 200 | 206,
+  mimeType: string,
   request: Request
 ): Response {
   const nodeStream = createReadStream(filePath, { start, end })
@@ -182,7 +189,7 @@ function streamFile(
   }
 
   const headers: Record<string, string> = {
-    ...FLAC_HEADERS,
+    ...audioHeaders(mimeType),
     'Content-Length': String(end - start + 1)
   }
   if (status === 206) {

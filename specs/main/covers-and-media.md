@@ -8,7 +8,8 @@ element and cover images.
 **Last verified:** 2026-12-05 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](../TechnicalSpecs.md) (invariants 1–3),
-[main/library-scanning.md](library-scanning.md), [persistence.md](../persistence.md),
+[main/audio-formats.md](audio-formats.md), [main/library-scanning.md](library-scanning.md),
+[persistence.md](../persistence.md),
 [security-and-robustness.md](../security-and-robustness.md), [renderer/shell-and-navigation.md](../renderer/shell-and-navigation.md).
 
 ## Cover art (`src/main/covers.ts`)
@@ -40,13 +41,14 @@ ready.
 2. Resolves the indexed path and the library root.
 3. `realpath`s both and rejects anything outside the root (shared `isPathInside` in
    `src/main/pathContainment.ts`).
-4. Requires a regular `.flac` file.
+4. Requires a regular file whose extension is in the supported audio registry.
 5. Supports `HEAD`.
 6. Serves `200` with the whole file when there is no `Range`, `206` with `Content-Range` for a valid
    range, `416` for an unsatisfiable range, and `404` for bad ids/paths.
 7. Malformed `Range` headers are ignored and the whole file is served.
 8. Streams with `createReadStream` and aborts the stream when the request signal aborts.
-9. Sends `Content-Type: audio/flac`, `Accept-Ranges: bytes`, `Cache-Control: no-store`.
+9. Sends the registry `Content-Type` (for example `audio/flac`, `audio/mpeg`, `audio/ogg`,
+   `audio/mp4`, or `audio/wav`), `Accept-Ranges: bytes`, and `Cache-Control: no-store`.
 
 ### `media://cover/<id>?size=small`
 

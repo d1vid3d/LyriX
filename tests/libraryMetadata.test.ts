@@ -41,7 +41,7 @@ function cachedTrack(): CachedTrack {
 describe('restoreLibrary metadata propagation', () => {
   it('copies cached extras and quality into the snapshot track', () => {
     const cache: LibraryCache = {
-      version: 2,
+      version: 3,
       folder: FOLDER,
       tracks: { [FILE]: cachedTrack() }
     }
@@ -55,5 +55,29 @@ describe('restoreLibrary metadata propagation', () => {
     expect(track?.extras.releaseDate).toBe('2024-11-13')
     expect(track?.quality.codec).toBe('FLAC')
     expect(track?.quality.bitDepth).toBe(16)
+  })
+
+  it('drops cached entries with unsupported codecs', () => {
+    const alacPath = 'C:/Music/Album/Song.m4a'
+    const cache: LibraryCache = {
+      version: 3,
+      folder: FOLDER,
+      tracks: {
+        [FILE]: cachedTrack(),
+        [alacPath]: {
+          ...cachedTrack(),
+          quality: {
+            ...cachedTrack().quality,
+            codec: 'ALAC',
+            container: 'M4A/isom/iso2'
+          }
+        }
+      }
+    }
+
+    const snapshot = restoreLibrary(FOLDER, cache)
+    expect(snapshot.albums.flatMap((album) => album.tracks).map((track) => track.title)).toEqual([
+      'Song'
+    ])
   })
 })

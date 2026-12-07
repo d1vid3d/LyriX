@@ -17,7 +17,9 @@ export function formatQualityName(codec: string | null, container: string | null
     if (/AAC/i.test(codec)) return 'AAC'
     if (/^FLAC$/i.test(codec)) return 'FLAC'
     if (/^ALAC$/i.test(codec)) return 'ALAC'
-    if (/^PCM$/i.test(codec)) return formatContainerName(container)
+    if (/^PCM/i.test(codec) || /^IEEE_FLOAT$/i.test(codec) || /^non-PCM \(65534\)$/i.test(codec)) {
+      return formatContainerName(container)
+    }
     if (/^Speex/i.test(codec)) return 'Speex'
     return codec
   }

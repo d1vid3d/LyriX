@@ -15,10 +15,13 @@ describe('isPathInside', () => {
 })
 
 describe('isRevealPathAllowed', () => {
-  it('requires canonical paths inside the root and a FLAC extension', () => {
-    expect(isRevealPathAllowed(root, inside)).toBe(true)
-    expect(isRevealPathAllowed(root, join(root, 'Album', 'track.FLAC'))).toBe(true)
+  it('requires canonical paths inside the root and a supported audio extension', () => {
+    for (const extension of ['.flac', '.mp3', '.ogg', '.opus', '.m4a', '.wav']) {
+      expect(isRevealPathAllowed(root, join(root, 'Album', `track${extension}`))).toBe(true)
+    }
+    expect(isRevealPathAllowed(root, join(root, 'Album', 'track.MP3'))).toBe(true)
     expect(isRevealPathAllowed(root, join(root, 'Album', 'cover.jpg'))).toBe(false)
+    expect(isRevealPathAllowed(root, join(root, 'Album', 'track.aiff'))).toBe(false)
     expect(isRevealPathAllowed(null, inside)).toBe(false)
     expect(isRevealPathAllowed(root, null)).toBe(false)
     expect(isRevealPathAllowed(root, root)).toBe(false)

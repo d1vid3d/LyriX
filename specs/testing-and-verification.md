@@ -18,9 +18,9 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run format:check` | Passes (Prettier, code and configuration only). |
 | `npm run lint` | Passes (ESLint flat config, including type-aware TypeScript rules). |
 | `npm run typecheck` | Passes (main/preload and renderer projects). |
-| `npm test` | 831 tests pass across 90 files. |
+| `npm test` | 870 tests pass across 94 files. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
-| `npm run test:e2e` | Passes; 288 smoke checks plus 9 multi-artist checks (Tier 1). |
+| `npm run test:e2e` | Passes; 288 smoke checks, 9 multi-artist checks, and 80 format checks (Tier 1). |
 | `npm run test:e2e:full` | Passes; 161 checks (Tier 2 regression). |
 | `npm run test:e2e:visual` | Passes; 34 checks (Tier 3 visual). |
 | `npm run dev` | Starts electron-vite and Electron. |
@@ -46,6 +46,10 @@ workflow scope is owned by [build-and-config.md](build-and-config.md).
 | `tests/artistNames.test.ts` | Single/empty credits; comma and semicolon splitting; `The` prefix and `Jr`/`II` suffix guards; case-insensitive dedupe; disabled and custom separator policies; primary-credit helper. |
 | `tests/cache.test.ts` | Empty/missing cache; malformed JSON; wrong version; invalid folder and tracks containers; malformed entries dropped individually; nullable track/disc/year fields; required extras/quality shapes; save/load round-trip. |
 | `tests/tagExtras.test.ts` | Curated tag mapping, trimming/dedupe, blank filtering, caps, missing values, full release-date preference/fallback and invalid-date rejection. |
+| `tests/audioFormats.test.ts` | Extension/MIME registry, case-insensitive paths, unknown extensions, all codec-gate accept/reject branches and null-codec fallback. |
+| `tests/scannerFormats.test.ts` | Recursive collection of all supported extensions case-insensitively and exclusion of AIFF/AAC/OGA/WMA/text files. |
+| `tests/tagFormats.test.ts` | Real MP3, Vorbis, Opus, AAC-in-M4A, and 16/24-bit/float WAV fixtures through `readTrackTags`; duration, album-artist fallback and quality; ALAC/Speex/ADPCM/AIFF rejected by the gate. |
+| `tests/embeddedLyrics.test.ts` | Line-timed FLAC, MP3 USLT, Ogg Vorbis, Opus and MP4 `©lyr`; WAV returns null. |
 | `tests/qualityFormat.test.ts` | Lossless/lossy format mapping, codec profiles, invalid numeric rejection, empty format. |
 | `tests/qualityLabel.test.ts` | FLAC/MP3/Vorbis/Opus/AAC/WAV labels, approximate bitrate, AAC bit-depth suppression, channel labels, album agree/mixed/hidden rules. |
 | `tests/copyrightText.test.ts` | Leading `(P)`/`(C)` case-insensitive normalization, already-correct symbols, mid-string preservation, trimming and blank input. |
@@ -54,7 +58,7 @@ workflow scope is owned by [build-and-config.md](build-and-config.md).
 | `tests/trackInfoDetails.test.ts` | Common-detail mapping, comment joining, format facts, invalid values. |
 | `tests/nativeTags.test.ts` | Group order, picture/lyric exclusion, primitive/array/text flattening, per-group caps, malformed input. |
 | `tests/trackInfoModel.test.ts` | Track/Release/Audio order, empty-section hiding, duration/bitrate/lossless formatting, native group labels and omitted counts. |
-| `tests/libraryMetadata.test.ts` | Cached extras/quality copied into the restored snapshot track. |
+| `tests/libraryMetadata.test.ts` | Cached extras/quality copied into the restored snapshot track; cached entries with unsupported codecs are dropped. |
 | `tests/ids.test.ts` | Known SHA-1 digests; determinism; 40 lowercase hex characters; different inputs produce different ids. |
 | `tests/json-file.test.ts` | Missing and malformed JSON fall back; valid JSON parses; atomic string and binary writes; parent-directory creation; overwrite; no temporary files left behind; pretty-printed JSON. |
 | `tests/lyricChoices.test.ts` | Main-choice and translation round-trips; missing `translations` tolerance; tolerant reads (bad JSON, wrong version, malformed containers); invalid id rejection; independent 5000-entry caps and oldest eviction; existing choices surviving. |
@@ -76,7 +80,7 @@ workflow scope is owned by [build-and-config.md](build-and-config.md).
 | `tests/contextMenuModels.test.ts` | Exact track/album/artist/queue-row/current-track/playlist-row labels, `Track info…` placement on track/queue/playlist menus (not the current-track menu), pluralized queue counts, separators, payloads, play closures, album first-track reveal payload/disabled state, playlist remove/move payloads, and current-row disabled actions. |
 | `tests/contextActions.test.ts` | Play vs queue dispatch, empty-queue play-next/add fallback, album/artist play/shuffle, album/track go-to-artist navigation (first credit, exact comma-name precedence), album reveal via the first track, track-info dispatch, missing navigation targets, reveal failure toast, queue-row jump/move/remove, and disabled-item no-ops. |
 | `tests/toastMessages.test.ts` | Exact toast strings, single/multiple track messages, empty input, and title truncation. |
-| `tests/revealPath.test.ts` | Strict path containment, sibling-prefix/traversal rejection, FLAC-extension requirement, and null root/file guards. |
+| `tests/revealPath.test.ts` | Strict path containment, sibling-prefix/traversal rejection, supported-audio extension requirement, and null root/file guards. |
 | `tests/queueSession.test.ts` | Queue export/import round-trips, shuffled natural-order restore, vanished tracks/current, empty/malformed input, duplicate ids, and no reshuffle. |
 | `tests/windowBounds.test.ts` | Default fallback, invalid saves, min-size clamp, sufficient/insufficient overlap, unplugged monitor recentering, and maximized pass-through. |
 | `tests/sessionValidation.test.ts` | Queue/position validation, entry caps, id/label bounds, origins, current-entry membership, and position/entry matching. |
@@ -153,10 +157,17 @@ E2E fixtures (committed and canonical):
 - `tests/e2e/fixtures/library/` — 5 albums across 7 `.flac` files: a shared album by two album
   artists, an embedded cover, a folder `cover.jpg`, an album without art, an untagged track, and
   one intentionally corrupt file.
+- `tests/e2e/fixtures/formats/` — one mixed album with eight playable tracks (FLAC, MP3, Ogg Vorbis,
+  Opus, AAC-in-M4A, 16-bit WAV, 24-bit WAV, and 32-bit-float WAV), embedded MP3/M4A covers, line-timed
+  embedded lyrics on every format except WAV, and four negative controls that must be skipped: ALAC
+  M4A, Speex Ogg, ADPCM WAV, and AIFF. Tags share the album artist and album so WAV's missing
+  album-artist tag still groups correctly.
 
-`npm run fixtures:e2e` regenerates both trees with ffmpeg. ffmpeg is needed only for regeneration;
-the suites read the committed files. The full suite creates 600 temporary copies at runtime for the
-virtualization/rescan checks and does not commit them.
+`npm run fixtures:e2e` regenerates all three trees with ffmpeg. ffmpeg is needed only for
+regeneration; the suites read the committed files. The full suite creates 600 temporary copies at
+runtime for the virtualization/rescan checks and does not commit them. A 100-track mixed scan of the
+format fixtures measured roughly 210 ms cold and 6 ms warm on the development machine; this is a
+regression reference, not a pass/fail threshold.
 
 ## End-to-end suites
 
@@ -165,7 +176,7 @@ Three tiers drive the built app through raw Chrome DevTools Protocol (CDP). They
 
 | Tier | Command | Scope | When to run |
 | --- | --- | --- | --- |
-| 1 - smoke | `npm run test:e2e` | Scan, album open, playback, album quality header, shared list-header/post-rule gap, formatted release date above the normalized copyright block and release rows, Now Playing quality, Track info via context menu and the `i` toggle, player-card hover/hitbox, seek-bar drag preview/commit, shared queue/playlist drag pickup/settle, lineless track lists, queue header/count cleanup, shared floating-window chrome, shuffle/repeat controls, queue panel/drag/context menus + icon-only header actions + Escape priority, album-card menu Go to artist, favorites not-created/ready states, first-write LyrixData files, Favorites view/empty state, heart removal, F shortcut, queue hearts, history off/opt-in, counted play append, Recent view/meta, immediate Recent highlight on playback, recent queue context, Clear confirmation, shortcuts overlay + Escape layering, Media Session metadata/state, line/word/plain lyrics, missing lyrics, line seek, live track changes, Now Playing open/close, search/view/scroll preservation, console cleanliness. | Required on every change. |
+| 1 - smoke | `npm run test:e2e` | Scan, album open, playback, mixed-format scan, per-format playback/midpoint seek/quality/cover/lyrics, unsupported-format exclusion, album quality header, shared list-header/post-rule gap, formatted release date above the normalized copyright block and release rows, Now Playing quality, Track info via context menu and the `i` toggle, player-card hover/hitbox, seek-bar drag preview/commit, shared queue/playlist drag pickup/settle, lineless track lists, queue header/count cleanup, shared floating-window chrome, shuffle/repeat controls, queue panel/drag/context menus + icon-only header actions + Escape priority, album-card menu Go to artist, favorites not-created/ready states, first-write LyrixData files, Favorites view/empty state, heart removal, F shortcut, queue hearts, history off/opt-in, counted play append, Recent view/meta, immediate Recent highlight on playback, recent queue context, Clear confirmation, shortcuts overlay + Escape layering, Media Session metadata/state, line/word/plain lyrics, missing lyrics, line seek, live track changes, Now Playing open/close, search/view/scroll preservation, console cleanliness. | Required on every change. |
 | 2 — full | `npm run test:e2e:full` | Startup and cached settings, library metadata, transport wiring, volume persistence, rescan, relaunch, views/search/sort, virtualization with 600 tracks, renderer health. | Opt-in for risky refactors and broad regression coverage. |
 | 3 — visual | `npm run test:e2e:visual` | Three-color word highlighting (white unsung current words, grey inactive, coral sweep/marker, coral retained on sung syllables), close/reopen stale-progress regression, active-line sharpness, neutral gray Now Playing info toggle, mono smoke quality line, player-bar button colors/sizes/icons, neutral shuffle/repeat states, and the mist play button. | Optional after CSS/UI changes. |
 

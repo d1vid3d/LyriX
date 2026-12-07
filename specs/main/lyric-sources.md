@@ -22,7 +22,9 @@ The renderer only sends a track id; the path always comes from the scanned libra
 
 - Calls `parseFile(filePath, { duration: false, skipCovers: true })`.
 - Lookup order: `common.lyrics` (string or `{ text }` / `{ syncText }` entries), then native tags
-  whose id is `LYRICS` or `UNSYNCEDLYRICS`, case-insensitive.
+  whose id is `LYRICS` or `UNSYNCEDLYRICS`, case-insensitive. `music-metadata` exposes ID3 `USLT`
+  and `SYLT` and MP4 `©lyr` through `common.lyrics`, so the native fallback remains for
+  Vorbis-style tags.
 - `music-metadata` strips timestamps from `common.lyrics[].text` but retains millisecond entries
   in `syncText`; the resolver reconstructs line-timed LRC (`[mm:ss.cc]`) when the text itself has
   no timestamps. This preserves timed and enhanced word lyrics.

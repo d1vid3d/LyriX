@@ -82,8 +82,8 @@ export class LibraryController {
   emptyMessage(): string {
     if (this.albums.length === 0) {
       return this.folderName
-        ? 'No .flac files found in that folder.'
-        : 'Open a folder to list its .flac files.'
+        ? 'No supported audio files found in that folder.'
+        : 'Open a folder to list its audio files.'
     }
     return 'No results.'
   }
