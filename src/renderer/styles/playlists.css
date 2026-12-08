@@ -240,14 +240,18 @@
 .track-row-wrap--playlist .track-row {
   flex: 1;
   grid-template-columns:
-    28px 44px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr) 56px
-    32px 32px;
-  padding: 0 8px;
+    28px 44px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr) 40px 72px
+    28px;
+  padding: 0 20px 0 8px;
   border-bottom: 0;
 }
 
-.track-row-wrap--playlist .favorite-button {
-  margin-right: 0;
+.track-row-wrap--playlist .track-row > .favorite-button {
+  grid-column: -4 / -3;
+}
+
+.track-row-wrap--playlist .track-row-duration {
+  grid-column: -3 / -2;
 }
 
 .track-row-number {

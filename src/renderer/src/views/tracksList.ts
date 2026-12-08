@@ -35,10 +35,7 @@ export class TracksList {
       container: options.scroll,
       rowHeight: options.rowHeight,
       overscan: 4,
-      header: createTrackListHeader(
-        Boolean(options.isFavorite && options.onToggleFavorite),
-        hasMeta
-      ),
+      header: createTrackListHeader(hasMeta),
       renderRow: (item, index) => this.createRow(item, index)
     })
   }

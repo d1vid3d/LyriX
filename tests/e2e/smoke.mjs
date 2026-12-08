@@ -327,7 +327,13 @@ async function main(runner, ctx) {
         const root = document.querySelector('${scroll} .list-header')
         const cells = [...root.querySelectorAll('.list-header__cell')]
         const row = document.querySelector('${scroll} .track-row')
+        const heart = row?.querySelector('.favorite-button')
+        const duration = row?.querySelector('.track-row-duration')
+        const album = row?.querySelector('.track-row-album')
+        const meta = row?.querySelector('.track-row-meta')
+        const lastText = meta ?? album
         const left = (element) => element.getBoundingClientRect().left
+        const right = (element) => element.getBoundingClientRect().right
         return {
           labels: cells.map((cell) => cell.textContent ?? ''),
           timeIcon:
@@ -337,19 +343,35 @@ async function main(runner, ctx) {
             ? Math.abs(left(cells[1]) - left(row.querySelector('.track-row-title'))) <= 2 &&
               Math.abs(left(cells[2]) - left(row.querySelector('.track-row-artist'))) <= 2 &&
               Math.abs(left(cells[3]) - left(row.querySelector('.track-row-album'))) <= 2
+            : null,
+          heartBetween:
+            !!heart && !!duration && !!lastText
+              ? right(lastText) < left(heart) && right(heart) < left(duration)
+              : null,
+          durationInset: row && duration ? Math.round(right(row) - right(duration)) : null,
+          durationPadding: duration
+            ? parseFloat(getComputedStyle(duration).paddingRight)
             : null
         }
       })()`)
       const expectedLabels =
         view === 'recent'
-          ? ['', 'Title', 'Artist', 'Album', '', '']
-          : ['', 'Title', 'Artist', 'Album', '']
+          ? ['', 'Title', 'Artist', 'Album', '', '', '']
+          : ['', 'Title', 'Artist', 'Album', '', '']
       runner.check(
         `${view} track list header has the expected columns`,
         JSON.stringify(listHeader.labels) === JSON.stringify(expectedLabels) &&
           listHeader.timeIcon === '#ui-clock' &&
           listHeader.meta === (view === 'recent') &&
-          (view !== 'tracks' || listHeader.aligned === true),
+          (view !== 'tracks' || listHeader.aligned === true) &&
+          (listHeader.heartBetween === null
+            ? true
+            : listHeader.heartBetween === true &&
+              listHeader.durationInset !== null &&
+              listHeader.durationInset >= 16 &&
+              listHeader.durationPadding !== null &&
+              listHeader.durationPadding >= 24) &&
+          (view !== 'tracks' || listHeader.heartBetween === true),
         JSON.stringify(listHeader)
       )
     }
@@ -384,6 +406,53 @@ async function main(runner, ctx) {
     'one track row for album link',
     `document.querySelectorAll('#track-scroll .track-row').length === 1`
   )
+  const albumHitbox = await cdp.evaluate(`(() => {
+    const album = document.querySelector('#track-scroll .track-row .track-row-album.track-row-link')
+    const column = document.querySelectorAll('#track-scroll .list-header__cell')[3]
+    if (!album || !column) return null
+    const rect = album.getBoundingClientRect()
+    return {
+      albumWidth: rect.width,
+      columnWidth: column.getBoundingClientRect().width,
+      outsideX: rect.right + 8,
+      insideX: rect.x + rect.width / 2,
+      y: rect.top + rect.height / 2
+    }
+  })()`)
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mouseMoved',
+    x: albumHitbox.outsideX,
+    y: albumHitbox.y
+  })
+  await delay(80)
+  const albumGapHover = await cdp.evaluate(`(() => {
+    const style = getComputedStyle(document.querySelector('#track-scroll .track-row-album'))
+    return { color: style.color, decoration: style.textDecorationLine }
+  })()`)
+  runner.check(
+    'album link hitbox stops at its text, not the whole column',
+    albumHitbox.albumWidth < albumHitbox.columnWidth &&
+      albumGapHover.color !== 'rgb(255, 64, 64)' &&
+      albumGapHover.decoration === 'none',
+    JSON.stringify({ albumHitbox, albumGapHover })
+  )
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mouseMoved',
+    x: albumHitbox.insideX,
+    y: albumHitbox.y
+  })
+  await delay(80)
+  const albumTextHover = await cdp.evaluate(`(() => {
+    const style = getComputedStyle(document.querySelector('#track-scroll .track-row-album'))
+    return { color: style.color, decoration: style.textDecorationLine }
+  })()`)
+  runner.check(
+    'album link still turns coral over its text without underline',
+    albumTextHover.color === 'rgb(255, 64, 64)' && albumTextHover.decoration === 'none',
+    JSON.stringify(albumTextHover)
+  )
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 10, y: 300 })
+
   const albumLinkClicked = await cdp.evaluate(`(() => {
     const link = document.querySelector('#track-scroll .track-row .track-row-album.track-row-link')
     if (!link) return false
@@ -2733,6 +2802,29 @@ async function main(runner, ctx) {
     /^1 play · /.test(recentMeta),
     recentMeta
   )
+  const recentOrder = await cdp.evaluate(`(() => {
+    const row = document.querySelector('#recent-scroll .track-row')
+    const meta = row?.querySelector('.track-row-meta')
+    const heart = row?.querySelector('.favorite-button')
+    const duration = row?.querySelector('.track-row-duration')
+    const left = (element) => element?.getBoundingClientRect().left ?? 0
+    const right = (element) => element?.getBoundingClientRect().right ?? 0
+    return {
+      ordered:
+        !!meta && !!heart && !!duration && right(meta) < left(heart) && right(heart) < left(duration),
+      durationInset: row && duration ? Math.round(right(row) - right(duration)) : null,
+      durationPadding: duration ? parseFloat(getComputedStyle(duration).paddingRight) : null
+    }
+  })()`)
+  runner.check(
+    'recent heart separates the play info from an inset time column',
+    recentOrder.ordered &&
+      recentOrder.durationInset !== null &&
+      recentOrder.durationInset >= 16 &&
+      recentOrder.durationPadding !== null &&
+      recentOrder.durationPadding >= 24,
+    JSON.stringify(recentOrder)
+  )
 
   await clickSelector(cdp, '#recent-play')
   await cdp.waitFor(
@@ -2894,10 +2986,15 @@ async function main(runner, ctx) {
     const surface = rowWrap ? getComputedStyle(rowWrap, '::before') : null
     const headerBox = header?.getBoundingClientRect()
     const rowBox = rowWrap?.getBoundingClientRect()
+    const heart = row?.querySelector('.favorite-button')
+    const duration = row?.querySelector('.track-row-duration')
+    const album = row?.querySelector('.track-row-album')
+    const remove = row?.querySelector('.playlist-row-remove')
     const left = (element) => element?.getBoundingClientRect().left ?? 0
+    const right = (element) => element?.getBoundingClientRect().right ?? 0
     return {
       labels: cells.map((cell) => cell.textContent ?? ''),
-      timeIcon: cells[5]?.querySelector('use')?.getAttribute('href') ?? '',
+      timeIcon: cells[6]?.querySelector('use')?.getAttribute('href') ?? '',
       aligned:
         !!row &&
         Math.abs(left(cells[2]) - left(row.querySelector('.track-row-title'))) <= 2 &&
@@ -2909,7 +3006,14 @@ async function main(runner, ctx) {
       ruleRight: rule ? parseFloat(rule.right) : 0,
       surfaceLeft: surface ? parseFloat(surface.left) : 0,
       surfaceRadius: surface ? parseFloat(surface.borderTopLeftRadius) : 0,
-      gap: headerBox && rowBox ? Math.round(rowBox.top - headerBox.bottom) : null
+      gap: headerBox && rowBox ? Math.round(rowBox.top - headerBox.bottom) : null,
+      heartBetween:
+        !!heart && !!duration && !!album
+          ? right(album) < left(heart) && right(heart) < left(duration)
+          : null,
+      durationInset: row && duration ? Math.round(right(row) - right(duration)) : null,
+      durationPadding: duration ? parseFloat(getComputedStyle(duration).paddingRight) : null,
+      removeAfterTime: !!remove && !!duration ? right(remove) > right(duration) : null
     }
   })()`)
   runner.check(
@@ -2925,7 +3029,13 @@ async function main(runner, ctx) {
       playlistHeader.surfaceLeft === playlistHeader.ruleLeft &&
       playlistHeader.surfaceRadius === 8 &&
       playlistHeader.gap !== null &&
-      playlistHeader.gap >= 6,
+      playlistHeader.gap >= 6 &&
+      playlistHeader.heartBetween === true &&
+      playlistHeader.durationInset !== null &&
+      playlistHeader.durationInset >= 16 &&
+      playlistHeader.durationPadding !== null &&
+      playlistHeader.durationPadding >= 24 &&
+      playlistHeader.removeAfterTime === true,
     JSON.stringify(playlistHeader)
   )
 

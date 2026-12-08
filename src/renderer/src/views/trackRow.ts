@@ -139,6 +139,15 @@ export function createTrackRow(data: TrackRowData, actions: TrackRowActions): HT
     tag.textContent = 'Missing'
     row.append(tag)
   }
+  if (actions.favorite) {
+    const favorite = createFavoriteButton(
+      actions.favorite.trackId,
+      actions.favorite.isFavorite,
+      actions.favorite.onToggle
+    )
+    favorite.addEventListener('contextmenu', (event) => event.stopPropagation())
+    row.append(favorite)
+  }
   row.append(duration)
 
   const activate = (): void => {
@@ -182,15 +191,6 @@ export function createTrackRow(data: TrackRowData, actions: TrackRowActions): HT
   }
 
   wrapper.append(row)
-  if (actions.favorite) {
-    wrapper.append(
-      createFavoriteButton(
-        actions.favorite.trackId,
-        actions.favorite.isFavorite,
-        actions.favorite.onToggle
-      )
-    )
-  }
   if (actions.onRemove) {
     const remove = document.createElement('button')
     remove.type = 'button'
@@ -202,7 +202,8 @@ export function createTrackRow(data: TrackRowData, actions: TrackRowActions): HT
       event.stopPropagation()
       actions.onRemove?.()
     })
-    wrapper.append(remove)
+    remove.addEventListener('contextmenu', (event) => event.stopPropagation())
+    row.append(remove)
   }
 
   return wrapper

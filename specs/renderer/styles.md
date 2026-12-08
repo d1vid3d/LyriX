@@ -106,8 +106,11 @@ Component CSS must consume these tokens; no component sheet contains a literal h
   meta.
 - Tracks/Favorites use the virtual list as a bare table: a sticky 30px shared `.list-header` with
   mono 10px Title/Artist/Album labels, 36px covers, 13px titles, 12px ash artist/album cells, mono
-  11px durations, and a reserved 40px heart column. Recently played adds the mono meta column
-  before the duration. Header padding and row padding align exactly. The inset top rule
+  11px durations, and a 40px heart column between the last text column and the duration. Recently
+  played inserts the mono meta column before the heart. Header padding and row padding align
+  exactly. The duration column is right-padded 24px so the time stays inside the highlight, the
+  heart is centered in its own column, and album links size to their text so the empty column does
+  not trigger the coral hover. The inset top rule
   (`--space-3` on each side) is attached to the header's bottom edge, and every shared track row uses
   the same inset `--obsidian` hover/current surface: `--space-3` side insets, 8px radius, and 8px
   clearance below the rule. Album rows and queue rows keep their own surfaces.

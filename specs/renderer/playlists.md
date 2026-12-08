@@ -88,8 +88,9 @@ persisted as `lastView`.
   built from the shared track-row component with row number, drag handle, favorite, remove,
   relinked marker, and a greyed Missing variant that shows the stored title/artist/album
   fingerprint and is not playable or draggable. The artist cell renders one link per parsed credit;
-  the album cell is one link. The transparent row play target keeps the rest of the row clickable
-  for playback.
+  the album cell is one text-width link. The shared row places the heart between the album and the
+  inset duration, with the remove action after the time. The transparent row play target keeps the
+  rest of the row clickable for playback.
 - Search filters title/artist/album. Reordering is disabled while a search is active (drag handle
   tooltip explains why). Play/click queues the visible non-missing rows with
   `{ kind: 'playlist', label: name }`; double-click/Enter starts the clicked row. The playing row

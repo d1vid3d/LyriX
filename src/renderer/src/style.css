@@ -1,7 +1,7 @@
 :root {
-  --track-row-grid: 56px minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1.55fr) 56px;
+  --track-row-grid: 56px minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1.55fr) 40px 72px;
   --track-row-grid-meta: 56px minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 0.75fr)
-    56px;
+    40px 72px;
   --track-actions-width: 40px;
 }
 
@@ -843,12 +843,12 @@ body.is-resizing-sidebar {
 
 .list-header--tracks .list-header__grid {
   grid-template-columns: var(--track-row-grid);
-  padding: 0 0 0 32px;
+  padding: 0 20px 0 32px;
 }
 
 .list-header--meta .list-header__grid {
   grid-template-columns: var(--track-row-grid-meta);
-  padding: 0 0 0 32px;
+  padding: 0 20px 0 32px;
 }
 
 .list-header--playlist {
@@ -857,9 +857,9 @@ body.is-resizing-sidebar {
 
 .list-header--playlist .list-header__grid {
   grid-template-columns:
-    28px 44px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr) 56px
-    32px 32px;
-  padding: 0 8px;
+    28px 44px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr) 40px 72px
+    28px;
+  padding: 0 20px 0 8px;
 }
 
 .list-header--album .list-header__grid {
@@ -887,6 +887,12 @@ body.is-resizing-sidebar {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
+}
+
+.list-header--tracks .list-header__cell--time,
+.list-header--meta .list-header__cell--time,
+.list-header--playlist .list-header__cell--time {
+  padding-right: 24px;
 }
 
 .list-header__icon {
@@ -939,7 +945,7 @@ body.is-resizing-sidebar {
   width: 100%;
   height: 100%;
   min-width: 0;
-  padding: 0 0 0 32px;
+  padding: 0 20px 0 32px;
   border: 0;
   background: transparent;
   color: var(--white);
@@ -984,8 +990,27 @@ body.is-resizing-sidebar {
 }
 
 .track-row > .track-row-link,
-.track-row > .artist-links .link-button {
+.track-row > .artist-links .link-button,
+.track-row > .favorite-button,
+.track-row > .playlist-row-remove {
   pointer-events: auto;
+}
+
+/* Album links size to their text, like artist links, so hovering the empty column does nothing. */
+.track-row-album.track-row-link {
+  justify-self: start;
+  max-width: 100%;
+}
+
+/* Heart sits between the last text column and the duration, centered in its own column. */
+.track-row > .favorite-button {
+  grid-column: -3 / -2;
+  justify-self: center;
+}
+
+.track-row > .playlist-row-remove {
+  grid-column: -2 / -1;
+  justify-self: center;
 }
 
 .track-row--meta {
@@ -994,10 +1019,6 @@ body.is-resizing-sidebar {
 
 .track-row.playing {
   color: var(--white);
-}
-
-.track-row-wrap .favorite-button {
-  margin-right: 12px;
 }
 
 .track-thumb {
@@ -1031,6 +1052,8 @@ body.is-resizing-sidebar {
 }
 
 .track-row-duration {
+  grid-column: -2 / -1;
+  padding-right: 24px;
   color: var(--smoke);
   font-family: var(--font-mono);
   font-size: var(--font-size-11);

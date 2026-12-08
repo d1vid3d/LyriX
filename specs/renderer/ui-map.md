@@ -35,15 +35,15 @@
 - **Albums view** — album grid + empty state.
 - **Artists view** - artist list (one row per credited name; collab albums appear under each) +
   empty state.
-- **Tracks view** - virtualized track list with a sticky Title/Artist/Album/clock column header,
-  one link per parsed artist plus an album link, and an empty state.
+- **Tracks view** - virtualized track list with a sticky Title/Artist/Album/heart/clock column
+  header, one link per parsed artist plus an album link, and an empty state.
 - **Favorites view** - status/action toolbar (the shared Library header owns the title), a
   virtualized favorites list with the same column header, per-name artist links and an album link,
   an exact empty state, and a collapsed missing-favorites section.
 - **Recently played view** - status/action toolbar (the shared Library header owns the title),
   Record-history toggle, Clear history, Play/Shuffle, a virtualized history list with the same
   column header, per-name artist links and an album link, plus a play-count/relative-time meta
-  column, and a structured empty state
+  column between the album and the heart, and a structured empty state
   (`HISTORY` eyebrow, title, body, Start recording, mono version/folder strip).
 - **Album detail** — cover, title, navigable per-name artist links plus year, a mono quality-summary
   line, Play and Shuffle, a static shared `.list-header` with `#` / `Title` / clock that owns the
