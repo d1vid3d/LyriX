@@ -4,7 +4,7 @@ export type AppPageKind = 'settings' | 'about'
 
 export interface AppPageModel {
   kind: AppPageKind
-  eyebrow: string
+  eyebrow: string | null
   title: string
   description: string
 }
@@ -18,9 +18,9 @@ const APP_PAGES: Readonly<Record<AppPageKind, AppPageModel>> = {
   },
   about: {
     kind: 'about',
-    eyebrow: 'LyriX',
+    eyebrow: null,
     title: 'About LyriX',
-    description: 'A minimal, local-first desktop player for FLAC libraries.'
+    description: 'A minimal, local-first desktop player for audio libraries.'
   }
 }
 

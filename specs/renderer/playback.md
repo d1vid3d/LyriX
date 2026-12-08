@@ -29,8 +29,9 @@ Owns the `PlaybackQueue`, the engine subscriptions, `isSeeking`/`seekDraft`, `ac
 - `playVisibleTrack` queues the visible track list with a `tracks` context, or a `search` context
   carrying the applied search text. The Favorites header uses `shuffleTracks` with a `favorites`
   context.
-- `startCurrentTrack` loads the track, requests lyrics, resets time UI, optionally plays, and
-  updates Now Playing/highlight/controls.
+- `startCurrentTrack` loads the track, requests lyrics, clears the current time without disabling or
+  emptying the seek timeline while the new metadata loads, optionally plays, and updates Now
+  Playing/highlight/controls.
 - `toggleShuffle` flips the queue shuffle flag; `cycleRepeat` moves `off → all → one → off`. Both
   save the combined playback settings through the renderer's `savePlaybackSettings` callback.
 - `handleEnded` advances and either plays, restarts the current track for repeat-one, or stops.
@@ -50,9 +51,11 @@ Owns the `PlaybackQueue`, the engine subscriptions, `isSeeking`/`seekDraft`, `ac
   previews the value/fill/label (`seekDraft`); the engine is not touched, so playback continues at
   normal speed. `change`/pointer release commits the draft once through `seekTo` (seek + time UI +
   `onSeekEnd`), including while paused. `timeupdate` is ignored during a drag preview, and
-  `resetTimeUi` discards a pending draft on track change/restore. Finishing a seek calls the injected
-  `onSeekEnd` hook so the session and Media Session position can be saved immediately. `start()`
-  subscribes to engine events and returns one disposer.
+  a pending draft is discarded on track change/restore. Track changes use
+  `resetTimeForTrackChange` to clear only the position and keep the bar enabled; full resets use
+  `resetTimeUi`. Finishing a seek calls the injected `onSeekEnd` hook so the session and Media
+  Session position can be saved immediately. `start()` subscribes to engine events and returns one
+  disposer.
 
 The visible track list comes from the tracks view ([renderer/shell-and-navigation.md](shell-and-navigation.md));
 lyric loading is started through [renderer/lyrics-controller.md](lyrics-controller.md). The session
@@ -97,8 +100,9 @@ through callbacks.
   chevron beside the text) on the left, a centered controls-over-progress block, and volume + queue
   toggle on the right. The track block is a content-sized card capped by its grid region, so the
   empty space to its right belongs to the bar, not the Now Playing target. Short credits keep the
-  actions beside the text; long credits ellipsize. The five transport buttons are centered above
-  `current-time / seek / duration`; the queue toggle is not part of that control row.
+  actions beside the text; long credits ellipsize. The five transport buttons are vertically
+  centered between the bar top and the seek line, above `current-time / seek / duration`; the queue
+  toggle is not part of that control row.
   `--player-height` stays 78px at every supported width. Seek and volume are real range inputs
   painted as 4px pills (coral seek, ash volume). At ≤900px the volume hides; at ≤760px the whole
   right block hides and the grid becomes track block + centered controls. Title/artist truncate

@@ -59,7 +59,7 @@ Builders are pure and return `ContextMenuItem` values with a typed `action` and 
 | `buildAlbumMenu({ album })` | `Play`, `Shuffle`, `Play next`, `Add to queue`, `Add to playlist…`, `Go to artist`, `Show in file manager` |
 | `buildArtistMenu({ artist })` | `Play`, `Shuffle`, `Play next`, `Add to queue`, `Add to playlist…` |
 | `buildQueueRowMenu(row)` | `Play now`, `Play next`, `Move to top of Next up`, `Move to bottom`, `Remove`, favorite toggle, `Add to playlist…`, `Go to album`, `Go to artist`, `Track info…`, `Show in file manager` |
-| `buildCurrentTrackMenu({ track, albumId, artistName, isFavorite })` | Favorite toggle, `Add to playlist…`, `Go to album`, `Go to artist`, `Show in file manager` |
+| `buildCurrentTrackMenu({ track, albumId, artistName, isFavorite })` | Favorite toggle, `Add to playlist…`, `Go to album`, `Go to artist`, `Track info…`, `Show in file manager` |
 | `buildPlaylistItemMenu(target)` | `Play`, `Add to queue`, `Add to playlist…`, favorite toggle, `Remove from playlist`, `Move to top`, `Move to bottom`, `Go to album`, `Go to artist`, `Track info…`, `Show in file manager` (missing rows keep only remove/move) |
 
 Album queue labels append `(N tracks)` when the count is greater than one. Track menus use
@@ -67,8 +67,7 @@ the exact row play closure and an album context (or an `other`/`Tracks` context 
 album). Album menus reveal the album's first track (the reveal item is disabled for a trackless album)
 and dispatch `album.goToArtist` through the same navigation path as the track menu. For a current
 queue row, `Play next`, the two move actions, and `Remove` are disabled. The current-track menu (the
-player-bar card) intentionally does not add `Track info…`; the Now Playing `i` toggle covers that
-track.
+player-bar card) includes `Track info…` alongside the Now Playing `i` toggle.
 
 The composition root attaches these builders to album cards, artist rows, album-detail tracks,
 virtual track rows, queue rows, and the player-bar current-track target.

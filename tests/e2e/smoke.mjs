@@ -649,6 +649,7 @@ async function main(runner, ctx) {
     const copy = root.querySelector('.app-page-dialog__copy')
     const rowsStyle = getComputedStyle(rows)
     const rowStyle = row ? getComputedStyle(row) : null
+    const values = [...root.querySelectorAll('.app-page-dialog__value')]
     return {
       display: rowsStyle.display,
       direction: rowsStyle.flexDirection,
@@ -667,7 +668,14 @@ async function main(runner, ctx) {
       dotWidth: dot ? getComputedStyle(dot).width : '',
       copyBorder: copy ? getComputedStyle(copy).borderTopWidth : '',
       copyBackground: copy ? getComputedStyle(copy).backgroundColor : '',
-      copyIcon: copy?.querySelector('use')?.getAttribute('href') ?? ''
+      copyIcon: copy?.querySelector('use')?.getAttribute('href') ?? '',
+      eyebrowCount: root.querySelectorAll('.app-page-dialog__eyebrow').length,
+      description: root.querySelector('.app-page-dialog__description')?.textContent ?? '',
+      labelColor: label ? getComputedStyle(label).color : '',
+      valueColors: values.map((item) => getComputedStyle(item).color),
+      installColor: root.querySelector('.app-page-dialog__mono')
+        ? getComputedStyle(root.querySelector('.app-page-dialog__mono')).color
+        : ''
     }
   })()`)
   const expectedDotColor =
@@ -699,6 +707,30 @@ async function main(runner, ctx) {
       sectionFont: aboutLayout.sectionFont,
       labelSize: aboutLayout.labelSize,
       valueSize: aboutLayout.valueSize
+    })
+  )
+  runner.equal('About omits the redundant LyriX eyebrow', aboutLayout.eyebrowCount, 0)
+  runner.equal(
+    'About describes the supported audio library',
+    aboutLayout.description,
+    'A minimal, local-first desktop player for audio libraries.'
+  )
+  runner.check(
+    'About uses the UID color for every field value',
+    aboutLayout.valueColors.length > 0 &&
+      new Set(aboutLayout.valueColors).size === 1 &&
+      aboutLayout.valueColors[0] === aboutLayout.installColor,
+    JSON.stringify({
+      valueColors: aboutLayout.valueColors,
+      installColor: aboutLayout.installColor
+    })
+  )
+  runner.check(
+    'About keeps field labels visually distinct',
+    aboutLayout.labelColor !== aboutLayout.valueColors[0],
+    JSON.stringify({
+      labelColor: aboutLayout.labelColor,
+      valueColor: aboutLayout.valueColors[0]
     })
   )
   runner.check(
@@ -942,7 +974,11 @@ async function main(runner, ctx) {
       coverSize: Math.round(document.querySelector('#now-cover').getBoundingClientRect().width),
       centered:
         Math.abs((centerRect.left + centerRect.right) / 2 - (playerRect.left + playerRect.right) / 2) <= 2,
-      controlsAbove: controlsRect.bottom <= progressRect.top + 1
+      controlsAbove: controlsRect.bottom <= progressRect.top + 1,
+      verticalCenterError: Math.abs(
+        (controlsRect.top + controlsRect.bottom) / 2 -
+          (playerRect.top + (progressRect.top + progressRect.bottom) / 2) / 2
+      )
     }
   })()`)
   runner.check(
@@ -976,9 +1012,21 @@ async function main(runner, ctx) {
     JSON.stringify({ max: playerLayout.cardMaxWidth, width: playerLayout.cardWidth })
   )
   runner.check(
-    'controls sit centered above the progress row',
-    playerLayout.centered && playerLayout.controlsAbove,
+    'controls sit vertically centered between the top and seek line',
+    playerLayout.centered && playerLayout.controlsAbove && playerLayout.verticalCenterError <= 1.5,
     JSON.stringify(playerLayout)
+  )
+
+  const pausedForQueue = await cdp.evaluate(`(() => {
+    const audio = document.querySelector('#audio')
+    if (!audio.paused) document.querySelector('#play-pause').click()
+    audio.currentTime = 1.2
+    return { paused: audio.paused, time: audio.currentTime }
+  })()`)
+  runner.check(
+    'line track paused at the first lyric line for stable queue checks',
+    pausedForQueue.paused && pausedForQueue.time >= 1 && pausedForQueue.time < 2,
+    JSON.stringify(pausedForQueue)
   )
 
   const measurePlayerLayout = async (width) => {
@@ -1996,13 +2044,46 @@ async function main(runner, ctx) {
   )
 
   runner.step('live track change: word-timed lyrics')
-  const nextToWord = await cdp.evaluate(`(() => {
+  const trackChangeSeek = await cdp.evaluate(`(async () => {
+    const seek = document.querySelector('#seek')
     const button = document.querySelector('#next')
-    if (!button || button.disabled) return false
+    if (!seek || !button || button.disabled) {
+      return { clicked: false, disabledMutations: [], maxZero: false, disabled: true }
+    }
+    const disabledMutations = []
+    let maxZero = seek.max === '0'
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        if (record.attributeName === 'disabled') disabledMutations.push(record.oldValue ?? '')
+        if (record.attributeName === 'max' && (record.oldValue === '0' || seek.max === '0')) {
+          maxZero = true
+        }
+      }
+    })
+    observer.observe(seek, {
+      attributes: true,
+      attributeFilter: ['disabled', 'max'],
+      attributeOldValue: true
+    })
     button.click()
-    return true
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    observer.disconnect()
+    return {
+      clicked: true,
+      disabledMutations,
+      maxZero,
+      disabled: seek.disabled,
+      max: seek.max
+    }
   })()`)
-  runner.check('next track while Now Playing is open', nextToWord)
+  runner.check('next track while Now Playing is open', trackChangeSeek.clicked)
+  runner.check(
+    'track change leaves the seek timeline visible',
+    trackChangeSeek.disabledMutations.length === 0 &&
+      !trackChangeSeek.maxZero &&
+      !trackChangeSeek.disabled,
+    JSON.stringify(trackChangeSeek)
+  )
   await cdp.waitFor(
     'word track title',
     `document.querySelector('#now-playing-title').textContent === 'Word Test'`
@@ -2572,6 +2653,16 @@ async function main(runner, ctx) {
   await cdp.waitFor(
     'current track menu opens for playlist',
     `document.querySelector('.context-menu')?.hidden === false`
+  )
+  const currentTrackMenuLabels = await cdp.evaluate(
+    `[...document.querySelectorAll('.context-menu [data-menu-item] .context-menu__label')].map(
+      (item) => item.textContent
+    )`
+  )
+  runner.check(
+    'player-bar current-track menu offers Track info',
+    currentTrackMenuLabels.includes('Track info…'),
+    JSON.stringify(currentTrackMenuLabels)
   )
   runner.check(
     'current track menu offers Add to playlist',

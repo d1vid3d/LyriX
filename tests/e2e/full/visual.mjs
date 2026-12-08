@@ -25,6 +25,7 @@ function buttonStateScript() {
       const rect = button.getBoundingClientRect()
       const icons = [...button.querySelectorAll('svg.icon')]
       const visible = icons.filter((icon) => getComputedStyle(icon).display !== 'none')
+      const iconRect = visible[0]?.getBoundingClientRect()
       const style = getComputedStyle(button)
       const badge = button.querySelector('.repeat-one-badge')
       return {
@@ -38,6 +39,12 @@ function buttonStateScript() {
         badgeVisible: badge ? getComputedStyle(badge).display !== 'none' : false,
         iconCount: icons.length,
         visibleIconCount: visible.length,
+        iconOffsetX: iconRect
+          ? Math.round(iconRect.left + iconRect.width / 2 - (rect.left + rect.width / 2))
+          : null,
+        iconOffsetY: iconRect
+          ? Math.round(iconRect.top + iconRect.height / 2 - (rect.top + rect.height / 2))
+          : null,
         width: Math.round(rect.width),
         height: Math.round(rect.height),
         background: style.backgroundColor,
@@ -355,6 +362,20 @@ async function playerButtons(runner, tempRoot) {
       idle.playPause.height === 38
   )
   runner.check(
+    'transport glyphs use optical centering offsets',
+    idle.previous.iconOffsetX === -1 &&
+      idle.previous.iconOffsetY === 0 &&
+      idle.next.iconOffsetX === 1 &&
+      idle.next.iconOffsetY === 0 &&
+      idle.playPause.iconOffsetX === 1 &&
+      idle.playPause.iconOffsetY === 0,
+    JSON.stringify({
+      previous: idle.previous,
+      playPause: idle.playPause,
+      next: idle.next
+    })
+  )
+  runner.check(
     'disabled play button has no fill',
     idle.playPause.disabled && idle.playPause.background === 'rgba(0, 0, 0, 0)',
     idle.playPause.background
@@ -400,6 +421,11 @@ async function playerButtons(runner, tempRoot) {
     playing.playPause.label === 'Pause' && playing.playPause.title === 'Pause'
   )
   runner.check('pause icon visible while playing', playing.playPause.visibleIconCount === 1)
+  runner.check(
+    'pause glyph uses optical centering',
+    playing.playPause.iconOffsetX === 1 && playing.playPause.iconOffsetY === 0,
+    JSON.stringify(playing.playPause)
+  )
   runner.check('previous enabled while playing', !playing.previous.disabled)
   runner.check(
     'enabled play button uses the neutral mist fill',

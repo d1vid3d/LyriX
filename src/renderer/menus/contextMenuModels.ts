@@ -244,6 +244,7 @@ export function buildCurrentTrackMenu(target: CurrentTrackMenuTarget): ContextMe
     action('go-to-album', 'Go to album', 'currentTrack.goToAlbum', base),
     action('go-to-artist', 'Go to artist', 'currentTrack.goToArtist', base),
     separator('current-track-navigation'),
+    action('track-info', 'Track info…', 'track.info', base),
     action('reveal', 'Show in file manager', 'currentTrack.reveal', base)
   ]
 }

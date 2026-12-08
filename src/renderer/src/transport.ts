@@ -35,6 +35,7 @@ export interface TransportDeps {
   updateTrackHighlight(): void
   syncTime(time: number): void
   resetTime(): void
+  resetTimeForTrackChange(): void
   updateDuration(duration: number): void
   /** Called when a slider drag finishes so session/media position can be saved immediately. */
   onSeekEnd(): void
@@ -165,7 +166,7 @@ export class TransportController {
 
     this.deps.engine.load(track)
     this.deps.setLyricsTrack(track.id)
-    this.resetTimeUi()
+    this.resetTimeForTrackChangeUi()
     this.deps.updateNowPlaying()
     this.deps.updateTrackHighlight()
     this.deps.updateControls()
@@ -340,6 +341,13 @@ export class TransportController {
     this.isSeeking = false
     this.seekDraft = null
     this.deps.resetTime()
+  }
+
+  /** Clears the current position without disabling or emptying the timeline while metadata loads. */
+  private resetTimeForTrackChangeUi(): void {
+    this.isSeeking = false
+    this.seekDraft = null
+    this.deps.resetTimeForTrackChange()
   }
 
   public previousTrack(): void {

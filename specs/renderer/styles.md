@@ -141,7 +141,9 @@ Component CSS must consume these tokens; no component sheet contains a literal h
   each credit turns coral only when that credit itself is hovered, with no underline. The actions
   sit beside the text, and the empty space to the card's right is not clickable.
 - Center: five transport buttons (34px shuffle/prev/next/repeat, 38px play/pause) above the time /
-  seek / duration row. Times are mono 10px smoke in 38px columns.
+  seek / duration row. The control row is vertically centered between the bar's top edge and the
+  seek line; transport glyphs use 1px horizontal optical offsets. Times are mono 10px smoke in 38px
+  columns.
 - Right: 110px volume pill and 34px queue toggle.
 - Seek and volume remain real range inputs for behavior, but are rendered as 4px pills: a
   `--fill` percentage paints the coral seek fill or ash volume fill over a `rgba(255,255,255,0.08)`
@@ -206,14 +208,14 @@ Component CSS must consume these tokens; no component sheet contains a literal h
 - Scrollable bodies add `modal__body--scroll`: a 14px top margin so the thumb clears the header rule,
   12px right padding, and `scrollbar-gutter: stable` so content never touches the scrollbar or shifts
   when it appears. Future scrollable menus reuse the same rule.
-- Shortcut content keeps grouped mono eyebrows and `kbd` chips; Settings/About keep their Lyrix
-  eyebrow and description; playlist dialogs keep their picker/list rows. About uses left-aligned
-  plaintext rows with a mono 11px smoke label and mist value, an 8px row gap, and lowercase field
-  content. Long ids are mono with an icon-only Copy control; the LyrixData state row carries a
-  static 7px status dot (success/warning/error). Settings uses mono section eyebrows, 13px mist
-  labels, 12px ash descriptions, a neutral pill switch, an inline native-radio group, 10px row
-  padding without divider lines, and a 12px polite status line; its modal body uses the shared
-  scroll gutter. Track info uses a 560px modal, a bordered summary, mono uppercase section
+- Shortcut content keeps grouped mono eyebrows and `kbd` chips; Settings keeps its Lyrix eyebrow and
+  description, while About omits the eyebrow and keeps only the description; playlist dialogs keep
+  their picker/list rows. About uses left-aligned plaintext rows with a mono 11px smoke label and
+  ash value, an 8px row gap, and lowercase field content. Long ids are mono with an icon-only Copy
+  control; the LyrixData state row carries a static 7px status dot (success/warning/error). Settings
+  uses mono section eyebrows, 13px mist labels, 12px ash descriptions, a neutral pill switch, an
+  inline native-radio group, 10px row padding without divider lines, and a 12px polite status line;
+  its modal body uses the shared scroll gutter. Track info uses a 560px modal, a bordered summary, mono uppercase section
   eyebrows, a 132px label/value grid, 12px mist values, and pre-wrapped native tag text. Toasts are
   graphite pills above the player and are not modal windows.
 

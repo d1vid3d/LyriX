@@ -70,10 +70,6 @@ function createSettingsPage(deps: AppPageDialogDeps): PageHandle {
   const model = buildAppPageModel('settings')
   const shell = createShell('settings', model.title, true)
 
-  const eyebrow = document.createElement('span')
-  eyebrow.className = 'app-page-dialog__eyebrow'
-  eyebrow.textContent = model.eyebrow
-
   const description = document.createElement('p')
   description.className = 'app-page-dialog__description'
   description.textContent = model.description
@@ -84,7 +80,16 @@ function createSettingsPage(deps: AppPageDialogDeps): PageHandle {
     subscribeLyricPreference: deps.subscribeLyricPreference
   })
 
-  shell.body.append(eyebrow, description, view.element)
+  const bodyContent: HTMLElement[] = []
+  if (model.eyebrow) {
+    const eyebrow = document.createElement('span')
+    eyebrow.className = 'app-page-dialog__eyebrow'
+    eyebrow.textContent = model.eyebrow
+    bodyContent.push(eyebrow)
+  }
+  bodyContent.push(description, view.element)
+
+  shell.body.append(...bodyContent)
   return {
     shell,
     refresh: () => view.refresh(),
@@ -96,10 +101,6 @@ function createAboutPage(loadAppInfo: () => Promise<AppInfo>): PageHandle {
   const model = buildAppPageModel('about')
   const shell = createShell('about', model.title)
 
-  const eyebrow = document.createElement('span')
-  eyebrow.className = 'app-page-dialog__eyebrow'
-  eyebrow.textContent = model.eyebrow
-
   const description = document.createElement('p')
   description.className = 'app-page-dialog__description'
   description.textContent = model.description
@@ -108,7 +109,7 @@ function createAboutPage(loadAppInfo: () => Promise<AppInfo>): PageHandle {
   details.className = 'app-page-dialog__details'
   appendLoading(details)
 
-  shell.body.append(eyebrow, description, details)
+  shell.body.append(description, details)
 
   let requestId = 0
 

@@ -281,7 +281,7 @@ describe('playlist item menu', () => {
 })
 
 describe('current track menu', () => {
-  it('contains only navigation and reveal actions', () => {
+  it('contains navigation, track info, and reveal actions', () => {
     const items = buildCurrentTrackMenu({
       track: track('a'),
       albumId: 'album-1',
@@ -293,12 +293,14 @@ describe('current track menu', () => {
       'Add to playlist…',
       'Go to album',
       'Go to artist',
+      'Track info…',
       'Show in file manager'
     ])
     expect(items[0].action).toBe('currentTrack.toggleFavorite')
     expect(items.find((item) => item.action === 'currentTrack.goToAlbum')?.action).toBe(
       'currentTrack.goToAlbum'
     )
+    expect(items.find((item) => item.action === 'track.info')?.payload?.track?.id).toBe('a')
     expect(items.find((item) => item.action === 'currentTrack.reveal')?.action).toBe(
       'currentTrack.reveal'
     )

@@ -20,9 +20,9 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run typecheck` | Passes (main/preload and renderer projects). |
 | `npm test` | 870 tests pass across 94 files. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
-| `npm run test:e2e` | Passes; 288 smoke checks, 9 multi-artist checks, and 80 format checks (Tier 1). |
+| `npm run test:e2e` | Passes; 295 smoke checks, 9 multi-artist checks, and 80 format checks (Tier 1). |
 | `npm run test:e2e:full` | Passes; 161 checks (Tier 2 regression). |
-| `npm run test:e2e:visual` | Passes; 34 checks (Tier 3 visual). |
+| `npm run test:e2e:visual` | Passes; 36 checks (Tier 3 visual). |
 | `npm run dev` | Starts electron-vite and Electron. |
 
 ## Strategy
@@ -72,12 +72,12 @@ workflow scope is owned by [build-and-config.md](build-and-config.md).
 | `tests/sidecar.test.ts` | Exact/variant matching; case-insensitive names and extension; ignored names and directories; 1 MiB cap; UTF-8/UTF-16 BOM decoding; symlink skip where supported; unreadable directory. |
 | `tests/query.test.ts` | `normalizeText`; every-word and order-independent search; substring matching; empty search; all three views and every sort key; unknown-sort fallback; collab albums grouped under every credited artist with shared counts; album search by track title; view/sort validators and defaults; Collection headings and scoped search copy. |
 | `tests/appMenuModel.test.ts` | Application-menu order/separators, platform shortcut hints, disabled library actions while scanning/no folder, and the disabled updates placeholder. |
-| `tests/appPageModel.test.ts` | Settings/About identity copy and the page-kind guard. |
+| `tests/appPageModel.test.ts` | Settings/About identity copy, About's missing eyebrow and updated audio-library description, and the page-kind guard. |
 | `tests/aboutModel.test.ts` | About rows: lowercase plaintext version/build labels, status-dot tones for every state, install and library ID copy values, LyrixData format, lowercase field content, and missing-library-id fallback. |
 | `tests/queue.test.ts` | Editable queue: start clamping, empty queue, advance/peek with repeat-one/all, shuffle on/off with injectable RNG, play-next/add ordering, remove/move/jump, clear/clear-upcoming, snapshot freezing/memoization/version, subscriptions, reconcile, and origins. |
 | `tests/queuePanelModel.test.ts` | Queue-panel rows and sections, collapsed/expanded history, current/upcoming/history classification, counts/duration/context labels, empty text, singular/plural labels, album-lookup fallbacks, and drag/remove affordances. |
 | `tests/dragReorder.test.ts` | Pointer row-gap rounding with scroll offset, upcoming-slot conversion, post-removal move destinations, drop-hole slots, per-row shift direction, keyboard move bounds, edge auto-scroll direction, and row-top offsets. |
-| `tests/contextMenuModels.test.ts` | Exact track/album/artist/queue-row/current-track/playlist-row labels, `Track info…` placement on track/queue/playlist menus (not the current-track menu), pluralized queue counts, separators, payloads, play closures, album first-track reveal payload/disabled state, playlist remove/move payloads, and current-row disabled actions. |
+| `tests/contextMenuModels.test.ts` | Exact track/album/artist/queue-row/current-track/playlist-row labels, `Track info…` placement on track/queue/playlist/current-track menus, pluralized queue counts, separators, payloads, play closures, album first-track reveal payload/disabled state, playlist remove/move payloads, and current-row disabled actions. |
 | `tests/contextActions.test.ts` | Play vs queue dispatch, empty-queue play-next/add fallback, album/artist play/shuffle, album/track go-to-artist navigation (first credit, exact comma-name precedence), album reveal via the first track, track-info dispatch, missing navigation targets, reveal failure toast, queue-row jump/move/remove, and disabled-item no-ops. |
 | `tests/toastMessages.test.ts` | Exact toast strings, single/multiple track messages, empty input, and title truncation. |
 | `tests/revealPath.test.ts` | Strict path containment, sibling-prefix/traversal rejection, supported-audio extension requirement, and null root/file guards. |
@@ -176,9 +176,9 @@ Three tiers drive the built app through raw Chrome DevTools Protocol (CDP). They
 
 | Tier | Command | Scope | When to run |
 | --- | --- | --- | --- |
-| 1 - smoke | `npm run test:e2e` | Scan, album open, playback, mixed-format scan, per-format playback/midpoint seek/quality/cover/lyrics, unsupported-format exclusion, album quality header, shared list-header/post-rule gap, formatted release date above the normalized copyright block and release rows, Now Playing quality, Track info via context menu and the `i` toggle, player-card hover/hitbox, seek-bar drag preview/commit, shared queue/playlist drag pickup/settle, lineless track lists, queue header/count cleanup, shared floating-window chrome, shuffle/repeat controls, queue panel/drag/context menus + icon-only header actions + Escape priority, album-card menu Go to artist, favorites not-created/ready states, first-write LyrixData files, Favorites view/empty state, heart removal, F shortcut, queue hearts, history off/opt-in, counted play append, Recent view/meta, immediate Recent highlight on playback, recent queue context, Clear confirmation, shortcuts overlay + Escape layering, Media Session metadata/state, line/word/plain lyrics, missing lyrics, line seek, live track changes, Now Playing open/close, search/view/scroll preservation, console cleanliness. | Required on every change. |
+| 1 - smoke | `npm run test:e2e` | Scan, album open, playback, mixed-format scan, per-format playback/midpoint seek/quality/cover/lyrics, unsupported-format exclusion, album quality header, shared list-header/post-rule gap, formatted release date above the normalized copyright block and release rows, Now Playing quality, Track info via context menu and the `i` toggle, player-bar current-track Track info, vertically centered transport controls with optical glyph offsets, stable seek timeline across track changes, player-card hover/hitbox, seek-bar drag preview/commit, shared queue/playlist drag pickup/settle, lineless track lists, queue header/count cleanup, shared floating-window chrome, shuffle/repeat controls, queue panel/drag/context menus + icon-only header actions + Escape priority, album-card menu Go to artist, favorites not-created/ready states, first-write LyrixData files, Favorites view/empty state, heart removal, F shortcut, queue hearts, history off/opt-in, counted play append, Recent view/meta, immediate Recent highlight on playback, recent queue context, Clear confirmation, shortcuts overlay + Escape layering, Media Session metadata/state, line/word/plain lyrics, missing lyrics, line seek, live track changes, Now Playing open/close, search/view/scroll preservation, console cleanliness. | Required on every change. |
 | 2 — full | `npm run test:e2e:full` | Startup and cached settings, library metadata, transport wiring, volume persistence, rescan, relaunch, views/search/sort, virtualization with 600 tracks, renderer health. | Opt-in for risky refactors and broad regression coverage. |
-| 3 — visual | `npm run test:e2e:visual` | Three-color word highlighting (white unsung current words, grey inactive, coral sweep/marker, coral retained on sung syllables), close/reopen stale-progress regression, active-line sharpness, neutral gray Now Playing info toggle, mono smoke quality line, player-bar button colors/sizes/icons, neutral shuffle/repeat states, and the mist play button. | Optional after CSS/UI changes. |
+| 3 — visual | `npm run test:e2e:visual` | Three-color word highlighting (white unsung current words, grey inactive, coral sweep/marker, coral retained on sung syllables), close/reopen stale-progress regression, active-line sharpness, neutral gray Now Playing info toggle, mono smoke quality line, player-bar button colors/sizes/icons, optical transport glyph offsets, neutral shuffle/repeat states, and the mist play button. | Optional after CSS/UI changes. |
 
 Each script runs `npm run build` first. The harness layout is:
 
@@ -203,9 +203,10 @@ Each script runs `npm run build` first. The harness layout is:
   search placeholder, the sort menu's radio state, rescan and keyboard shortcuts through the
   application menu, and Settings/About opening as centered floating dialogs with focus/backdrop and
   closing through Escape or their close button. The app-menu footer check asserts it shows only the
-  app version. About checks assert left-aligned plaintext lowercase rows, one mono font for labels
-  and values, no tag chips, icon-only Copy controls, and a status dot whose color matches the
-  LyrixData state. Settings checks open the modal, assert the Library/Lyrics sections and
+  app version. About checks assert no redundant Lyrix eyebrow, the updated audio-library
+  description, left-aligned plaintext lowercase rows, one mono font for labels and values, the UID
+  ash color for every field value with distinct smoke labels, no tag chips, icon-only Copy controls,
+  and a status dot whose color matches the LyrixData state. Settings checks open the modal, assert the Library/Lyrics sections and
   toggle/radio controls, verify startup-refresh and preferred-source writes survive close/reopen,
   and drive a temporary sidecar plus embedded source through both Settings→source-menu and
   source-menu→Settings preference changes. Metadata checks open the fixture album and assert the
@@ -220,10 +221,12 @@ Each script runs `npm run build` first. The harness layout is:
   `i` toggle, and verify Track/Release/Audio/native rows (composer, BPM, copyright, ISRC, format,
   bit depth, sample rate, filename, `COMPOSER`), lyric/picture exclusion, no filesystem path,
   `aria-expanded` sync, and Escape restoring focus without closing Now Playing. Player-bar checks
-  assert the floating three-region
-  layout: queue toggle in the right block, exactly five centered transport buttons, the
+  assert the floating three-region layout: queue toggle in the right block, exactly five transport
+  buttons vertically centered between the bar top and seek line, optical glyph offsets, the
   time/seek/duration progress row, the 44px cover, and the heart + chevron action group beside the
-  track text. Player-card checks assert the card hugs its content, the title hitbox does not stretch
+  track text. A track-change check observes the seek element while advancing and asserts it never
+  becomes disabled or collapses to a zero maximum. Player-card checks assert the card hugs its
+  content, the title hitbox does not stretch
   with a longer artist credit, clicking the empty bar space leaves Now Playing closed, and hover adds
   the obsidian card highlight while each credit only turns coral when itself hovered, without
   underline. Seek-bar checks drag while paused, assert the fill and label preview without moving

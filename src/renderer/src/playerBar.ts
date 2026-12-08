@@ -115,6 +115,14 @@ export class PlayerBar {
     durationLabel.textContent = '0:00'
   }
 
+  /** Keeps the timeline enabled while the next track's metadata is loading, avoiding a flash. */
+  resetTimeForTrackChange(): void {
+    const { seekBar, currentTimeLabel } = this.deps.elements
+    seekBar.value = '0'
+    syncRangeFill(seekBar)
+    currentTimeLabel.textContent = '0:00'
+  }
+
   updateNowPlaying(): void {
     const { elements } = this.deps
     const track = this.deps.getCurrentTrack()

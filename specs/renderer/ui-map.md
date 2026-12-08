@@ -59,13 +59,13 @@
   artist links, an album link, a per-track quality line, and the lyric status/scroller. No favorite
   heart on this screen.
 - **Settings / About floating windows** — shared `ModalShell` dialogs with a blurred backdrop,
-  header title, close button, and Lyrix eyebrow. Settings is data-driven: a Library section with a
-  Refresh-on-startup toggle and a Lyrics section with a Sidecar/Embedded preferred-source radio,
-  rendered as a scrollable body with a polite save-status line. About is permanent and data-driven:
-  left-aligned mono plaintext rows (`Label: value`) under mono section eyebrows, always-lowercase
-  field content, icon-only Copy controls for the ids, and a static green/yellow/red status dot beside
-  the LyrixData state. They float over the current library view without changing navigation or the
-  active sidebar item.
+  header title, and close button. Settings adds its Lyrix eyebrow; About uses only its description.
+  Settings is data-driven: a Library section with a Refresh-on-startup toggle and a Lyrics section
+  with a Sidecar/Embedded preferred-source radio, rendered as a scrollable body with a polite
+  save-status line. About is permanent and data-driven: left-aligned mono plaintext rows
+  (`Label: value`) under mono section eyebrows, always-lowercase field content, icon-only Copy
+  controls for the ids, and a static green/yellow/red status dot beside the LyrixData state. They
+  float over the current library view without changing navigation or the active sidebar item.
 - **Track info dialog** — shared `ModalShell` with `Track info` title, track summary, and
   Track/Release/Audio/native tag sections. Opened from track, queue-row, and playlist-item context
   menus and the Now Playing `i` toggle; it is a scrollable focus-trapped modal and never shows a
@@ -73,8 +73,9 @@
 - **Queue panel** — fixed slide-over with context/summary header, icon-only floppy save / eraser
   clear / X close actions, Now playing/Next up/History sections, and a virtualized entry list.
 - **Player bar** - floating three-region footer: 44px cover with title/artist and a heart + expand
-  chevron beside it on the left; five transport buttons centered above
-  current-time/seek/duration; 110px volume and the queue toggle on the right. The card toggles Now
+  chevron beside it on the left; five transport buttons vertically centered between the bar top and
+  the seek line, above current-time/seek/duration; 110px volume and the queue toggle on the right.
+  The card toggles Now
   Playing, the track title opens the album, and the chevron is the keyboard toggle. The bar stays one
   row: volume hides at ≤900px, and the right block hides at ≤760px so the card reclaims the space.
 - **Toast region** — bottom-center live region above the player bar, outside the shell grid.

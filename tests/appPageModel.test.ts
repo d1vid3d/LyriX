@@ -10,11 +10,12 @@ describe('application page model', () => {
     })
   })
 
-  it('builds the About identity', () => {
+  it('builds the About identity without a redundant eyebrow', () => {
     expect(buildAppPageModel('about')).toMatchObject({
       kind: 'about',
-      eyebrow: 'LyriX',
-      title: 'About LyriX'
+      eyebrow: null,
+      title: 'About LyriX',
+      description: 'A minimal, local-first desktop player for audio libraries.'
     })
   })
 

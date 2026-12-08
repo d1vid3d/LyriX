@@ -1431,6 +1431,8 @@ body.is-resizing-sidebar {
 }
 
 .controls {
+  position: relative;
+  top: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1475,6 +1477,20 @@ body.is-resizing-sidebar {
 .control-button .icon {
   width: 16px;
   height: 16px;
+}
+
+/* Optical centering: the skip glyphs are bar-heavy on one side, and the primary icon sits
+   slightly left in the white circle at its geometric center. */
+#previous .icon {
+  transform: translateX(-1px);
+}
+
+#next .icon {
+  transform: translateX(1px);
+}
+
+.play-pause .icon {
+  transform: translateX(1px);
 }
 
 .control-button--primary {

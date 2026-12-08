@@ -480,6 +480,7 @@ transport = new TransportController({
   updateTrackHighlight: () => screen.updateTrackHighlight(),
   syncTime: (time) => playerBar.syncTime(time),
   resetTime: () => playerBar.resetTime(),
+  resetTimeForTrackChange: () => playerBar.resetTimeForTrackChange(),
   updateDuration: (duration) => playerBar.updateDuration(duration),
   onSeekEnd: () => {
     shellFeatures?.sessionController.noteSeek()
