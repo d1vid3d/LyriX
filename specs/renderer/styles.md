@@ -77,9 +77,10 @@ Component CSS must consume these tokens; no component sheet contains a literal h
 
 ## Shell and app bar
 
-- `.app-shell` is a grid with a 34px titlebar, a `sidebar / 10px resizer / main` row, and a floating
-  player row. The sidebar and main panels have 10px outer gutters and 16px radius. All panels use
-  `--panel-stack`; no large panel has a border.
+- `.app-shell` is a grid with a 34px titlebar, a `sidebar / 10px resizer / main` row, and a flat
+  player row. The sidebar and main panels have 10px outer gutters and 16px radius. The shell panels
+  are flat: no large panel has a border or shadow. `--panel-stack` is reserved for floating surfaces
+  (menus, dialogs, the queue slide-over, toasts, and the drag ghost).
 - The titlebar is 34px of canvas with a 28px hamburger, an 11px mono path strip, and an absolutely
   centered 300×24 search well. The well is a tinted 8px-radius surface with a 12px search icon and a
   bare 12px input; focus brightens the well without adding a border. At ≤1200px the album/track
@@ -147,8 +148,8 @@ Component CSS must consume these tokens; no component sheet contains a literal h
 
 ## Player bar (`style.css`)
 
-- The player is a floating 78px ink panel with 16px radius, no border, and 16px inner padding. It has
-  a flexible left region, a 42% center region, and a flexible right region.
+- The player is a flat 78px ink panel with 16px radius, no border, and 16px inner
+  padding. It has a flexible left region, a 42% center region, and a flexible right region.
 - Left: a content-sized card (transparent at rest, obsidian hover pill at 8px radius) with a
   44px cover, 13/600 title, 12px ash artist, favorite heart, and 34px round expand/collapse chevron.
   The title is a text-width button, so its hitbox does not stretch to the artist or action column;

@@ -373,7 +373,6 @@ body[data-platform='darwin'] .app-bar {
   overflow: hidden;
   border-radius: var(--radius-16);
   background: var(--ink);
-  box-shadow: var(--panel-stack);
 }
 
 .sidebar__top {
@@ -632,7 +631,6 @@ body.is-resizing-sidebar {
   overflow: hidden;
   border-radius: var(--radius-16);
   background: var(--ink);
-  box-shadow: var(--panel-stack);
 }
 
 .view {
@@ -1422,7 +1420,6 @@ body.is-resizing-sidebar {
   overflow: hidden;
   border-radius: var(--radius-16);
   background: var(--ink);
-  box-shadow: var(--panel-stack);
 }
 
 .now-playing {
