@@ -8,7 +8,7 @@ level.
 `tsconfig.node.json`, `tsconfig.web.json`, `src/renderer/index.html`, `src/main/window.ts`,
 `forge.config.js`.
 
-**Last verified:** 2026-11-10 against LyriX 0.1.0.
+**Last verified:** 2026-12-08 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](TechnicalSpecs.md), [architecture.md](architecture.md),
 [main/lifecycle-and-ipc.md](main/lifecycle-and-ipc.md), [security-and-robustness.md](security-and-robustness.md).
@@ -28,9 +28,14 @@ level.
 | `npm run typecheck:node` | `tsc` over main, preload, shared, config. |
 | `npm run typecheck:web` | `tsc` over renderer, preload `.d.ts`, shared. |
 | `npm test` | `vitest run`. |
-| `npm run test:e2e` | Build, then the required Tier 1 CDP smoke suite. |
-| `npm run test:e2e:full` | Build, then the opt-in Tier 2 CDP regression suite. |
-| `npm run test:e2e:visual` | Build, then the optional Tier 3 CDP visual suite. |
+| `npm run verify:fast` | Format check, lint, both typechecks, and unit tests. |
+| `npm run verify:strict` | Fast gate, build, Tier 1, and Tier 2. |
+| `npm run e2e:smoke` | Tier 1 against the current `build/`; assumes a build already ran. |
+| `npm run e2e:full` | Tier 2 against the current `build/`; assumes a build already ran. |
+| `npm run e2e:visual` | Tier 3 against the current `build/`; assumes a build already ran. |
+| `npm run test:e2e` | Build, then the Tier 1 CDP smoke suite. |
+| `npm run test:e2e:full` | Build, then the Tier 2 CDP regression suite. |
+| `npm run test:e2e:visual` | Build, then the Tier 3 CDP visual suite. |
 | `npm run fixtures:e2e` | Regenerate the committed E2E fixtures with ffmpeg. |
 | `npm run package` | Build, then `electron-forge package`. |
 | `npm run make` | Build, then `electron-forge make`. |
@@ -83,9 +88,12 @@ dispatch. The `checks` job uses `windows-latest` with Node 22 and runs, in order
 `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`.
 Superseded runs on the same ref are cancelled.
 
-The E2E tiers and packaging are intentionally excluded. The E2E suites need a graphical desktop
-session, launch Electron, and play audio, so they remain local until they are proven on a hosted
-runner. Packaging and installer generation are separate from the verification workflow.
+The `e2e` job runs after `checks` on the same runner image and invokes `npm run test:e2e` (build
+plus Tier 1). It is limited to pushes and manual dispatch until a hosted Windows runner has proven
+it can launch Electron and drive the CDP suites; after one green run, remove the pull-request
+exclusion and make it a required check. If the hosted runner cannot launch Electron, move the job
+to a self-hosted Windows runner with a desktop session rather than dropping the suite.
+Packaging and installer generation remain separate from the verification workflow.
 
 ## TypeScript projects
 

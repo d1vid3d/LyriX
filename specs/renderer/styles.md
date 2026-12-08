@@ -18,6 +18,9 @@ library views, player, Now Playing, overlays, and dialogs.
 
 ## Design tokens (`src/renderer/src/tokens.css`)
 
+> Exact values are owned by `src/renderer/src/tokens.css`. This section records the token roles and
+> usage rules; the value list below is a snapshot and is not updated for value-only tuning.
+
 `tokens.css` is imported before every component sheet. It contains the self-hosted `@font-face`
 declarations and all shared values:
 

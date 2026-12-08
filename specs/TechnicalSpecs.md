@@ -7,7 +7,7 @@
 **Purpose:** entry point for every contributor and agent. Load this file first, then only the spec
 files relevant to the task.
 
-**Last verified:** 2026-12-07 against LyriX 0.1.0 (`src/`, `tests/`, `package.json`).
+**Last verified:** 2026-12-08 against LyriX 0.1.0 (`src/`, `tests/`, `package.json`).
 
 ## Summary
 
@@ -110,8 +110,13 @@ contracts that the graph cannot.
 
 - **The code wins over the specs.** When behavior changes, update the one spec file that owns it in
   the same change.
-- **Agents** read this index first, then load only the spec files relevant to the task, and use
-  graphify for structural questions.
+- **Specs own rules and contracts; source owns exact cosmetic values.** A spec may state an exact
+  value only when it is a contract: an invariant, a test assertion, or a cross-module assumption.
+  Do not mirror tunable colors, spacing, radii, or type sizes. A value-only cosmetic change does not
+  edit a spec; a rule or contract change does. Existing value snapshots may remain until pruned; do
+  not update them for value-only tuning.
+- **Agents** read this index first, route to the one owning spec, classify the change with the table
+  in `AGENTS.md`, and use graphify for structural questions.
 - **One fact lives in exactly one file.** Link between files instead of duplicating.
 - **Volatile verification numbers** (test counts, file counts) appear only in
   [testing-and-verification.md](testing-and-verification.md); every other file links to it.

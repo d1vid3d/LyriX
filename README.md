@@ -39,17 +39,19 @@ npm run dev
 Other scripts:
 
 ```bash
-npm run format       # format code and configs with Prettier
-npm run format:check # verify formatting without writing
-npm run lint         # lint with ESLint
-npm run lint:fix     # lint and apply automatic fixes
-npm run typecheck    # type-check main/preload and renderer
-npm run build       # bundle into build/
-npm start           # preview the production bundle
-npm run package     # package the app without creating an installer
-npm run make        # build a Windows .exe installer with Electron Forge
-npm test            # run the Vitest suite
-npm run test:e2e    # required CDP smoke, artists, and format suites (builds first)
+npm run format          # format code and configs with Prettier
+npm run format:check    # verify formatting without writing
+npm run lint            # lint with ESLint
+npm run lint:fix        # lint and apply automatic fixes
+npm run typecheck       # type-check main/preload and renderer
+npm run build           # bundle into build/
+npm start               # preview the production bundle
+npm run package         # package the app without creating an installer
+npm run make            # build a Windows .exe installer with Electron Forge
+npm test                # run the Vitest suite
+npm run verify:fast     # format check, lint, typecheck, and unit tests
+npm run verify:strict   # fast gate + build + Tier 1 and Tier 2 E2E
+npm run test:e2e        # Tier 1 CDP smoke suite (builds first)
 npm run test:e2e:full   # broader CDP regression suite
 npm run test:e2e:visual # CSS/visual CDP suite
 ```
@@ -61,7 +63,7 @@ npm run test:e2e:visual # CSS/visual CDP suite
 | `package.json` | Scripts, Electron entry point and dependencies. |
 | `.prettierrc.json` | Prettier formatting options matching the existing code style. |
 | `.prettierignore` | Keeps generated output, dependencies, and Markdown out of formatting. |
-| `.github/workflows/ci.yml` | GitHub Actions checks: formatting, lint, typecheck, unit tests, and build. |
+| `.github/workflows/ci.yml` | GitHub Actions checks: formatting, lint, typecheck, unit tests, build, and E2E smoke (post-merge initially). |
 | `eslint.config.mjs` | ESLint flat config: type-aware rules for `src`, plain JS rules for tooling and E2E scripts. |
 | `electron.vite.config.ts` | electron-vite build configuration; bundles `music-metadata` into the main process. |
 | `tsconfig.json` | Root project references for editor tooling. |

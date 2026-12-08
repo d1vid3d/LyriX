@@ -18,9 +18,14 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:e2e": "npm run build && node tests/e2e/smoke.mjs && node tests/e2e/artists.mjs && node tests/e2e/formats.mjs",
-    "test:e2e:full": "npm run build && node tests/e2e/full/index.mjs",
-    "test:e2e:visual": "npm run build && node tests/e2e/full/visual.mjs",
+    "verify:fast": "npm run format:check && npm run lint && npm run typecheck && npm test",
+    "verify:strict": "npm run verify:fast && npm run build && npm run e2e:smoke && npm run e2e:full",
+    "e2e:smoke": "node tests/e2e/smoke.mjs && node tests/e2e/artists.mjs && node tests/e2e/formats.mjs",
+    "e2e:full": "node tests/e2e/full/index.mjs",
+    "e2e:visual": "node tests/e2e/full/visual.mjs",
+    "test:e2e": "npm run build && npm run e2e:smoke",
+    "test:e2e:full": "npm run build && npm run e2e:full",
+    "test:e2e:visual": "npm run build && npm run e2e:visual",
     "fixtures:e2e": "node tests/e2e/fixtures/generate.mjs"
   },
   "devDependencies": {

@@ -173,6 +173,9 @@ export async function launchApp({ userDataDir, settings, env = {}, seed = true }
     electronPath,
     [
       wrapperPath,
+      // The singleton lock is created before the wrapper can call app.setPath, so pass the isolated
+      // profile to Chromium too; otherwise a running LyriX instance blocks the suite.
+      `--user-data-dir=${userDataDir}`,
       '--remote-debugging-port=0',
       '--mute-audio',
       '--autoplay-policy=no-user-gesture-required',

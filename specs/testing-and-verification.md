@@ -5,7 +5,7 @@ This is the **only** file where volatile verification numbers (test counts, file
 
 **Owning source paths:** `tests/`, `package.json`.
 
-**Last verified:** 2026-12-07 against LyriX 0.1.0.
+**Last verified:** 2026-12-08 against LyriX 0.1.0.
 
 **Related:** [TechnicalSpecs.md](TechnicalSpecs.md), [build-and-config.md](build-and-config.md),
 [shared-lyric-core.md](shared-lyric-core.md), [persistence.md](persistence.md),
@@ -19,6 +19,8 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run lint` | Passes (ESLint flat config, including type-aware TypeScript rules). |
 | `npm run typecheck` | Passes (main/preload and renderer projects). |
 | `npm test` | 870 tests pass across 94 files. |
+| `npm run verify:fast` | Passes; runs `format:check`, lint, both typechecks, and the unit tests. |
+| `npm run verify:strict` | Passes; runs the fast gate, build, Tier 1, and Tier 2. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
 | `npm run test:e2e` | Passes; 295 smoke checks, 9 multi-artist checks, and 80 format checks (Tier 1). |
 | `npm run test:e2e:full` | Passes; 161 checks (Tier 2 regression). |
@@ -35,8 +37,13 @@ A separate in-repo CDP suite (`tests/e2e/`) drives the built Electron app. It co
 unit tests pin pure logic, while the E2E tiers verify the real main/preload/renderer wiring,
 filesystem scanning, audio playback, and DOM behavior. The E2E tiers are not part of `npm test`.
 
+`AGENTS.md` defines four change classes (Cosmetic, Logic, UI, Contract). The fast gate is required
+for every class; the E2E tiers are selected by the class. This file owns the commands and expected
+results for that matrix.
+
 The non-E2E checks also run in CI on every pull request and on pushes to `main` and `dev`; the
-workflow scope is owned by [build-and-config.md](build-and-config.md).
+workflow scope is owned by [build-and-config.md](build-and-config.md). Tier 1 also runs in the
+separate `e2e` CI job on pushes and manual dispatch until it is proven on a hosted runner.
 
 ## Coverage map
 
@@ -176,15 +183,16 @@ Three tiers drive the built app through raw Chrome DevTools Protocol (CDP). They
 
 | Tier | Command | Scope | When to run |
 | --- | --- | --- | --- |
-| 1 - smoke | `npm run test:e2e` | Scan, album open, playback, mixed-format scan, per-format playback/midpoint seek/quality/cover/lyrics, unsupported-format exclusion, album quality header, shared list-header/post-rule gap, formatted release date above the normalized copyright block and release rows, Now Playing quality, Track info via context menu and the `i` toggle, player-bar current-track Track info, vertically centered transport controls with optical glyph offsets, stable seek timeline across track changes, player-card hover/hitbox, seek-bar drag preview/commit, shared queue/playlist drag pickup/settle, lineless track lists, queue header/count cleanup, shared floating-window chrome, shuffle/repeat controls, queue panel/drag/context menus + icon-only header actions + Escape priority, album-card menu Go to artist, favorites not-created/ready states, first-write LyrixData files, Favorites view/empty state, heart removal, F shortcut, queue hearts, history off/opt-in, counted play append, Recent view/meta, immediate Recent highlight on playback, recent queue context, Clear confirmation, shortcuts overlay + Escape layering, Media Session metadata/state, line/word/plain lyrics, missing lyrics, line seek, live track changes, Now Playing open/close, search/view/scroll preservation, console cleanliness. | Required on every change. |
-| 2 — full | `npm run test:e2e:full` | Startup and cached settings, library metadata, transport wiring, volume persistence, rescan, relaunch, views/search/sort, virtualization with 600 tracks, renderer health. | Opt-in for risky refactors and broad regression coverage. |
-| 3 — visual | `npm run test:e2e:visual` | Three-color word highlighting (white unsung current words, grey inactive, coral sweep/marker, coral retained on sung syllables), close/reopen stale-progress regression, active-line sharpness, neutral gray Now Playing info toggle, mono smoke quality line, player-bar button colors/sizes/icons, optical transport glyph offsets, neutral shuffle/repeat states, and the mist play button. | Optional after CSS/UI changes. |
+| 1 - smoke | `npm run test:e2e` | Scan, album open, playback, mixed-format scan, per-format playback/midpoint seek/quality/cover/lyrics, unsupported-format exclusion, album quality header, shared list-header/post-rule gap, formatted release date above the normalized copyright block and release rows, Now Playing quality, Track info via context menu and the `i` toggle, player-bar current-track Track info, vertically centered transport controls with optical glyph offsets, stable seek timeline across track changes, player-card hover/hitbox, seek-bar drag preview/commit, shared queue/playlist drag pickup/settle, lineless track lists, queue header/count cleanup, shared floating-window chrome, shuffle/repeat controls, queue panel/drag/context menus + icon-only header actions + Escape priority, album-card menu Go to artist, favorites not-created/ready states, first-write LyrixData files, Favorites view/empty state, heart removal, F shortcut, queue hearts, history off/opt-in, counted play append, Recent view/meta, immediate Recent highlight on playback, recent queue context, Clear confirmation, shortcuts overlay + Escape layering, Media Session metadata/state, line/word/plain lyrics, missing lyrics, line seek, live track changes, Now Playing open/close, search/view/scroll preservation, console cleanliness. | Required for UI and Contract changes. Not for Cosmetic or Logic changes. |
+| 2 — full | `npm run test:e2e:full` | Startup and cached settings, library metadata, transport wiring, volume persistence, rescan, relaunch, views/search/sort, virtualization with 600 tracks, renderer health. | Required for Contract changes. Not for UI, Logic, or Cosmetic changes. |
+| 3 — visual | `npm run test:e2e:visual` | Three-color word highlighting (white unsung current words, grey inactive, coral sweep/marker, coral retained on sung syllables), close/reopen stale-progress regression, active-line sharpness, neutral gray Now Playing info toggle, mono smoke quality line, player-bar button colors/sizes/icons, optical transport glyph offsets, neutral shuffle/repeat states, and the mist play button. | Required when appearance changed and the visual suite covers the area; otherwise use a screenshot or manual eyeball. |
 
-Each script runs `npm run build` first. The harness layout is:
+Each `test:e2e*` script runs `npm run build` first; the `e2e:*` scripts assume the current `build/`.
+The harness layout is:
 
-- `tests/e2e/main.cjs` — test-only entry point. It sets Electron's `userData` to a throw-away
-  directory before loading the main entry from `package.json`, so production behavior and the
-  developer's real profile are untouched.
+- `tests/e2e/main.cjs` — test-only entry point. The harness passes `--user-data-dir`, and the entry
+  point sets Electron's `userData` before loading the main entry from `package.json`, so the
+  single-instance lock, profile, and cached state are isolated from the developer's app.
 - `tests/e2e/lib/` — CDP client, app launch/stop, DOM actions and state snapshots, and the shared
   PASS/FAIL runner with failure artifacts.
 - `tests/e2e/smoke.mjs` - Tier 1. Native file/folder dialogs are not driveable over CDP, so the
@@ -295,13 +303,28 @@ Type-check both projects with:
 npm run typecheck
 ```
 
-Run the end-to-end tiers with:
+Run the fast gate (every change) with:
 
 ```bash
-npm run test:e2e          # Tier 1, required
-npm run test:e2e:full     # Tier 2, opt-in
-npm run test:e2e:visual   # Tier 3, optional
+npm run verify:fast
 ```
+
+Run the full gate (Contract changes) with:
+
+```bash
+npm run verify:strict
+```
+
+Run the end-to-end tiers individually with:
+
+```bash
+npm run test:e2e          # Tier 1: UI and Contract changes
+npm run test:e2e:full     # Tier 2: Contract changes
+npm run test:e2e:visual   # Tier 3: appearance changes covered by the visual suite
+```
+
+The `e2e:smoke`, `e2e:full`, and `e2e:visual` scripts run against the current `build/`. Use them
+after one `npm run build` when running more than one tier.
 
 Regenerate the committed E2E fixtures (requires ffmpeg) with:
 
@@ -311,36 +334,46 @@ npm run fixtures:e2e
 
 ## Verification checklist
 
-Before merging a change:
+Every change runs the fast gate:
 
 ```bash
-npm run format:check
-npm run lint
-npm run typecheck
-npm test
-npm run build
-npm run test:e2e
-# risky refactors:
-npm run test:e2e:full
-# CSS/UI changes:
+npm run verify:fast
+```
+
+Then run the row that matches the change class in `AGENTS.md`:
+
+```bash
+# Cosmetic: visual suite covers the area; otherwise screenshot or eyeball
 npm run test:e2e:visual
-npm run dev        # manual smoke: open a folder, play tracks, open Now Playing
+
+# Logic
+npm run build
+
+# UI
+npm run test:e2e
+npm run test:e2e:visual   # when appearance changed
+
+# Contract: verify:strict includes the fast gate
+npm run verify:strict
+npm run test:e2e:visual   # when UI changed
 ```
 
 Expected:
 
-- Prettier reports no code or configuration changes.
-- ESLint passes with no errors or warnings.
-- Type-check passes for both projects.
-- All Vitest files pass (current count in the verification-status table above).
-- Production bundles build into `build/`.
-- The required Tier 1 smoke suite passes (current count in the verification-status table above).
-- `npm run test:e2e:full` passes when run for a risky change; `npm run test:e2e:visual` passes when
-  run for a styling change.
-- `npm run dev` opens the app with no console errors.
-- Lyrics still load for line, word, and plain fixtures; missing lyrics shows the empty state.
-- `npm run test:e2e:full` includes a real process restart: the queue/context/current track and paused
+- `verify:fast` passes: Prettier reports no code or configuration changes, ESLint has no errors or
+  warnings, both TypeScript projects pass, and all Vitest files pass.
+- The class row passes. `test:e2e` and `test:e2e:full` pass for the tiers they run.
+- `verify:strict` passes for Contract changes: fast gate, build, Tier 1, and Tier 2.
+- `test:e2e:visual` passes when appearance changed and the visual suite covers the area.
+- `test:e2e:full` includes a real process restart: the queue/context/current track and paused
   position are restored and never autoplay.
+- Manual checks are limited to surfaces the CDP suites cannot drive.
+
+## Release and manual checklist
+
+Run these before a release, or when the change touches the surface:
+
+- Lyrics still load for line, word, and plain fixtures; missing lyrics shows the empty state.
 - Media keys and the Windows media overlay cannot be driven by the CDP suites. Check by hand with dev
   or a packaged build: play a track, then use the keyboard media keys and the Windows media flyout
   while LyriX is unfocused. If either does not respond, flip `MEDIA_KEY_MODE` in
