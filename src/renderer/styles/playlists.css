@@ -180,24 +180,45 @@
   margin-top: 16px;
 }
 
+.playlist-more {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ash);
+  cursor: pointer;
+  transition:
+    color 0.12s ease,
+    background 0.12s ease;
+}
+
+.playlist-more:hover:not(:disabled) {
+  background: var(--obsidian);
+  color: var(--white);
+}
+
+.playlist-more:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.playlist-more .icon {
+  width: 16px;
+  height: 16px;
+}
+
 .playlist-scroll {
   position: relative;
   flex: 1;
   min-height: 0;
   margin-bottom: 48px;
   overflow-y: auto;
-}
-
-.playlist-scroll::before {
-  position: absolute;
-  top: 0;
-  right: var(--space-3);
-  left: var(--space-3);
-  z-index: 2;
-  height: 1px;
-  background: var(--hairline);
-  content: '';
-  pointer-events: none;
 }
 
 /* Playlist rows */

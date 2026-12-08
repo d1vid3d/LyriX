@@ -117,7 +117,8 @@ through callbacks.
   (`Track.artistNames`, separated by plain commas), each navigating to that artist's detail. A single
   credit renders one button.
 - The Now Playing artist line uses the same per-name links; they close Now Playing first and then
-  navigate. The album line remains one link. Missing targets use the existing context-action toast.
+  navigate. The album line remains one link. Both use the shared coral, no-underline entity-link
+  hover. Missing targets use the existing context-action toast.
 - A single per-track quality line sits under the album link. It is hidden when quality is unknown.
   The header also carries the neutral gray Track info `i` toggle. Genre/label/composer stay out of
   Now Playing; the album footer and Track info dialog own them. Rules:

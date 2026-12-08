@@ -19,6 +19,8 @@ export interface TracksListOptions {
   /** Optional extra line/slot used by Recently played. */
   metaFor?(item: TrackItem): string | null
   onOpenTrackMenu?(item: TrackItem, index: number, play: () => void, position: MenuPosition): void
+  onOpenArtist?(item: TrackItem, artistName: string): void
+  onOpenAlbum?(item: TrackItem): void
 }
 
 export class TracksList {
@@ -86,6 +88,7 @@ export class TracksList {
       {
         title: item.track.title,
         artist: item.track.artist,
+        artistNames: item.track.artistNames,
         album: item.album.title,
         durationSec: item.track.duration,
         coverUrl: item.album.coverUrl,
@@ -98,10 +101,13 @@ export class TracksList {
       },
       {
         onActivate: play,
-        onPlay: play,
         onOpenMenu: this.options.onOpenTrackMenu
           ? (position) => this.options.onOpenTrackMenu?.(item, index, play, position)
           : undefined,
+        onOpenArtist: this.options.onOpenArtist
+          ? (artistName) => this.options.onOpenArtist?.(item, artistName)
+          : undefined,
+        onOpenAlbum: this.options.onOpenAlbum ? () => this.options.onOpenAlbum?.(item) : undefined,
         favorite
       }
     )

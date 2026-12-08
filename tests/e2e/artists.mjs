@@ -146,6 +146,41 @@ async function main(runner, { cdp }) {
       document.querySelector('#artist-name').textContent === 'Artist Two'`
   )
 
+  runner.step('track view splits both credits into links')
+  await clickView(cdp, 'tracks')
+  await cdp.waitFor(
+    'tracks view shows the collab row',
+    `[...document.querySelectorAll('#track-scroll .track-row')].some(
+      (row) => row.querySelector('.track-row-title')?.textContent === 'Together One'
+    )`
+  )
+  const trackArtistLinks = await cdp.evaluate(`(() => {
+    const row = [...document.querySelectorAll('#track-scroll .track-row')].find(
+      (item) => item.querySelector('.track-row-title')?.textContent === 'Together One'
+    )
+    return row
+      ? [...row.querySelectorAll('.track-row-artist .link-button')].map(
+          (item) => item.textContent
+        )
+      : []
+  })()`)
+  runner.equal('track view splits both credits into links', trackArtistLinks, [
+    'Artist One',
+    'Artist Two'
+  ])
+  await cdp.evaluate(`(() => {
+    const row = [...document.querySelectorAll('#track-scroll .track-row')].find(
+      (item) => item.querySelector('.track-row-title')?.textContent === 'Together One'
+    )
+    row?.querySelectorAll('.track-row-artist .link-button')[1]?.click()
+  })()`)
+  await cdp.waitFor(
+    'track view second credit opens the second artist',
+    `document.querySelector('#artist-detail-view').hidden === false &&
+      document.querySelector('#artist-name').textContent === 'Artist Two'`
+  )
+  runner.check('track view second credit opens the second artist', true)
+
   await clickView(cdp, 'albums')
   await cdp.waitFor(
     'grid returns for menu test',

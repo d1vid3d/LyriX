@@ -16,6 +16,7 @@ export type IconName =
   | 'eraser'
   | 'close'
   | 'info'
+  | 'more'
   | 'save'
   | 'copy'
   | 'check'

@@ -332,6 +332,7 @@ export class ScreenController {
         onPlayTrack: (albumItem, track) => this.deps.onPlayAlbumTrack(albumItem, track),
         onOpenTrackMenu: (albumItem, track, play, position) =>
           this.deps.onOpenAlbumTrackMenu(albumItem, track, play, position),
+        onOpenArtist: (artistName) => this.deps.onOpenArtist(artistName),
         onPlayAlbum: (albumItem) => this.deps.onPlayAlbum(albumItem),
         onShuffleAlbum: (albumItem) => this.deps.onShuffleAlbum(albumItem)
       },

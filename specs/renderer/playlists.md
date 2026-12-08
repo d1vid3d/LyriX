@@ -73,18 +73,21 @@ persisted as `lastView`.
   custom cover that fails to load falls back to the track cover. Read-only playlists hide the cover
   button.
 - Inline-editable name validated by the shared name rules (Enter commits, Escape cancels),
-  `<n> tracks · duration`, status line, Play, Shuffle, and a More menu (Rename, Change cover…,
-  Remove cover, Export as M3U8…, Remove missing, Delete playlist). The sidebar context menu mirrors
-  the cover actions.
+  `<n> tracks · duration`, status line, Play, Shuffle, and a bare icon-only three-dot More menu
+  (Rename, Change cover…, Remove cover, Export as M3U8…, Remove missing, Delete playlist). The
+  sidebar context menu mirrors the cover actions.
 - `Change cover…` calls `setPlaylistCover(id)`; main owns the native picker and writes the JPEG.
   `Remove cover` is enabled only when a custom cover exists. Success toasts `Cover updated` /
   `Cover removed`; an unusable image toasts “That image couldn't be used”. The controller serializes
   picker requests so a double-click cannot open two dialogs.
 - Read-only playlists show an explanatory line and disable rename, delete, remove, drag, cover
   actions, and remove missing. Play, Shuffle, and Export remain available.
-- Body: virtualized rows built from the shared track-row component with row number, drag handle,
-  favorite, remove, relinked marker, and a greyed Missing variant that shows the stored
-  title/artist/album fingerprint and is not playable or draggable.
+- Body: a shared Title/Artist/Album/clock column header above the scroll, then virtualized rows
+  built from the shared track-row component with row number, drag handle, favorite, remove,
+  relinked marker, and a greyed Missing variant that shows the stored title/artist/album
+  fingerprint and is not playable or draggable. The artist cell renders one link per parsed credit;
+  the album cell is one link. The transparent row play target keeps the rest of the row clickable
+  for playback.
 - Search filters title/artist/album. Reordering is disabled while a search is active (drag handle
   tooltip explains why). Play/click queues the visible non-missing rows with
   `{ kind: 'playlist', label: name }`; double-click/Enter starts the clicked row. The playing row

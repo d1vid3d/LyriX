@@ -2,11 +2,13 @@ import type { MenuPosition } from '../../ui/contextMenu'
 import { createFavoriteButton } from '../../ui/favoriteButton'
 import { createIcon } from '../../ui/icons'
 import { attachMenuTrigger } from '../../ui/menuTrigger'
+import { renderArtistLinks } from '../artistLinks'
 import { createCover, formatTime, smallCoverUrl } from '../format'
 
 export interface TrackRowData {
   title: string
   artist: string
+  artistNames?: readonly string[]
   album: string
   durationSec: number
   coverUrl: string | null
@@ -21,12 +23,12 @@ export interface TrackRowData {
 
 export interface TrackRowActions {
   onActivate?(): void
-  onPlay?(): void
   onOpenMenu?(position: MenuPosition): void
+  onOpenArtist?(artistName: string): void
+  onOpenAlbum?(): void
   onRemove?(): void
   onMove?(direction: -1 | 1): void
   onDragStart?(event: PointerEvent): void
-  doubleClickPlay?: boolean
   canDrag?: boolean
   favorite?: {
     trackId: string
@@ -55,24 +57,38 @@ export function createTrackRow(data: TrackRowData, actions: TrackRowActions): HT
     wrapper.append(handle)
   }
 
-  const button = document.createElement('button')
-  button.type = 'button'
-  button.className = 'track-row'
-  if (data.metaSlot) button.classList.add('track-row--meta')
+  const row = document.createElement('div')
+  row.className = 'track-row'
+  if (data.metaSlot) row.classList.add('track-row--meta')
   if (data.playing) {
-    button.classList.add('playing')
-    button.setAttribute('aria-current', 'true')
+    row.classList.add('playing')
+    row.setAttribute('aria-current', 'true')
   }
   if (data.missing) {
-    button.classList.add('track-row--missing')
-    button.setAttribute('aria-disabled', 'true')
+    row.classList.add('track-row--missing')
+    row.setAttribute('aria-disabled', 'true')
   }
+
+  const playButton = document.createElement('button')
+  playButton.type = 'button'
+  playButton.className = 'track-row-play'
+  playButton.setAttribute(
+    'aria-label',
+    data.missing ? `${data.title} unavailable` : `Play ${data.title}`
+  )
+  if (data.missing) {
+    playButton.disabled = true
+    playButton.setAttribute('aria-disabled', 'true')
+  }
+  if (data.playing) playButton.setAttribute('aria-current', 'true')
+  row.append(playButton)
 
   if (data.rowNumber !== null) {
     const number = document.createElement('span')
     number.className = 'track-row-number'
     number.textContent = String(data.rowNumber)
-    button.append(number)
+    number.setAttribute('aria-hidden', 'true')
+    row.append(number)
   }
 
   const thumb = createCover(
@@ -80,65 +96,78 @@ export function createTrackRow(data: TrackRowData, actions: TrackRowActions): HT
     data.coverAlt,
     'track-thumb'
   )
+  thumb.setAttribute('aria-hidden', 'true')
 
   const title = document.createElement('span')
   title.className = 'track-row-title'
   title.textContent = data.title
+  title.setAttribute('aria-hidden', 'true')
 
   const artist = document.createElement('span')
-  artist.className = 'track-row-artist'
-  artist.textContent = data.artist
-
-  const album = document.createElement('span')
-  album.className = 'track-row-album'
-  album.textContent = data.album
+  artist.className = 'track-row-artist artist-links'
+  if (data.missing || !actions.onOpenArtist) {
+    artist.textContent = data.artist
+  } else {
+    renderArtistLinks(
+      artist,
+      data.artistNames?.length ? data.artistNames : [data.artist],
+      actions.onOpenArtist
+    )
+  }
+  const album = createTrackRowEntity(
+    'track-row-album',
+    data.album,
+    data.missing ? undefined : actions.onOpenAlbum
+  )
 
   const duration = document.createElement('span')
   duration.className = 'track-row-duration'
   duration.textContent = formatTime(data.durationSec)
+  duration.setAttribute('aria-hidden', 'true')
 
-  button.append(thumb, title, artist, album)
-  if (data.metaSlot) {
+  row.append(thumb, title, artist, album)
+  if (data.metaSlot || data.meta) {
     const meta = document.createElement('span')
     meta.className = 'track-row-meta'
     meta.textContent = data.meta ?? ''
-    button.append(meta)
-  } else if (data.meta) {
-    const meta = document.createElement('span')
-    meta.className = 'track-row-meta'
-    meta.textContent = data.meta
-    button.append(meta)
+    meta.setAttribute('aria-hidden', 'true')
+    row.append(meta)
   }
   if (data.missing) {
     const tag = document.createElement('span')
     tag.className = 'track-row-missing-tag'
     tag.textContent = 'Missing'
-    button.append(tag)
+    row.append(tag)
   }
-  button.append(duration)
+  row.append(duration)
 
   const activate = (): void => {
     if (data.missing) return
     actions.onActivate?.()
   }
-  const play = (): void => {
-    if (data.missing) return
-    actions.onPlay?.()
-  }
 
-  button.addEventListener('click', activate)
-  if (actions.onPlay && actions.doubleClickPlay) button.addEventListener('dblclick', play)
-  button.addEventListener('keydown', (event) => {
-    if (event.target !== button) return
+  // The row itself remains clickable for programmatic clicks and tests; real pointer clicks land on
+  // the transparent play button except when an artist/album link intercepts them.
+  row.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null
+    if (
+      target?.closest('.track-row-link') ||
+      target?.closest('.artist-link') ||
+      target?.closest('.track-row-play')
+    ) {
+      return
+    }
+    activate()
+  })
+  playButton.addEventListener('click', (event) => {
+    event.stopPropagation()
+    activate()
+  })
+  playButton.addEventListener('keydown', (event) => {
     if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
       if (!actions.onMove || !actions.canDrag) return
       event.preventDefault()
       actions.onMove(event.key === 'ArrowUp' ? -1 : 1)
-      return
-    }
-    if (event.key === 'Enter') {
-      event.preventDefault()
-      play()
       return
     }
     if (event.key === 'Delete' || event.key === 'Backspace') {
@@ -149,10 +178,10 @@ export function createTrackRow(data: TrackRowData, actions: TrackRowActions): HT
   })
 
   if (actions.onOpenMenu) {
-    attachMenuTrigger(button, (position) => actions.onOpenMenu?.(position))
+    attachMenuTrigger(row, (position) => actions.onOpenMenu?.(position), playButton)
   }
 
-  wrapper.append(button)
+  wrapper.append(row)
   if (actions.favorite) {
     wrapper.append(
       createFavoriteButton(
@@ -177,4 +206,27 @@ export function createTrackRow(data: TrackRowData, actions: TrackRowActions): HT
   }
 
   return wrapper
+}
+
+function createTrackRowEntity(
+  className: string,
+  text: string,
+  onOpen: (() => void) | undefined
+): HTMLElement {
+  if (!onOpen) {
+    const span = document.createElement('span')
+    span.className = className
+    span.textContent = text
+    return span
+  }
+
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = `${className} track-row-link entity-link`
+  button.textContent = text
+  button.addEventListener('click', (event) => {
+    event.stopPropagation()
+    onOpen()
+  })
+  return button
 }

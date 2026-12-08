@@ -2,6 +2,7 @@ import type { MenuPosition } from '../ui/contextMenu'
 import { dropHoleSlot, reorderTarget } from '../queue/dragReorder'
 import { LIST_DRAG_ROW_CLASS, ListDragController } from '../ui/listDrag'
 import { VirtualList } from '../ui/virtualList'
+import { createPlaylistTrackListHeader } from '../src/views/trackListHeader'
 import { createTrackRow } from '../src/views/trackRow'
 import type { PlaylistRowItem } from './playlistViewModel'
 
@@ -17,6 +18,8 @@ export interface PlaylistListOptions {
   onToggleFavorite(trackId: string): void
   onPlayItem(item: PlaylistRowItem): void
   onOpenItemMenu(item: PlaylistRowItem, position: MenuPosition, play: () => void): void
+  onOpenArtist?(item: PlaylistRowItem, artistName: string): void
+  onOpenAlbum?(item: PlaylistRowItem): void
   onRemoveItem(item: PlaylistRowItem): void
   onMoveItem(itemId: string, toIndex: number): void
   reorderEnabled(): boolean
@@ -27,6 +30,7 @@ export interface PlaylistListOptions {
 export class PlaylistList {
   private readonly options: PlaylistListOptions
   private readonly rowHeight: number
+  private readonly header: HTMLElement
   private readonly virtualList: VirtualList<PlaylistRowItem>
   private rows: PlaylistRowItem[] = []
   private drag: ListDragController | null = null
@@ -34,6 +38,8 @@ export class PlaylistList {
   constructor(options: PlaylistListOptions) {
     this.options = options
     this.rowHeight = options.rowHeight ?? PLAYLIST_ROW_HEIGHT
+    this.header = createPlaylistTrackListHeader()
+    options.scroll.parentElement?.insertBefore(this.header, options.scroll)
     this.virtualList = new VirtualList<PlaylistRowItem>({
       container: options.scroll,
       rowHeight: this.rowHeight,
@@ -46,6 +52,7 @@ export class PlaylistList {
   render(rows: readonly PlaylistRowItem[], preserveScroll = false): void {
     this.rows = [...rows]
     if (rows.length === 0) {
+      this.header.hidden = true
       this.options.scroll.hidden = true
       this.options.empty.hidden = false
       this.options.empty.textContent = this.options.emptyMessage()
@@ -53,6 +60,7 @@ export class PlaylistList {
       return
     }
 
+    this.header.hidden = false
     this.options.scroll.hidden = false
     this.options.empty.hidden = true
     this.virtualList.setItems(rows, { preserveScroll })
@@ -65,6 +73,7 @@ export class PlaylistList {
   destroy(): void {
     this.drag?.destroy()
     this.virtualList.destroy()
+    this.header.remove()
   }
 
   private createRow(item: PlaylistRowItem, index: number): HTMLElement {
@@ -78,6 +87,7 @@ export class PlaylistList {
       {
         title: item.title,
         artist: item.artist,
+        artistNames: item.track?.artistNames,
         album: item.albumTitle,
         durationSec: item.durationSec,
         coverUrl: item.album?.coverUrl ?? null,
@@ -89,9 +99,15 @@ export class PlaylistList {
       },
       {
         onActivate: play,
-        onPlay: play,
-        doubleClickPlay: true,
         onOpenMenu: (position) => this.options.onOpenItemMenu(item, position, play),
+        onOpenArtist:
+          !item.missing && item.track && this.options.onOpenArtist
+            ? (artistName) => this.options.onOpenArtist?.(item, artistName)
+            : undefined,
+        onOpenAlbum:
+          !item.missing && item.album && this.options.onOpenAlbum
+            ? () => this.options.onOpenAlbum?.(item)
+            : undefined,
         onRemove: canRemove ? () => this.options.onRemoveItem(item) : undefined,
         onMove: (direction) => {
           if (!reorder) return

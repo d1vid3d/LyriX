@@ -351,8 +351,9 @@ menus without giving the views menu state.
 | `views/albumCards.ts` | Album card and card-grid DOM shared by albums and artist detail; optional card menu callback. |
 | `views/albumGrid.ts` | Albums grid plus empty state; forwards the optional card menu callback. |
 | `views/artistList.ts` | Artist rows with album/track counts plus empty state; optional row menu callback. |
-| `views/tracksList.ts` | Virtualized tracks list with the shared sticky column header; owns the visible track list used for queueing and takes an optional row menu callback. |
-| `views/trackListHeader.ts` | Track-column wrapper around the shared `ui/listHeader` sticky header, with an optional Recently played meta column and favorite-action spacer. |
+| `views/tracksList.ts` | Virtualized tracks list with the shared sticky column header; owns the visible track list used for queueing, exposes artist/album navigation callbacks, and takes an optional row menu callback. |
+| `views/trackRow.ts` | Shared track row with a transparent play target, one navigable link per parsed artist plus an album link, favorite/remove hooks, and drag/keyboard behavior. |
+| `views/trackListHeader.ts` | Track-column wrapper around the shared `ui/listHeader` sticky header, with a clock icon, an optional Recently played meta column, and a favorite-action spacer. |
 | `views/favoritesView.ts` | Favorites header/status/missing-section renderer; the row list is a second `TracksList`. |
 | `views/recentView.ts` | Recently played header/status/empty-state renderer; the row list is a third `TracksList` with a meta slot. |
 | `views/albumDetail.ts` | Album header with Play/Shuffle, cover/year, quality line, track-list header, ordered rows, and release date/copyright/metadata block; no inline Back button. |

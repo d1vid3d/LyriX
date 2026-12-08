@@ -273,7 +273,9 @@ const tracksList = new TracksList({
   onPlayTrack: (index) => transport.playVisibleTrack(index),
   isFavorite: (trackId) => favoritesController.isFavorite(trackId),
   onToggleFavorite: (trackId) => void favoritesController.toggle(trackId),
-  onOpenTrackMenu: (item, _index, play, position) => openers.openTrackMenu(item, play, position)
+  onOpenTrackMenu: (item, _index, play, position) => openers.openTrackMenu(item, play, position),
+  onOpenArtist: (_item, artistName) => contextActions.goToArtistName(artistName),
+  onOpenAlbum: (item) => contextActions.goToAlbumId(item.album.id)
 })
 
 const favoritesList = new TracksList({
@@ -292,7 +294,9 @@ const favoritesList = new TracksList({
     }),
   isFavorite: (trackId) => favoritesController.isFavorite(trackId),
   onToggleFavorite: (trackId) => void favoritesController.toggle(trackId),
-  onOpenTrackMenu: (item, _index, play, position) => openers.openTrackMenu(item, play, position)
+  onOpenTrackMenu: (item, _index, play, position) => openers.openTrackMenu(item, play, position),
+  onOpenArtist: (_item, artistName) => contextActions.goToArtistName(artistName),
+  onOpenAlbum: (item) => contextActions.goToAlbumId(item.album.id)
 })
 
 const favoritesView = new FavoritesView({
@@ -334,7 +338,9 @@ const recentList = new TracksList({
   isFavorite: (trackId) => favoritesController.isFavorite(trackId),
   onToggleFavorite: (trackId) => void favoritesController.toggle(trackId),
   metaFor: (item) => formatHistoryMeta(item as RecentItem, Date.now()),
-  onOpenTrackMenu: (item, _index, play, position) => openers.openTrackMenu(item, play, position)
+  onOpenTrackMenu: (item, _index, play, position) => openers.openTrackMenu(item, play, position),
+  onOpenArtist: (_item, artistName) => contextActions.goToArtistName(artistName),
+  onOpenAlbum: (item) => contextActions.goToAlbumId(item.album.id)
 })
 
 const recentView = new RecentView({
@@ -384,6 +390,10 @@ const playlistList = new PlaylistList({
     if (id) void playPlaylistItem(id, item)
   },
   onOpenItemMenu: (item, position, play) => openPlaylistItemMenu(item, position, play),
+  onOpenArtist: (_item, artistName) => contextActions.goToArtistName(artistName),
+  onOpenAlbum: (item) => {
+    if (item.album?.id) contextActions.goToAlbumId(item.album.id)
+  },
   onRemoveItem: (item) => {
     const id = currentPlaylistId()
     if (id) void removePlaylistItem(id, item)

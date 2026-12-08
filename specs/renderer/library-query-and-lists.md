@@ -48,14 +48,14 @@ grouping is listed in [testing-and-verification.md](../testing-and-verification.
 
 - Builds a spacer with the full height and an absolutely positioned window inside it.
 - An optional sticky `header` element (the track column labels) is kept above the spacer so it stays
-  visible while the rows scroll.
+  visible while the rows scroll. The shared track headers use a clock icon for the duration column.
 - Renders only the visible rows plus an overscan buffer (default 4) above and below.
 - Re-renders on scroll via `requestAnimationFrame` and on container resize via `ResizeObserver`.
 - `setItems(items, { preserveScroll })` resets scroll and invalidates by default, or keeps the current
   scroll offset when `preserveScroll` is `true`; `refresh` re-renders the current window (used when the
   playing highlight changes); `destroy` removes listeners and DOM.
-- Used by the tracks view with 52 px rows, the favorites/recent lists with 52 px rows, and the queue
-  panel with 56 px rows.
+- Used by the tracks view with 52 px rows, the favorites/recent lists with 52 px rows, the playlist
+  list with 56 px rows, and the queue panel with 56 px rows.
 
 The tracks view renderer that supplies rows is owned by
 [renderer/shell-and-navigation.md](shell-and-navigation.md). The scrolling/animation budget is

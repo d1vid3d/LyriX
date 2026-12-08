@@ -22,7 +22,7 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run verify:fast` | Passes; runs `format:check`, lint, both typechecks, and the unit tests. |
 | `npm run verify:strict` | Passes; runs the fast gate, build, Tier 1, and Tier 2. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
-| `npm run test:e2e` | Passes; 295 smoke checks, 9 multi-artist checks, and 80 format checks (Tier 1). |
+| `npm run test:e2e` | Passes; 301 smoke checks, 11 multi-artist checks, and 80 format checks (Tier 1). |
 | `npm run test:e2e:full` | Passes; 161 checks (Tier 2 regression). |
 | `npm run test:e2e:visual` | Passes; 36 checks (Tier 3 visual). |
 | `npm run dev` | Starts electron-vite and Electron. |
@@ -183,7 +183,7 @@ Three tiers drive the built app through raw Chrome DevTools Protocol (CDP). They
 
 | Tier | Command | Scope | When to run |
 | --- | --- | --- | --- |
-| 1 - smoke | `npm run test:e2e` | Scan, album open, playback, mixed-format scan, per-format playback/midpoint seek/quality/cover/lyrics, unsupported-format exclusion, album quality header, shared list-header/post-rule gap, formatted release date above the normalized copyright block and release rows, Now Playing quality, Track info via context menu and the `i` toggle, player-bar current-track Track info, vertically centered transport controls with optical glyph offsets, stable seek timeline across track changes, player-card hover/hitbox, seek-bar drag preview/commit, shared queue/playlist drag pickup/settle, lineless track lists, queue header/count cleanup, shared floating-window chrome, shuffle/repeat controls, queue panel/drag/context menus + icon-only header actions + Escape priority, album-card menu Go to artist, favorites not-created/ready states, first-write LyrixData files, Favorites view/empty state, heart removal, F shortcut, queue hearts, history off/opt-in, counted play append, Recent view/meta, immediate Recent highlight on playback, recent queue context, Clear confirmation, shortcuts overlay + Escape layering, Media Session metadata/state, line/word/plain lyrics, missing lyrics, line seek, live track changes, Now Playing open/close, search/view/scroll preservation, console cleanliness. | Required for UI and Contract changes. Not for Cosmetic or Logic changes. |
+| 1 - smoke | `npm run test:e2e` | Scan, album open, playback, mixed-format scan, per-format playback/midpoint seek/quality/cover/lyrics, unsupported-format exclusion, album quality header, shared track/playlist list headers and clock icons, track-row artist/album links, album-header artist links, playlist bare icon-only More, Now Playing album/artist hover, shared list-header/post-rule gap, formatted release date above the normalized copyright block and release rows, Now Playing quality, Track info via context menu and the `i` toggle, player-bar current-track Track info, vertically centered transport controls with optical glyph offsets, stable seek timeline across track changes, player-card hover/hitbox, seek-bar drag preview/commit, shared queue/playlist drag pickup/settle, lineless track lists, queue header/count cleanup, shared floating-window chrome, shuffle/repeat controls, queue panel/drag/context menus + icon-only header actions + Escape priority, album-card menu Go to artist, favorites not-created/ready states, first-write LyrixData files, Favorites view/empty state, heart removal, F shortcut, queue hearts, history off/opt-in, counted play append, Recent view/meta, immediate Recent highlight on playback, recent queue context, Clear confirmation, shortcuts overlay + Escape layering, Media Session metadata/state, line/word/plain lyrics, missing lyrics, line seek, live track changes, Now Playing open/close, search/view/scroll preservation, console cleanliness. | Required for UI and Contract changes. Not for Cosmetic or Logic changes. |
 | 2 — full | `npm run test:e2e:full` | Startup and cached settings, library metadata, transport wiring, volume persistence, rescan, relaunch, views/search/sort, virtualization with 600 tracks, renderer health. | Required for Contract changes. Not for UI, Logic, or Cosmetic changes. |
 | 3 — visual | `npm run test:e2e:visual` | Three-color word highlighting (white unsung current words, grey inactive, coral sweep/marker, coral retained on sung syllables), close/reopen stale-progress regression, active-line sharpness, neutral gray Now Playing info toggle, mono smoke quality line, player-bar button colors/sizes/icons, optical transport glyph offsets, neutral shuffle/repeat states, and the mist play button. | Required when appearance changed and the visual suite covers the area; otherwise use a screenshot or manual eyeball. |
 
@@ -204,8 +204,11 @@ The harness layout is:
   labels, while the rest of the smoke flow covers the actual New/Import behavior through the picker
   and import modal. Sidebar icon checks assert the expanded Library rows are text-only, the compact
   rail restores the nav icons, and reopening hides them again. Track-list checks assert the sticky
-  Title/Artist/Album header exists in Tracks, Favorites, and Recently played, that Recently played
-  reserves its meta column, and that the header columns align with the rendered track rows.
+  Title/Artist/Album/clock header exists in Tracks, Favorites, and Recently played, that Recently
+  played reserves its meta column, that the playlist list has the same aligned header and clock,
+  that artist/album cells navigate to their detail pages, that the album header artist is a link,
+  and that the playlist More action is a bare icon-only three-dot button. Now Playing hover checks
+  assert both album and artist links turn coral with no underline.
   App-bar checks verify the menu trigger, brand/status, and centered scoped search live in one
   drag-region bar; per-view checks verify the Library eyebrow, Library title, and
   search placeholder, the sort menu's radio state, rescan and keyboard shortcuts through the
@@ -255,7 +258,8 @@ The harness layout is:
 - `tests/e2e/artists.mjs` - Tier 1 companion. Seeds a v3 `library-cache.json` (including empty
   extras and FLAC quality) with patched multi-artist credits and disables startup refresh so the
   patch is authoritative, then checks split artist rows/counts, collab albums under both artists,
-  the full display credit, per-name Now Playing/player-bar links, and first-credit `Go to artist`.
+  the full display credit, per-name Now Playing/player-bar/track-row links, and first-credit
+  `Go to artist`.
 - `tests/e2e/full/index.mjs` — Tier 2 orchestrator; `library.mjs`, `playback.mjs`, and `views.mjs`
   hold the domain checks.
 - `tests/e2e/full/visual.mjs` — Tier 3.

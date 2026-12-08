@@ -329,6 +329,8 @@ async function main(runner, ctx) {
         const left = (element) => element.getBoundingClientRect().left
         return {
           labels: cells.map((cell) => cell.textContent ?? ''),
+          timeIcon:
+            cells[cells.length - 1]?.querySelector('use')?.getAttribute('href') ?? '',
           meta: root.classList.contains('list-header--meta'),
           aligned: row
             ? Math.abs(left(cells[1]) - left(row.querySelector('.track-row-title'))) <= 2 &&
@@ -344,12 +346,61 @@ async function main(runner, ctx) {
       runner.check(
         `${view} track list header has the expected columns`,
         JSON.stringify(listHeader.labels) === JSON.stringify(expectedLabels) &&
+          listHeader.timeIcon === '#ui-clock' &&
           listHeader.meta === (view === 'recent') &&
           (view !== 'tracks' || listHeader.aligned === true),
         JSON.stringify(listHeader)
       )
     }
   }
+
+  runner.step('tracks: artist and album links')
+  await clickView(cdp, 'tracks')
+  await setSearch(cdp, 'Word Test')
+  await cdp.waitFor(
+    'one track row for link test',
+    `document.querySelectorAll('#track-scroll .track-row').length === 1`
+  )
+  const artistLinkClicked = await cdp.evaluate(`(() => {
+    const link = document.querySelector('#track-scroll .track-row .track-row-artist .link-button')
+    if (!link) return false
+    link.click()
+    return true
+  })()`)
+  runner.check('track row artist is a link', artistLinkClicked)
+  await cdp.waitFor(
+    'artist detail from track row',
+    `document.querySelector('#artist-detail-view').hidden === false &&
+      document.querySelector('#artist-name').textContent === 'Lyric Artist'`
+  )
+  await clickSelector(cdp, '#nav-back')
+  await cdp.waitFor(
+    'tracks restored from artist link',
+    `document.querySelector('#tracks-view').hidden === false`
+  )
+  await setSearch(cdp, 'Word Test')
+  await cdp.waitFor(
+    'one track row for album link',
+    `document.querySelectorAll('#track-scroll .track-row').length === 1`
+  )
+  const albumLinkClicked = await cdp.evaluate(`(() => {
+    const link = document.querySelector('#track-scroll .track-row .track-row-album.track-row-link')
+    if (!link) return false
+    link.click()
+    return true
+  })()`)
+  runner.check('track row album is a link', albumLinkClicked)
+  await cdp.waitFor(
+    'album detail from track row',
+    `document.querySelector('#detail-view').hidden === false &&
+      document.querySelector('#detail-title').textContent === 'Lyric Album'`
+  )
+  await clickSelector(cdp, '#nav-back')
+  await cdp.waitFor(
+    'tracks restored from album link',
+    `document.querySelector('#tracks-view').hidden === false`
+  )
+  await setSearch(cdp, '')
 
   await clickView(cdp, 'albums')
   await cdp.waitFor(
@@ -1646,6 +1697,28 @@ async function main(runner, ctx) {
     `document.querySelector('#detail-view').hidden === false`
   )
 
+  const detailArtistLink = await cdp.evaluate(`(() => {
+    const link = document.querySelector('#detail-artist .link-button')
+    return { text: link?.textContent ?? '', tag: link?.tagName ?? '' }
+  })()`)
+  runner.check(
+    'album header artist is a link',
+    detailArtistLink.tag === 'BUTTON' && detailArtistLink.text === 'Lyric Artist',
+    JSON.stringify(detailArtistLink)
+  )
+  await clickSelector(cdp, '#detail-artist .link-button')
+  await cdp.waitFor(
+    'album header artist link opens the artist',
+    `document.querySelector('#artist-detail-view').hidden === false &&
+      document.querySelector('#artist-name').textContent === 'Lyric Artist'`
+  )
+  await clickSelector(cdp, '#nav-back')
+  await cdp.waitFor(
+    'back from album artist link restores the album',
+    `document.querySelector('#detail-view').hidden === false &&
+      document.querySelector('#detail-title').textContent === 'Lyric Album'`
+  )
+
   runner.step('open Now Playing and read line-timed lyrics')
   const openedNowPlaying = await clickSelector(cdp, '#now-playing')
   runner.check('bottom bar opens Now Playing', openedNowPlaying)
@@ -1728,6 +1801,49 @@ async function main(runner, ctx) {
   runner.equal('Now Playing quality', now.quality, 'FLAC · 16-bit / 44.1 kHz · Stereo')
   runner.check('Now Playing quality is visible', !now.qualityHidden)
   runner.equal('Now Playing info toggle starts collapsed', now.infoExpanded, 'false')
+
+  runner.step('Now Playing artist and album hover')
+  const nowPlayingLinks = await cdp.evaluate(`(() => {
+    const read = (element) => {
+      if (!element) return null
+      const rect = element.getBoundingClientRect()
+      return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }
+    }
+    return {
+      artist: read(document.querySelector('#now-playing-artist .link-button')),
+      album: read(document.querySelector('#now-playing-album'))
+    }
+  })()`)
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mouseMoved',
+    x: nowPlayingLinks.artist.x,
+    y: nowPlayingLinks.artist.y
+  })
+  await delay(80)
+  const nowArtistHover = await cdp.evaluate(`(() => {
+    const style = getComputedStyle(document.querySelector('#now-playing-artist .link-button'))
+    return { color: style.color, decoration: style.textDecorationLine }
+  })()`)
+  runner.check(
+    'Now Playing artist hover is coral without underline',
+    nowArtistHover.color === 'rgb(255, 64, 64)' && nowArtistHover.decoration === 'none',
+    JSON.stringify(nowArtistHover)
+  )
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mouseMoved',
+    x: nowPlayingLinks.album.x,
+    y: nowPlayingLinks.album.y
+  })
+  await delay(80)
+  const nowAlbumHover = await cdp.evaluate(`(() => {
+    const style = getComputedStyle(document.querySelector('#now-playing-album'))
+    return { color: style.color, decoration: style.textDecorationLine }
+  })()`)
+  runner.check(
+    'Now Playing album hover is coral without underline',
+    nowAlbumHover.color === 'rgb(255, 64, 64)' && nowAlbumHover.decoration === 'none',
+    JSON.stringify(nowAlbumHover)
+  )
 
   runner.step('open Track info from Now Playing')
   const infoOpened = await clickSelector(cdp, '#now-playing-info')
@@ -2755,24 +2871,39 @@ async function main(runner, ctx) {
     'playlist reopens with two rows',
     `document.querySelector('#playlist-summary')?.textContent.startsWith('2 tracks · ')`
   )
-  const playlistRowBorders = await cdp.evaluate(`(() => {
+  const playlistHeader = await cdp.evaluate(`(() => {
     const scroll = document.querySelector('#playlist-scroll')
-    const row = document.querySelector('#playlist-scroll .track-row-wrap--playlist')
-    const rule = scroll ? getComputedStyle(scroll, '::before') : null
+    const header = document.querySelector('#playlist-view .list-header')
+    const cells = header ? [...header.querySelectorAll('.list-header__cell')] : []
+    const row = scroll?.querySelector('.track-row')
+    const rowWrap = scroll?.querySelector('.track-row-wrap--playlist')
+    const rule = header ? getComputedStyle(header, '::after') : null
+    const left = (element) => element?.getBoundingClientRect().left ?? 0
     return {
-      border: row ? getComputedStyle(row).borderBottomWidth : '',
+      labels: cells.map((cell) => cell.textContent ?? ''),
+      timeIcon: cells[5]?.querySelector('use')?.getAttribute('href') ?? '',
+      aligned:
+        !!row &&
+        Math.abs(left(cells[2]) - left(row.querySelector('.track-row-title'))) <= 2 &&
+        Math.abs(left(cells[3]) - left(row.querySelector('.track-row-artist'))) <= 2 &&
+        Math.abs(left(cells[4]) - left(row.querySelector('.track-row-album'))) <= 2,
+      border: rowWrap ? getComputedStyle(rowWrap).borderBottomWidth : '',
       ruleHeight: rule?.height ?? '',
       ruleLeft: rule ? parseFloat(rule.left) : 0,
       ruleRight: rule ? parseFloat(rule.right) : 0
     }
   })()`)
   runner.check(
-    'playlist has an inset top rule and lineless rows',
-    playlistRowBorders.border === '0px' &&
-      playlistRowBorders.ruleHeight === '1px' &&
-      playlistRowBorders.ruleLeft > 0 &&
-      playlistRowBorders.ruleRight > 0,
-    JSON.stringify(playlistRowBorders)
+    'playlist header labels the columns, aligns, and keeps lineless rows',
+    JSON.stringify(playlistHeader.labels) ===
+      JSON.stringify(['', '', 'Title', 'Artist', 'Album', '', '', '']) &&
+      playlistHeader.timeIcon === '#ui-clock' &&
+      playlistHeader.aligned &&
+      playlistHeader.border === '0px' &&
+      playlistHeader.ruleHeight === '1px' &&
+      playlistHeader.ruleLeft > 0 &&
+      playlistHeader.ruleRight > 0,
+    JSON.stringify(playlistHeader)
   )
 
   await clickSelector(cdp, '#playlist-play')
@@ -2943,6 +3074,26 @@ async function main(runner, ctx) {
     JSON.stringify(coverImage)
   )
 
+  const playlistMore = await cdp.evaluate(`(() => {
+    const button = document.querySelector('#playlist-more')
+    const style = button ? getComputedStyle(button) : null
+    return {
+      text: (button?.textContent ?? '').trim(),
+      icon: button?.querySelector('use')?.getAttribute('href') ?? '',
+      label: button?.getAttribute('aria-label') ?? '',
+      background: style?.backgroundColor ?? '',
+      iconFilled: button?.querySelector('svg')?.classList.contains('icon--filled') ?? false
+    }
+  })()`)
+  runner.check(
+    'playlist More is a bare icon-only three-dot action',
+    playlistMore.text === '' &&
+      playlistMore.icon === '#ui-more' &&
+      playlistMore.label === 'Playlist actions' &&
+      playlistMore.background === 'rgba(0, 0, 0, 0)' &&
+      playlistMore.iconFilled,
+    JSON.stringify(playlistMore)
+  )
   await clickSelector(cdp, '#playlist-more')
   await cdp.waitFor(
     'playlist More menu opens after cover seeding',

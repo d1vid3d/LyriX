@@ -35,25 +35,28 @@
 - **Albums view** — album grid + empty state.
 - **Artists view** - artist list (one row per credited name; collab albums appear under each) +
   empty state.
-- **Tracks view** - virtualized track list with a sticky Title/Artist/Album column header + empty
-  state.
+- **Tracks view** - virtualized track list with a sticky Title/Artist/Album/clock column header,
+  one link per parsed artist plus an album link, and an empty state.
 - **Favorites view** - status/action toolbar (the shared Library header owns the title), a
-  virtualized favorites list with the same column header, an exact empty state, and a collapsed
-  missing-favorites section.
+  virtualized favorites list with the same column header, per-name artist links and an album link,
+  an exact empty state, and a collapsed missing-favorites section.
 - **Recently played view** - status/action toolbar (the shared Library header owns the title),
   Record-history toggle, Clear history, Play/Shuffle, a virtualized history list with the same
-  column header plus a play-count/relative-time meta column, and a structured empty state
+  column header, per-name artist links and an album link, plus a play-count/relative-time meta
+  column, and a structured empty state
   (`HISTORY` eyebrow, title, body, Start recording, mono version/folder strip).
-- **Album detail** — cover, title/artist/year, a mono quality-summary line, Play and Shuffle, a
-  static shared `.list-header` with `#` / `Title` / clock that owns the inset top rule, an 8px gap
+- **Album detail** — cover, title, navigable per-name artist links plus year, a mono quality-summary
+  line, Play and Shuffle, a static shared `.list-header` with `#` / `Title` / clock that owns the
+  inset top rule, an 8px gap
   before the first row, an ordered track list with per-row hearts, and a separator-free release
   block below the rows with a formatted release date above a standalone multi-line copyright block,
   then Genre, Label, Composer, and Catalog # rows. There is
   no visible `RELEASE` heading, no inline Back button; sidebar Back/Forward handle history.
 - **Artist detail** — artist name/counts, Play and Shuffle, album grid (no inline Back button).
 - **Playlist detail** - cover button with a Change cover overlay, inline-editable name,
-  summary/status, Play/Shuffle/More, a virtualized playlist list with drag/remove/missing variants,
-  and read-only state.
+  summary/status, Play/Shuffle, a bare icon-only three-dot More, a shared Title/Artist/Album/clock
+  column header, a virtualized playlist list with artist/album links and drag/remove/missing
+  variants, and read-only state.
 - **Now Playing** - header row with Close on the left and the Translation quick toggle, lyric source
   chip, and neutral gray Track info `i` toggle on the right; body with large cover, title, per-name
   artist links, an album link, a per-track quality line, and the lyric status/scroller. No favorite
@@ -190,11 +193,13 @@ listener; component-local keys are listed separately. The full table and matchin
   items. Thumbnails are decorative (`alt=""`) because the button
   already exposes the playlist name. The header cover is a button with an explicit
   “Change playlist cover” label and is hidden for read-only playlists. Playlist row drag handles are
-  decorative and the row button carries keyboard reorder/remove behavior.
+  decorative; a transparent row play button carries keyboard reorder/remove behavior, and the
+  artist/album cells are separate focusable links.
 - Playlist dialogs use `role="dialog"`, `aria-modal="true"`, a labelled title, a Tab focus trap, and
   return focus. The picker list uses `role="listbox"` rows and arrow-key focus.
 - The player-bar artist and Now Playing artist links are one keyboard-focusable `.link-button` per
-  parsed credit inside a non-interactive container; the album link stays one button. They never nest
+  parsed credit inside a non-interactive container; the album link stays one button. Track-row
+  artist/album cells use the same entity-link hover. They never nest
   inside another button. The player-bar expand chevron is a button with
   `aria-expanded`/`aria-controls="now-playing-view"`; the track title opens the album and the card
   background toggles Now Playing.

@@ -31,9 +31,9 @@ declarations and all shared values:
 - Lines: `--hairline` `#1a1c1e`, `--border` `#363739` (small panels, kbd, input focus), and
   `--row-divider` `rgba(255, 255, 255, 0.04)`.
 - Accent: `--coral` `#ff4040`, `--coral-hush` `#452324`. The coral allowlist is the logo, hearts,
-  seek fill, active lyric marker, dropdown/radio selection, text selection, artist/player-bar credit
-  hover, and the native window close hover. The queue's now-playing row title is also coral by
-  contract.
+  seek fill, active lyric marker, dropdown/radio selection, text selection, album/artist link hover
+  on Now Playing, the player bar, and track rows, and the native window close hover. The queue's
+  now-playing row title is also coral by contract.
 - Status: `--color-info`, `--color-success`, `--color-warning`, `--color-error` (reserved; error
   doubles as coral).
 - Depth: `--panel-stack` (`rgba(0,0,0,0.45) 0 10px 40px`) for every floating panel and
@@ -70,6 +70,7 @@ Component CSS must consume these tokens; no component sheet contains a literal h
 - The canvas owns the page background; body text is white; panels use ink.
 - `::selection` uses the coral tint; scrollbars are 8px with a graphite thumb and slate hover.
 - `:focus-visible` uses a 1px neutral border outline, never the coral accent.
+- Album/artist navigational links use the shared entity-link hover: coral, never underlined.
 - The titlebar, eyebrows, table headers, and covers disable user selection.
 - There are no keyframe animations; hover/motion is limited to the documented 0.12/0.15/0.2/0.25/0.3
   transitions.
@@ -113,7 +114,8 @@ Component CSS must consume these tokens; no component sheet contains a literal h
   Recently played empty state is a structured block: `HISTORY` eyebrow, 20/500 “Nothing played yet”,
   a 14px smoke body, the primary Start recording action, and the mono `v… | local-first | <folder>`
   strip.
-- Album detail uses a 200px cover, 24/600 title, inline `Artist · Year` line, a mono 11px smoke
+- Album detail uses a 200px cover, 24/600 title, inline `Artist · Year` line with per-name artist
+  links, a mono 11px smoke
   quality-summary line, Play/Shuffle actions, and a 40/1fr/auto/32 tracklist grid with mono numbers
   and durations. A static 30px shared `.list-header` carries `#` / `Title` / clock and owns the
   inset top rule on its bottom edge; the list adds 8px padding before the first row so
@@ -124,7 +126,8 @@ Component CSS must consume these tokens; no component sheet contains a literal h
   two-column responsive label/value grid. The app keeps its existing no-inline-back-control
   structure; sidebar history owns Back/Forward.
 - Playlist detail reuses the cover/heading/action language, a mono summary line, an inset top rule,
-  the shared lineless track rows with drag/remove variants, and a centered empty state.
+  a bare 28px icon-only More trigger that only shows a hover well, the shared lineless track rows with
+  drag/remove variants, and a centered empty state.
 
 ## Drag reorder (`styles/drag.css`)
 

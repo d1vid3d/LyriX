@@ -66,6 +66,11 @@ button {
   cursor: default;
 }
 
+.entity-link:hover:not(:disabled) {
+  color: var(--coral);
+  text-decoration: none;
+}
+
 .artist-links {
   line-height: 1.4;
   color: inherit;
@@ -846,6 +851,17 @@ body.is-resizing-sidebar {
   padding: 0 0 0 32px;
 }
 
+.list-header--playlist {
+  padding-left: 24px;
+}
+
+.list-header--playlist .list-header__grid {
+  grid-template-columns:
+    28px 44px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr) 56px
+    32px 32px;
+  padding: 0 8px;
+}
+
 .list-header--album .list-header__grid {
   grid-template-columns: 40px minmax(0, 1fr) auto;
   padding: 0 8px;
@@ -899,6 +915,7 @@ body.is-resizing-sidebar {
 }
 
 .track-row {
+  position: relative;
   display: grid;
   flex: 1;
   grid-template-columns: var(--track-row-grid);
@@ -911,8 +928,49 @@ body.is-resizing-sidebar {
   border: 0;
   background: transparent;
   color: var(--white);
+  font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+.track-row > :not(.track-row-play) {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.track-row-play {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.track-row-play:focus-visible {
+  outline: 1px solid var(--border);
+  outline-offset: -2px;
+}
+
+.track-row-play:disabled {
+  cursor: default;
+}
+
+.track-row-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.track-row > .track-row-link,
+.track-row > .artist-links .link-button {
+  pointer-events: auto;
 }
 
 .track-row--meta {

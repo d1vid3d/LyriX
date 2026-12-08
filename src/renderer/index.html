@@ -131,6 +131,11 @@
         <path d="M12 11v5" />
         <path d="M12 8h.01" />
       </symbol>
+      <symbol id="ui-more" viewBox="0 0 24 24">
+        <circle cx="5" cy="12" r="1.7" />
+        <circle cx="12" cy="12" r="1.7" />
+        <circle cx="19" cy="12" r="1.7" />
+      </symbol>
     </svg>
     <div id="app-shell" class="app-shell">
       <header class="app-bar">
@@ -372,7 +377,7 @@
             </div>
             <div class="detail-meta">
               <h1 id="detail-title"></h1>
-              <p id="detail-artist" class="muted"></p>
+              <p id="detail-artist" class="muted artist-links"></p>
               <p id="detail-year" class="muted"></p>
               <p id="detail-quality" class="detail-quality" hidden></p>
               <div class="detail-actions">
@@ -503,13 +508,20 @@
                 </button>
                 <button
                   id="playlist-more"
-                  class="playlist-more action-ghost"
+                  class="playlist-more"
                   type="button"
                   aria-haspopup="menu"
                   aria-label="Playlist actions"
                   title="Playlist actions"
                 >
-                  More
+                  <svg
+                    class="icon icon--filled"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <use href="#ui-more"></use>
+                  </svg>
                 </button>
               </div>
             </div>
@@ -552,7 +564,7 @@
                 <div id="now-playing-artist" class="muted artist-links"></div>
                 <button
                   id="now-playing-album"
-                  class="muted link-button"
+                  class="muted link-button entity-link"
                   type="button"
                   disabled
                 ></button>

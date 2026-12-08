@@ -6,11 +6,12 @@ import type { MenuPosition } from './contextMenu'
  */
 export function attachMenuTrigger(
   element: HTMLElement,
-  open: (position: MenuPosition) => void
+  open: (position: MenuPosition) => void,
+  focusTarget: HTMLElement = element
 ): void {
   element.addEventListener('contextmenu', (event) => {
     event.preventDefault()
-    element.focus({ preventScroll: true })
+    focusTarget.focus({ preventScroll: true })
     open({ x: event.clientX, y: event.clientY })
   })
 

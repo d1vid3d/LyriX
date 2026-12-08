@@ -2,6 +2,7 @@ import type { Album, Track } from '../../../shared/types'
 import type { MenuPosition } from '../../ui/contextMenu'
 import { createFavoriteButton } from '../../ui/favoriteButton'
 import { attachMenuTrigger } from '../../ui/menuTrigger'
+import { renderArtistLinks } from '../artistLinks'
 import {
   buildAlbumCopyrightLines,
   buildAlbumInfoRows,
@@ -29,13 +30,18 @@ export interface AlbumDetailOptions {
   onToggleFavorite?(trackId: string): void
   onPlayTrack(album: Album, track: Track): void
   onOpenTrackMenu?(album: Album, track: Track, play: () => void, position: MenuPosition): void
+  onOpenArtist(artistName: string): void
   onPlayAlbum(album: Album): void
   onShuffleAlbum(album: Album): void
 }
 
 export function renderAlbumDetail(options: AlbumDetailOptions, album: Album): void {
   options.title.textContent = album.title
-  options.artist.textContent = album.artist
+  renderArtistLinks(
+    options.artist,
+    album.albumArtistNames?.length ? album.albumArtistNames : [album.artist],
+    options.onOpenArtist
+  )
   options.playButton.onclick = () => options.onPlayAlbum(album)
   options.shuffleButton.onclick = () => options.onShuffleAlbum(album)
 

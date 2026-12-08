@@ -22,7 +22,7 @@ export function renderArtistLinks(
 
     const button = document.createElement('button')
     button.type = 'button'
-    button.className = 'link-button artist-link'
+    button.className = 'link-button artist-link entity-link'
     button.textContent = name
     button.addEventListener('click', (event) => {
       event.stopPropagation()
