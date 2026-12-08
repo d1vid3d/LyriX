@@ -123,6 +123,7 @@ describe('buildNavModel', () => {
       'import-playlist'
     ])
     expect(playlists?.actions.map((action) => action.icon)).toEqual(['plus', 'upload'])
+    expect(playlists?.reorderable).toBe(true)
     expect(item).toMatchObject({
       label: 'Road trip',
       viewId: null,

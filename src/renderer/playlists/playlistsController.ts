@@ -7,6 +7,7 @@ import type {
   PlaylistExportResult,
   PlaylistImportResult,
   PlaylistMoveItemInput,
+  PlaylistReorderInput,
   PlaylistRemoveItemsInput,
   PlaylistSummary,
   PlaylistsFailureReason,
@@ -23,6 +24,7 @@ export interface PlaylistsApi {
   addPlaylistTracks(input: PlaylistAddTracksInput): Promise<PlaylistsMutationResult>
   removePlaylistItems(input: PlaylistRemoveItemsInput): Promise<PlaylistsMutationResult>
   movePlaylistItem(input: PlaylistMoveItemInput): Promise<PlaylistsMutationResult>
+  reorderPlaylist(input: PlaylistReorderInput): Promise<PlaylistsMutationResult>
   removePlaylistMissing(id: string): Promise<PlaylistsMutationResult>
   setPlaylistCover(id: string): Promise<PlaylistCoverResult>
   removePlaylistCover(id: string): Promise<PlaylistsMutationResult>
@@ -190,6 +192,30 @@ export class PlaylistsController {
 
     await this.reload()
     await this.loadDetail(id)
+  }
+
+  /** Reorders the sidebar playlists, updating the shared summaries optimistically. */
+  async move(id: string, toIndex: number): Promise<void> {
+    const previous = this.state.summaries
+    const from = previous.findIndex((summary) => summary.id === id)
+    if (from < 0) return
+
+    const to = Math.min(Math.max(0, Math.trunc(toIndex)), previous.length - 1)
+    if (to === from) return
+
+    const next = [...previous]
+    const [moved] = next.splice(from, 1)
+    next.splice(to, 0, moved)
+    this.applySummaries(next)
+
+    const result = await this.request(() => this.deps.api.reorderPlaylist({ id, toIndex: to }))
+    if (!result.ok) {
+      this.applySummaries([...previous])
+      this.handleFailure(result.reason, () => void this.move(id, toIndex))
+      return
+    }
+
+    await this.reload()
   }
 
   async removeMissing(id: string): Promise<void> {

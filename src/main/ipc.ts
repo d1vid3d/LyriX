@@ -16,7 +16,8 @@ import {
   parsePlaylistId,
   parsePlaylistMoveItem,
   parsePlaylistRemoveItems,
-  parsePlaylistRename
+  parsePlaylistRename,
+  parsePlaylistReorder
 } from './lyrixdata/playlistsIpc'
 import type { PlaylistsStore } from './lyrixdata/playlistsStore'
 import { choosePlaylistCover } from './lyrixdata/playlistsCoverFlow'
@@ -248,7 +249,18 @@ export function registerIpc(
     try {
       return await playlists.moveItem(input.id, input.itemId, input.toIndex)
     } catch (error) {
-      console.error('[playlists] Could not reorder a playlist', error)
+      console.error('[playlists] Could not reorder a playlist item', error)
+      return { ok: false, reason: 'unavailable' }
+    }
+  })
+
+  ipcMain.handle('playlists:reorder', async (_event, value: unknown) => {
+    const input = parsePlaylistReorder(value)
+    if (!input) return { ok: false, reason: 'invalid' }
+    try {
+      return await playlists.move(input.id, input.toIndex)
+    } catch (error) {
+      console.error('[playlists] Could not reorder the sidebar playlists', error)
       return { ok: false, reason: 'unavailable' }
     }
   })

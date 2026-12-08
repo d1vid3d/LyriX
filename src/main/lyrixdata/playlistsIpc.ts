@@ -32,6 +32,11 @@ export interface PlaylistMoveItemRequest {
   toIndex: number
 }
 
+export interface PlaylistReorderRequest {
+  id: string
+  toIndex: number
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -103,4 +108,12 @@ export function parsePlaylistMoveItem(value: unknown): PlaylistMoveItemRequest |
     return null
   }
   return { id: value.id, itemId: value.itemId, toIndex: Math.trunc(value.toIndex) }
+}
+
+export function parsePlaylistReorder(value: unknown): PlaylistReorderRequest | null {
+  if (!isRecord(value) || !isValidPlaylistId(value.id)) return null
+  if (typeof value.toIndex !== 'number' || !Number.isFinite(value.toIndex) || value.toIndex < 0) {
+    return null
+  }
+  return { id: value.id, toIndex: Math.trunc(value.toIndex) }
 }

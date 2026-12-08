@@ -30,8 +30,9 @@
   and the whole top row (brand + Back/Forward) hide, and each rail row becomes a 48 px square
   with a 24 px icon or a 48 px playlist cover. Playlist items carry a square
   thumbnail (custom cover, else first-track album art, else the playlist icon), a track-count
-  badge, and context menu; the section header exposes icon-only plus and upload actions and shows
-  "No playlists yet" when empty.
+  badge, and context menu; they are pointer-reorderable within the section in both widths using the
+  shared drag ghost/shift/settle animation, and a new or imported playlist appears first. The
+  section header exposes icon-only plus and upload actions and shows "No playlists yet" when empty.
 - **Albums view** — album grid + empty state.
 - **Artists view** - artist list (one row per credited name; collab albums appear under each) +
   empty state.
@@ -157,6 +158,7 @@ listener; component-local keys are listed separately. The full table and matchin
 | Drag a playlist row's handle | Reorder with the same floating clone and drop animation; `Escape` cancels. |
 | Double-click/Enter on a playlist row | Play that row from the visible list. |
 | `Delete`/`Backspace` on a playlist row | Remove it from the playlist. |
+| Drag a playlist sidebar row | Reorder playlists within the Playlists section in both the expanded sidebar and compact rail; the shared clone/shift/settle animation applies and the order persists. |
 | Drag the sidebar separator | Resize from the 64 px rail to 360 px; crossing below 184 px collapses instantly to the rail while the drag continues. |
 | `←`/`→` on the focused sidebar separator | Step width by 16 px (`←` from the open edge collapses to the rail). |
 | `Home`/`End` on the sidebar separator | Jump to the rail or maximum width. |
@@ -190,7 +192,7 @@ listener; component-local keys are listed separately. The full table and matchin
   hide (with `Alt+←/→` still working) when the sidebar is a compact rail.
 - Playlist sidebar items use `aria-current="page"` when their detail is open; the section actions
   are real icon-only buttons with accessible labels/tooltips, and row menus are real buttons/menu
-  items. Thumbnails are decorative (`alt=""`) because the button
+  items. Thumbnails are decorative (`alt=""`), non-draggable native images because the button
   already exposes the playlist name. The header cover is a button with an explicit
   “Change playlist cover” label and is hidden for read-only playlists. Playlist row drag handles are
   decorative; a transparent row play button carries keyboard reorder/remove behavior, and the

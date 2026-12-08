@@ -3356,6 +3356,219 @@ async function main(runner, ctx) {
       document.querySelector('#playlist-name').textContent === 'Smoke Mix Renamed'`
   )
 
+  runner.step('playlist sidebar order: new at top, drag in both sidebar modes')
+  const readPlaylistOrder = () =>
+    cdp.evaluate(
+      `window.library.getPlaylists().then((items) => items.map((item) => ({ id: item.id, name: item.name })))`
+    )
+  const orderBeforeCreate = await readPlaylistOrder()
+  await clickSelector(cdp, '[data-section-action="new-playlist"]')
+  await cdp.waitFor(
+    'sidebar-created playlist starts inline edit',
+    `document.querySelector('#playlist-name-input').hidden === false`
+  )
+  await cdp.evaluate(`(() => {
+    const input = document.querySelector('#playlist-name-input')
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+  })()`)
+  await cdp.waitFor(
+    'new playlist appears at the top of the sidebar',
+    `document.querySelector('#sidebar-nav button[data-detail-kind="playlist"] .sidebar__label')?.textContent === 'Untitled playlist'`
+  )
+  const orderAfterCreate = await readPlaylistOrder()
+  runner.check(
+    'new playlist spawns at the top and is persisted first',
+    orderAfterCreate.length === orderBeforeCreate.length + 1 &&
+      orderAfterCreate[0]?.name === 'Untitled playlist',
+    JSON.stringify({ orderBeforeCreate, orderAfterCreate })
+  )
+
+  const expandedStart = await cdp.evaluate(`(() => {
+    const buttons = [...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')]
+    if (buttons.length < 2) return null
+    const source = buttons[0]
+    const last = buttons[buttons.length - 1]
+    const sourceRect = source.getBoundingClientRect()
+    const lastRect = last.getBoundingClientRect()
+    const x = Math.round(sourceRect.left + sourceRect.width / 2)
+    const y = Math.round(sourceRect.top + sourceRect.height / 2)
+    const targetY = Math.round(lastRect.bottom + 12)
+    const init = {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 21,
+      isPrimary: true,
+      button: 0,
+      buttons: 1
+    }
+    source.dispatchEvent(new PointerEvent('pointerdown', { ...init, clientX: x, clientY: y }))
+    window.dispatchEvent(new PointerEvent('pointermove', { ...init, clientX: x, clientY: y + 10 }))
+    return {
+      sourceName: source.querySelector('.sidebar__label')?.textContent ?? '',
+      x,
+      y,
+      targetY
+    }
+  })()`)
+  runner.check('expanded sidebar drag starts from a playlist row', expandedStart !== null)
+  await cdp.waitFor(
+    'expanded sidebar drag ghost appears',
+    `document.querySelectorAll('.list-drag-ghost').length === 1`
+  )
+  const expandedVisuals = await cdp.evaluate(`(() => {
+    window.dispatchEvent(
+      new PointerEvent('pointermove', {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 21,
+        isPrimary: true,
+        buttons: 1,
+        clientX: ${Math.round(expandedStart?.x ?? 0)},
+        clientY: ${Math.round(expandedStart?.targetY ?? 0)}
+      })
+    )
+    const ghost = document.querySelector('.list-drag-ghost')
+    const shifted = [...document.querySelectorAll('.sidebar__playlist-item.list-drag--shifted')]
+    return {
+      ghostLabel: ghost?.querySelector('.sidebar__label')?.textContent ?? '',
+      ghostZ: ghost ? Number(getComputedStyle(ghost).zIndex) : 0,
+      hasSource: !!document.querySelector('.sidebar__playlist-item.list-drag--source'),
+      shiftedCount: shifted.length,
+      insertionLines: document.querySelectorAll(
+        '.queue-insert-indicator, .playlist-insertion-indicator'
+      ).length
+    }
+  })()`)
+  runner.equal(
+    'expanded sidebar ghost mirrors the dragged playlist',
+    expandedVisuals.ghostLabel,
+    expandedStart?.sourceName
+  )
+  runner.check(
+    'expanded sidebar rows make way with the shared drag animation',
+    expandedVisuals.hasSource &&
+      expandedVisuals.shiftedCount >= 1 &&
+      expandedVisuals.ghostZ > 0 &&
+      expandedVisuals.insertionLines === 0,
+    JSON.stringify(expandedVisuals)
+  )
+
+  const expandedExpected = [...orderAfterCreate.slice(1), orderAfterCreate[0]].map(
+    (item) => item.id
+  )
+  await cdp.evaluate(`(() => {
+    window.dispatchEvent(
+      new PointerEvent('pointerup', {
+        bubbles: true,
+        pointerId: 21,
+        clientX: ${Math.round(expandedStart?.x ?? 0)},
+        clientY: ${Math.round(expandedStart?.targetY ?? 0)}
+      })
+    )
+  })()`)
+  await cdp.waitFor(
+    'expanded sidebar drag persists the order',
+    `(async () => {
+      const items = await window.library.getPlaylists()
+      return items.map((item) => item.id).join(',') === ${JSON.stringify(expandedExpected.join(','))}
+    })()`
+  )
+  await cdp.waitFor(
+    'expanded sidebar drag settles',
+    `document.querySelectorAll('.list-drag-ghost').length === 0`
+  )
+
+  await cdp.evaluate(`(() => {
+    const handle = document.querySelector('#sidebar-resizer')
+    handle.focus()
+    handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
+  })()`)
+  await cdp.waitFor(
+    'sidebar collapses before the second drag',
+    `document.querySelector('#sidebar').classList.contains('sidebar--collapsed')`
+  )
+  const thumbDragSafe = await cdp.evaluate(
+    `[...document.querySelectorAll('#sidebar-nav .sidebar__thumb')].every((image) => image.draggable === false)`
+  )
+  runner.check('sidebar playlist thumbnails are not native drag sources', thumbDragSafe)
+  const collapsedOrder = await readPlaylistOrder()
+  const collapsedStart = await cdp.evaluate(`(() => {
+    const buttons = [...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')]
+    if (buttons.length < 2) return null
+    const source = buttons[0]
+    const last = buttons[buttons.length - 1]
+    const sourceRect = source.getBoundingClientRect()
+    const lastRect = last.getBoundingClientRect()
+    const x = Math.round(sourceRect.left + sourceRect.width / 2)
+    const y = Math.round(sourceRect.top + sourceRect.height / 2)
+    const targetY = Math.round(lastRect.bottom + 12)
+    const init = {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 22,
+      isPrimary: true,
+      button: 0,
+      buttons: 1
+    }
+    source.dispatchEvent(new PointerEvent('pointerdown', { ...init, clientX: x, clientY: y }))
+    window.dispatchEvent(new PointerEvent('pointermove', { ...init, clientX: x, clientY: y + 10 }))
+    window.dispatchEvent(
+      new PointerEvent('pointermove', { ...init, clientX: x, clientY: targetY })
+    )
+    window.dispatchEvent(
+      new PointerEvent('pointerup', { ...init, buttons: 0, clientX: x, clientY: targetY })
+    )
+    return {
+      x,
+      targetY,
+      sourceName: source.querySelector('.sidebar__label')?.textContent ?? '',
+      ghost: document.querySelectorAll('.list-drag-ghost').length
+    }
+  })()`)
+  runner.check(
+    'collapsed sidebar drag starts from a playlist thumbnail',
+    collapsedStart !== null && collapsedStart.ghost === 1
+  )
+  const collapsedExpected = [...collapsedOrder.slice(1), collapsedOrder[0]].map((item) => item.id)
+  await cdp.waitFor(
+    'collapsed sidebar drag persists the order',
+    `(async () => {
+      const items = await window.library.getPlaylists()
+      return items.map((item) => item.id).join(',') === ${JSON.stringify(collapsedExpected.join(','))}
+    })()`
+  )
+  await cdp.waitFor(
+    'collapsed sidebar drag settles',
+    `document.querySelectorAll('.list-drag-ghost').length === 0`
+  )
+  await cdp.evaluate(
+    `document.querySelector('#sidebar-resizer').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))`
+  )
+  await cdp.waitFor(
+    'sidebar reopens after the collapsed drag',
+    `!document.querySelector('#sidebar').classList.contains('sidebar--collapsed')`
+  )
+  await cdp.evaluate(`(() => {
+    const item = [...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')]
+      .find((candidate) => candidate.textContent.includes('Smoke Mix Renamed'))
+    item?.click()
+  })()`)
+  await cdp.waitFor(
+    'smoke playlist reopens after order testing',
+    `document.querySelector('#playlist-view').hidden === false &&
+      document.querySelector('#playlist-name').textContent === 'Smoke Mix Renamed'`
+  )
+  const finalOrder = await readPlaylistOrder()
+  const smokeSummary = finalOrder.find((item) => item.name === 'Smoke Mix Renamed')
+  for (const item of finalOrder) {
+    if (item.id === smokeSummary?.id) continue
+    await cdp.evaluate(`window.library.deletePlaylist(${JSON.stringify(item.id)})`)
+  }
+  await cdp.waitFor(
+    'sidebar order test playlists are cleaned up',
+    `[...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')].length === 1`
+  )
+
   await clickSelector(cdp, '#playlist-more')
   await cdp.waitFor(
     'playlist More menu opens',

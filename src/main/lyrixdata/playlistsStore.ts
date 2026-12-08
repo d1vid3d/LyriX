@@ -153,6 +153,8 @@ export class PlaylistsStore {
     const write = await this.options.store.writePlaylistFile(file.id, file)
     if (!write.ok) return { ok: false, reason: toFailure(write.reason) }
 
+    // New playlists always open at the top; the order is persisted beside the library metadata.
+    await this.options.store.writePlaylistOrder([file.id, ...existing.map((summary) => summary.id)])
     await this.reload()
     return { ok: true, playlistId: file.id }
   }
@@ -222,6 +224,28 @@ export class PlaylistsStore {
     return this.mutate(id, (file, now) => {
       const items = file.items.filter((item) => this.resolveItem(item).status !== 'missing')
       return items.length === file.items.length ? null : { ...file, items, updatedAt: now }
+    })
+  }
+
+  /** Moves a whole playlist in the sidebar order persisted in library.json. */
+  async move(id: string, toIndex: number): Promise<PlaylistResult> {
+    return this.enqueueMutation(async () => {
+      const summaries = await this.readSummaries()
+      const from = summaries.findIndex((summary) => summary.id === id)
+      if (from < 0) return { ok: false, reason: 'not-found' }
+
+      const to = clamp(Math.trunc(toIndex), 0, summaries.length - 1)
+      if (to === from) return { ok: true }
+
+      const order = summaries.map((summary) => summary.id)
+      const [moved] = order.splice(from, 1)
+      order.splice(to, 0, moved)
+
+      const write = await this.options.store.writePlaylistOrder(order)
+      if (!write.ok) return { ok: false, reason: toFailure(write.reason) }
+
+      await this.reload()
+      return { ok: true }
     })
   }
 
@@ -402,7 +426,16 @@ export class PlaylistsStore {
     }
 
     this.lastSkippedCount = skipped
-    return summaries.sort((a, b) => comparePlaylistNames(a.name, b.name)).slice(0, MAX_PLAYLISTS)
+    const order = await this.options.store.readPlaylistOrder()
+    const orderIndex = new Map(order.map((id, index) => [id, index]))
+    const ordered = summaries
+      .filter((summary) => orderIndex.has(summary.id))
+      .sort((a, b) => (orderIndex.get(a.id) ?? 0) - (orderIndex.get(b.id) ?? 0))
+    const unordered = summaries
+      .filter((summary) => !orderIndex.has(summary.id))
+      .sort((a, b) => comparePlaylistNames(a.name, b.name))
+
+    return [...unordered, ...ordered].slice(0, MAX_PLAYLISTS)
   }
 
   private summaryFor(file: PlaylistFile, readOnly: boolean): PlaylistSummary {

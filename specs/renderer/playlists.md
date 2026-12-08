@@ -22,14 +22,14 @@ add-to-playlist picker, queue-to-playlist flow, and playlist dialogs.
 ## Controller (`playlistsController.ts`)
 
 DOM-free, subscribe-style state `{ summaries, loaded }` plus a detail cache by id. API-backed methods:
-`reload`, `loadDetail`, `create`, `rename`, `delete`, `addTracks`, `removeItems`, `moveItem`,
+`reload`, `loadDetail`, `create`, `rename`, `delete`, `move`, `addTracks`, `removeItems`, `moveItem`,
 `removeMissing`, `setCover`, `removeCover`, `exportPlaylist`, `importPlaylist`.
 
 - Explicit write failures route to the data disclaimer for `read-only`, `unavailable`, and
   `newer-version`, with the same retry-once closure pattern as favorites.
 - `not-found` shows a toast and reloads; `invalid` shows a generic update failure.
-- Reorder and remove are optimistic. A failure restores the cached detail and offers retry through
-  the disclaimer path.
+- Sidebar reorder, item reorder, and remove are optimistic. A failure restores the previous
+  summaries/detail and offers retry through the disclaimer path.
 - `start()` subscribes to `playlists:changed`; a library change clears cached details and reloads.
 
 ## Playlist covers
@@ -45,13 +45,19 @@ edges of non-square images. M3U8 import/export does not carry covers.
 
 `buildPlaylistsNavSection(summaries)` produces the **Playlists** section appended to `NAV_SECTIONS`:
 
-- One item per playlist, sorted by the main-process summaries, using a square thumbnail (24 px,
-  rounded), the playlist name, a track count badge (`trackCount + missingCount`), and a `playlist`
-  detail target. The thumbnail is the custom cover, else the first resolved track's small album
-  cover; a missing/failed image falls back to the playlist icon.
+- One item per playlist, sorted by the main-process summaries' persisted order. A new or imported
+  playlist is always first. Each item uses a square thumbnail (24 px, rounded), the playlist name, a
+  track count badge (`trackCount + missingCount`), and a `playlist` detail target. The thumbnail is
+  the custom cover, else the first resolved track's small album cover; a missing/failed image falls
+  back to the playlist icon.
 - Section actions: plus icon (default-named playlist, opened with the name in inline edit) and
   upload icon (M3U8 import); both are icon-only with accessible labels/tooltips and use
   `--sidebar-action-size`/`--sidebar-action-icon-size` from `playlists.css`.
+- Playlist rows are pointer-reorderable in both the expanded sidebar and the compact rail. Dragging
+  starts after a small pointer threshold, uses the shared `ListDragController` ghost/shift/settle
+  animation, and calls `reorderPlaylist({ id, toIndex })`. Thumbnails are non-draggable so the native
+  image drag never replaces the reorder gesture. The controller reorders its summaries
+  optimistically and rolls back with the normal disclaimer path on a failed write.
 - Header actions are hidden in the collapsed sidebar; the section scrolls with the sidebar.
 - With no playlists the section shows the muted line “No playlists yet”.
 - Sidebar context menu: Play, Shuffle, Rename, Export as M3U8…, Delete playlist. Rename opens the

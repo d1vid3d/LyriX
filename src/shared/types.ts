@@ -9,6 +9,7 @@ import type {
   PlaylistExportResult,
   PlaylistImportResult,
   PlaylistMoveItemInput,
+  PlaylistReorderInput,
   PlaylistRemoveItemsInput,
   PlaylistSummary,
   PlaylistsMutationResult,
@@ -251,6 +252,7 @@ export interface LibraryApi {
   addPlaylistTracks(input: PlaylistAddTracksInput): Promise<PlaylistsMutationResult>
   removePlaylistItems(input: PlaylistRemoveItemsInput): Promise<PlaylistsMutationResult>
   movePlaylistItem(input: PlaylistMoveItemInput): Promise<PlaylistsMutationResult>
+  reorderPlaylist(input: PlaylistReorderInput): Promise<PlaylistsMutationResult>
   removePlaylistMissing(id: string): Promise<PlaylistsMutationResult>
   setPlaylistCover(id: string): Promise<PlaylistCoverResult>
   removePlaylistCover(id: string): Promise<PlaylistsMutationResult>

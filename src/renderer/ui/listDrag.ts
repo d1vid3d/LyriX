@@ -26,6 +26,8 @@ export interface ListDragOptions {
   rowSelector: string
   pointerY: number
   autoScroll?: boolean
+  /** Viewport top of the first draggable row at the current scroll; defaults to the scroller top. */
+  originTop?(): number
   /** Maps a whole-scroller pointer gap to the draggable-slot space. */
   gapToSlot(gap: number): number
   /** Draggable slot for a rendered row, or null when the row never shifts. */
@@ -179,8 +181,8 @@ export class ListDragController {
     const rect = scroller.getBoundingClientRect()
     const gap = rowGapAtPointer({
       pointerY: this.pointerY,
-      listTop: rect.top,
-      scrollTop: scroller.scrollTop,
+      listTop: this.originTop(rect),
+      scrollTop: 0,
       rowHeight: this.options.rowHeight,
       rowCount: this.options.rowCount
     })
@@ -217,8 +219,7 @@ export class ListDragController {
     if (commit) {
       const rect = this.options.scroller.getBoundingClientRect()
       const rowIndex = Math.max(0, this.options.dropRowIndex(this.slot))
-      targetTop =
-        rect.top - this.options.scroller.scrollTop + rowTopOffset(rowIndex, this.options.rowHeight)
+      targetTop = this.originTop(rect) + rowTopOffset(rowIndex, this.options.rowHeight)
       this.options.commit(this.slot)
     } else {
       const source = this.source.isConnected ? this.source : this.options.findSourceRow()
@@ -226,6 +227,10 @@ export class ListDragController {
     }
 
     this.settleTo(targetTop)
+  }
+
+  private originTop(rect: DOMRect): number {
+    return this.options.originTop?.() ?? rect.top - this.options.scroller.scrollTop
   }
 
   private settleTo(top: number): void {

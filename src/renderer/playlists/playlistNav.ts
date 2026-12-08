@@ -12,6 +12,7 @@ export function buildPlaylistsNavSection(
     id: PLAYLISTS_NAV_SECTION_ID,
     label: 'Playlists',
     emptyText: summaries.length === 0 ? 'No playlists yet' : undefined,
+    reorderable: true,
     actions: [
       { id: 'new-playlist', label: 'New playlist', title: 'New playlist', icon: 'plus' },
       {

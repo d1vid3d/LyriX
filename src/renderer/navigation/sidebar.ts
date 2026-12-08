@@ -3,11 +3,14 @@ import { NAV_ICONS } from './navIcons'
 import type { NavIconKey } from './navIcons'
 import type { NavItemModel, NavModel, NavSectionModel } from './navModel'
 import type { MenuPosition } from '../ui/contextMenu'
+import { dropHoleSlot } from '../queue/dragReorder'
+import { ListDragController } from '../ui/listDrag'
 
 export interface SidebarCallbacks {
   onActivate(item: NavItemModel): void
   onSectionAction?(sectionId: string, actionId: string): void
   onItemMenu?(item: NavItemModel, position: MenuPosition): void
+  onReorderItem?(sectionId: string, itemId: string, toIndex: number): void
 }
 
 export interface SidebarDeps {
@@ -24,10 +27,21 @@ function createIcon(icon: NavIconKey, className = 'sidebar__icon'): SVGSVGElemen
 export class Sidebar {
   private readonly deps: SidebarDeps
   private itemButtons = new Map<string, HTMLButtonElement>()
+  private drag: ListDragController | null = null
+  private pendingDrag: {
+    pointerId: number
+    startX: number
+    startY: number
+    sectionId: string
+    item: NavItemModel
+    row: HTMLLIElement
+  } | null = null
+  private suppressClick = false
 
   constructor(deps: SidebarDeps) {
     this.deps = deps
     deps.nav.addEventListener('keydown', this.handleNavKeydown)
+    deps.nav.addEventListener('pointerdown', this.handleNavPointerDown, true)
   }
 
   update(model: NavModel): void {
@@ -48,11 +62,20 @@ export class Sidebar {
     )
 
     if (focusedId) this.itemButtons.get(focusedId)?.focus({ preventScroll: true })
+    this.drag?.refresh()
   }
 
   destroy(): void {
+    this.cancelPendingDrag()
+    this.drag?.destroy()
+    this.drag = null
     this.deps.nav.removeEventListener('keydown', this.handleNavKeydown)
+    this.deps.nav.removeEventListener('pointerdown', this.handleNavPointerDown, true)
     this.deps.nav.replaceChildren()
+  }
+
+  private readonly handleNavPointerDown = (): void => {
+    this.suppressClick = false
   }
 
   private renderSection(section: NavSectionModel): HTMLElement {
@@ -94,7 +117,13 @@ export class Sidebar {
     const list = document.createElement('ul')
     list.className = 'sidebar__list'
     list.setAttribute('aria-labelledby', heading.id)
-    for (const item of section.items) list.append(this.renderListItem(item))
+    if (section.reorderable) {
+      list.classList.add('sidebar__list--reorderable')
+      list.dataset.sidebarSection = section.id
+    }
+    for (const [index, item] of section.items.entries()) {
+      list.append(this.renderListItem(item, section, index))
+    }
 
     container.append(header, list)
     if (section.items.length === 0 && section.emptyText) {
@@ -116,7 +145,7 @@ export class Sidebar {
     return container
   }
 
-  private renderListItem(item: NavItemModel): HTMLLIElement {
+  private renderListItem(item: NavItemModel, section?: NavSectionModel, index = 0): HTMLLIElement {
     const listItem = document.createElement('li')
     const button = document.createElement('button')
     button.type = 'button'
@@ -141,6 +170,17 @@ export class Sidebar {
       button.setAttribute('aria-current', 'page')
     }
 
+    if (section?.reorderable && item.detail) {
+      listItem.classList.add('sidebar__playlist-item', 'list-drag-row')
+      listItem.dataset.sidebarSlot = String(index)
+      listItem.dataset.sidebarItemId = item.id
+      button.classList.add('sidebar__item--reorderable')
+      button.addEventListener('pointerdown', (event) =>
+        this.beginPendingDrag(event, section.id, item, listItem)
+      )
+      button.addEventListener('dragstart', (event) => event.preventDefault())
+    }
+
     const label = document.createElement('span')
     label.className = 'sidebar__label'
     label.textContent = item.label
@@ -159,7 +199,10 @@ export class Sidebar {
       button.append(badge)
     }
 
-    button.addEventListener('click', () => this.deps.callbacks.onActivate(item))
+    button.addEventListener('click', () => {
+      if (this.suppressClick) return
+      this.deps.callbacks.onActivate(item)
+    })
     button.addEventListener('contextmenu', (event) => {
       if (!item.detail || !this.deps.callbacks.onItemMenu) return
       event.preventDefault()
@@ -182,11 +225,112 @@ export class Sidebar {
     image.className = 'sidebar__thumb'
     image.src = item.thumbnailUrl ?? ''
     image.alt = ''
+    image.draggable = false
     image.loading = 'lazy'
     image.decoding = 'async'
     image.setAttribute('aria-hidden', 'true')
     image.addEventListener('error', () => image.replaceWith(createIcon(item.icon)), { once: true })
     return image
+  }
+
+  private beginPendingDrag(
+    event: PointerEvent,
+    sectionId: string,
+    item: NavItemModel,
+    row: HTMLLIElement
+  ): void {
+    if (event.button !== 0 || this.drag) return
+    this.suppressClick = false
+    this.cancelPendingDrag()
+    this.pendingDrag = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      sectionId,
+      item,
+      row
+    }
+    window.addEventListener('pointermove', this.handlePendingMove, { passive: false })
+    window.addEventListener('pointerup', this.handlePendingUp)
+    window.addEventListener('pointercancel', this.cancelPendingDrag)
+  }
+
+  private readonly handlePendingMove = (event: PointerEvent): void => {
+    const pending = this.pendingDrag
+    if (!pending || event.pointerId !== pending.pointerId) return
+    if (Math.hypot(event.clientX - pending.startX, event.clientY - pending.startY) < 5) return
+
+    this.cancelPendingDrag()
+    if (!pending.row.isConnected) return
+    event.preventDefault()
+    this.startDrag(pending, event.clientY)
+  }
+
+  private readonly handlePendingUp = (event: PointerEvent): void => {
+    if (this.pendingDrag?.pointerId === event.pointerId) this.cancelPendingDrag()
+  }
+
+  private readonly cancelPendingDrag = (): void => {
+    if (!this.pendingDrag) return
+    this.pendingDrag = null
+    window.removeEventListener('pointermove', this.handlePendingMove)
+    window.removeEventListener('pointerup', this.handlePendingUp)
+    window.removeEventListener('pointercancel', this.cancelPendingDrag)
+  }
+
+  private startDrag(pending: NonNullable<Sidebar['pendingDrag']>, pointerY: number): void {
+    const list = this.playlistList(pending.sectionId)
+    const playlistId = pending.item.detail?.kind === 'playlist' ? pending.item.detail.id : null
+    if (!list || !playlistId) return
+
+    const rows = [...list.querySelectorAll<HTMLElement>('.sidebar__playlist-item')]
+    const sourceSlot = rows.indexOf(pending.row)
+    if (sourceSlot < 0) return
+
+    const rect = pending.row.getBoundingClientRect()
+    const gap = Number.parseFloat(getComputedStyle(list).rowGap || '0')
+    const rowHeight = rect.height + (Number.isFinite(gap) ? gap : 0)
+    if (rowHeight <= 0) return
+
+    this.suppressClick = true
+    this.drag = new ListDragController({
+      scroller: this.deps.nav,
+      source: pending.row,
+      sourceSlot,
+      rowCount: rows.length,
+      rowHeight,
+      rowSelector: '.sidebar__playlist-item',
+      pointerY,
+      autoScroll: true,
+      originTop: () => this.playlistList(pending.sectionId)?.getBoundingClientRect().top ?? 0,
+      gapToSlot: (slotGap) => Math.min(Math.max(0, Math.round(slotGap)), rows.length),
+      rowSlot: (row) => {
+        const value = Number.parseInt(row.dataset.sidebarSlot ?? '', 10)
+        return Number.isFinite(value) ? value : null
+      },
+      dropRowIndex: (slot) => dropHoleSlot(sourceSlot, slot),
+      findSourceRow: () =>
+        this.deps.nav.querySelector<HTMLElement>(
+          `.sidebar__playlist-item[data-sidebar-item-id="${CSS.escape(pending.item.id)}"]`
+        ),
+      commit: (slot) => {
+        this.deps.callbacks.onReorderItem?.(
+          pending.sectionId,
+          playlistId,
+          dropHoleSlot(sourceSlot, slot)
+        )
+      },
+      onDestroy: () => {
+        this.drag = null
+        this.suppressClick = false
+      }
+    })
+  }
+
+  private playlistList(sectionId: string): HTMLElement | null {
+    return this.deps.nav.querySelector<HTMLElement>(
+      `.sidebar__list[data-sidebar-section="${CSS.escape(sectionId)}"]`
+    )
   }
 
   private focusedItemId(): string | null {

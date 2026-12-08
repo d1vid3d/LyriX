@@ -75,6 +75,12 @@ export interface PlaylistMoveItemInput {
   toIndex: number
 }
 
+/** Moves a whole playlist within the sidebar order persisted in `library.json`. */
+export interface PlaylistReorderInput {
+  id: string
+  toIndex: number
+}
+
 export type PlaylistsFailureReason =
   'read-only' | 'unavailable' | 'newer-version' | 'not-found' | 'invalid'
 

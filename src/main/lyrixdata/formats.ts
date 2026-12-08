@@ -1,4 +1,5 @@
 import type { TrackRef } from './trackRef'
+import { isValidPlaylistId, MAX_PLAYLISTS } from '../../shared/playlists'
 
 export const LIBRARY_FILE_VERSION = 1
 export const FAVORITES_FILE_VERSION = 1
@@ -13,6 +14,8 @@ export interface LibraryFile {
   writtenBy: WrittenBy
   /** Missing means DEFAULT_HISTORY_RECORDING. */
   historyRecording?: boolean
+  /** Sidebar playlist ids in display order; missing ids fall back to name order. */
+  playlistOrder?: string[]
 }
 
 export interface WrittenBy {
@@ -66,6 +69,20 @@ export function historyRecordingFromLibrary(library: LibraryFile | null): boolea
     return DEFAULT_HISTORY_RECORDING
   }
   return library.historyRecording === true
+}
+
+/** Valid, deduplicated playlist ids from the library file; malformed entries are ignored. */
+export function playlistOrderFromLibrary(library: LibraryFile | null): string[] {
+  if (!library || !Array.isArray(library.playlistOrder)) return []
+  const seen = new Set<string>()
+  const order: string[] = []
+  for (const id of library.playlistOrder) {
+    if (!isValidPlaylistId(id) || seen.has(id)) continue
+    seen.add(id)
+    order.push(id)
+    if (order.length >= MAX_PLAYLISTS) break
+  }
+  return order
 }
 
 export function isValidLibraryId(value: unknown): value is string {

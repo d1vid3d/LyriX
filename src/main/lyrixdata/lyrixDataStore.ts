@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import type { LyrixDataStatus } from '../../shared/types'
 import type { PlaylistFile } from '../../shared/playlists'
-import { isValidPlaylistId } from '../../shared/playlists'
+import { isValidPlaylistId, MAX_PLAYLISTS } from '../../shared/playlists'
 import type { FsAdapter, FsFailureReason } from './fsAdapter'
 import { classifyFsError, isNotFound } from './fsAdapter'
 import {
@@ -10,6 +10,7 @@ import {
   historyRecordingFromLibrary,
   LIBRARY_FILE_VERSION,
   makeWrittenBy,
+  playlistOrderFromLibrary,
   validateFavoritesFile,
   validateLibraryFile
 } from './formats'
@@ -245,6 +246,63 @@ export class LyrixDataStore {
       enabled: historyRecordingFromLibrary(read.value),
       newerVersion: read.newerVersion
     }
+  }
+
+  /** Sidebar playlist order persisted in library.json; malformed entries are ignored. */
+  async readPlaylistOrder(): Promise<string[]> {
+    const store = this.libraryStore
+    if (!store) return []
+    const read = await store.read()
+    return playlistOrderFromLibrary(read.value)
+  }
+
+  /** Replaces the sidebar playlist order in library.json without touching playlist files. */
+  async writePlaylistOrder(ids: readonly string[]): Promise<FavoritesFileWriteResult> {
+    const unique = new Set(ids)
+    if (
+      ids.length > MAX_PLAYLISTS ||
+      unique.size !== ids.length ||
+      ids.some((id) => !isValidPlaylistId(id))
+    ) {
+      return { ok: false, reason: 'unavailable' }
+    }
+
+    const created = await this.ensureCreated()
+    if (!created) return this.failureFromStatus()
+
+    const generation = this.generation
+    return this.enqueue(async () => {
+      if (generation !== this.generation) return { ok: false, reason: 'unavailable' }
+
+      const store = this.libraryStore
+      if (!store) return { ok: false, reason: 'unavailable' }
+
+      const read = await store.read()
+      if (generation !== this.generation) return { ok: false, reason: 'unavailable' }
+      if (read.newerVersion) return { ok: false, reason: 'newer-version' }
+      if (!read.value) return { ok: false, reason: 'unavailable' }
+
+      const payload: LibraryFile = {
+        ...read.value,
+        playlistOrder: [...ids],
+        writtenBy: makeWrittenBy(this.options.appVersion, this.options.machineId)
+      }
+      const result = await store.write(payload)
+      if (generation !== this.generation) return { ok: false, reason: 'unavailable' }
+      if (!result.ok) {
+        this.failWrite(result.reason, result.message)
+        return { ok: false, reason: result.reason }
+      }
+
+      this.libraryId = payload.libraryId
+      this.setStatus({
+        state: 'ready',
+        writable: true,
+        libraryId: payload.libraryId,
+        message: null
+      })
+      return { ok: true }
+    })
   }
 
   /**

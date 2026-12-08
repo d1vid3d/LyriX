@@ -11,6 +11,7 @@ import type {
   PlaylistExportResult,
   PlaylistImportResult,
   PlaylistMoveItemInput,
+  PlaylistReorderInput,
   PlaylistRemoveItemsInput,
   PlaylistSummary,
   PlaylistsMutationResult,
@@ -83,6 +84,8 @@ const library: LibraryApi = {
     ipcRenderer.invoke('playlists:remove-items', input),
   movePlaylistItem: (input: PlaylistMoveItemInput): Promise<PlaylistsMutationResult> =>
     ipcRenderer.invoke('playlists:move-item', input),
+  reorderPlaylist: (input: PlaylistReorderInput): Promise<PlaylistsMutationResult> =>
+    ipcRenderer.invoke('playlists:reorder', input),
   removePlaylistMissing: (id: string): Promise<PlaylistsMutationResult> =>
     ipcRenderer.invoke('playlists:remove-missing', id),
   setPlaylistCover: (id: string): Promise<PlaylistCoverResult> =>

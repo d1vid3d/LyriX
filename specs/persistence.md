@@ -27,7 +27,7 @@ All paths are under Electron `userData`.
 | `session-position.json` | Version 1, library folder, and `{ entryId, trackId, position }` for the current entry. | Validated, atomic, throttled to 1 s. |
 | `machine-id.json` | `{ machineId }`, a random UUID created once for `writtenBy` stamps. | Atomic. |
 | `<library>/LyrixData/README.txt` | Portable user note. | Created on first write only. |
-| `<library>/LyrixData/library.json` | Version 1, stable `libraryId`, `createdAt`, `writtenBy`. | Atomic, `.bak`, unknown fields kept. |
+| `<library>/LyrixData/library.json` | Version 1, stable `libraryId`, `createdAt`, optional `historyRecording` and `playlistOrder`, `writtenBy`. | Atomic, `.bak`, unknown fields kept. |
 | `<library>/LyrixData/favorites.json` | Version 1, `items: [{ ref, addedAt }]`, `writtenBy`. | Atomic, `.bak`, unknown fields kept. |
 | `<library>/LyrixData/history.jsonl` | One `{ v, ref, at, m }` JSON object per line, append-only; `library.json` carries `historyRecording`. | Append-only; atomically replaced only by Clear history. |
 | `<library>/LyrixData/playlists/<id>.json` | Version 1 playlist; see [main/playlists.md](main/playlists.md). | Atomic, `.bak`, unknown fields kept. |
@@ -50,7 +50,8 @@ path-preserving tag updates. A missing `translations` map is equivalent to an em
 | settings, window state, resume session, lyric/translation choices, tag cache, covers, `machine-id.json` | `README.txt`, `library.json`, `favorites.json`, `history.jsonl`, `playlists/<id>.json`, `playlists/<id>.jpg` |
 
 Only LyrixData follows the library across disks and mounts, and LyriX writes there only during an
-explicit write (favorites, history after opt-in, or a playlist/import). Opening, scanning, and
+explicit write (favorites, history after opt-in, a playlist/import, or a sidebar playlist order
+change). Opening, scanning, and
 browsing a library never creates it. Playlist files, limits, and M3U8 export rules are owned by
 [main/playlists.md](main/playlists.md). The write invariant and file formats are owned by
 [main/lyrixdata.md](main/lyrixdata.md) and [main/history.md](main/history.md); invariant 13 in

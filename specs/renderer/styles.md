@@ -87,7 +87,8 @@ Component CSS must consume these tokens; no component sheet contains a literal h
 - The path strip keeps the app name, regular hyphen, folder, and counts in one mono/smoke style.
 - Sidebar: a 16px-radius ink panel with 20/22px top padding, 18px coral logo, 14/600 wordmark, 26px
   history buttons, mono section tags, 13/500 nav rows, and mono 10px counts. Expanded library rows
-  are text-only; playlist cover thumbnails remain. The compact rail hides the top row and restores
+  are text-only; playlist cover thumbnails remain. Playlist rows use the normal pointer cursor and
+  the shared drag styles. The compact rail hides the top row and restores
   24px icons and 48px playlist covers.
 - The resizer is a transparent 10px gutter. A slate line appears only on hover/focus/drag; the
   large-panel border rule is not violated at rest.
@@ -135,11 +136,14 @@ Component CSS must consume these tokens; no component sheet contains a literal h
 
 ## Drag reorder (`styles/drag.css`)
 
-- The queue panel and playlist rows share one drag style: `.list-drag-ghost` is a fixed clone above
+- The queue panel, playlist rows, and the Playlists sidebar section share one drag style:
+  `.list-drag-ghost` is a fixed clone above
   the queue layer (`calc(var(--z-queue) + 1)`) with the panel shadow; `.list-drag--source` hides the
   in-flow row; `.list-drag--shifted` translates rows by `--list-drag-shift` over the 150ms transform
   transition; `.list-drag-ghost--settling` slides the clone into the drop row over 180ms while the
-  shadow fades. There is no insertion line.
+  shadow fades. There is no insertion line. Reorderable sidebar items keep the normal pointer cursor
+  while hovering and switch to grabbing only during the drag; the compact
+  rail constrains each playlist row to the 48 px square so the ghost matches the visible thumbnail.
 
 ## Player bar (`style.css`)
 

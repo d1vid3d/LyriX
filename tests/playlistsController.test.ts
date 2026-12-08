@@ -15,6 +15,12 @@ const summary: PlaylistSummary = {
   coverUrl: null
 }
 
+const summary2: PlaylistSummary = {
+  ...summary,
+  id: 'p2',
+  name: 'Other'
+}
+
 const detail: PlaylistDetailView = {
   id: 'p1',
   name: 'Mix',
@@ -54,6 +60,7 @@ function setup(apiOverrides: Partial<PlaylistsApi> = {}) {
     addPlaylistTracks: vi.fn(async () => ({ ok: true as const })),
     removePlaylistItems: vi.fn(async () => ({ ok: true as const })),
     movePlaylistItem: vi.fn(async () => ({ ok: true as const })),
+    reorderPlaylist: vi.fn(async () => ({ ok: true as const })),
     removePlaylistMissing: vi.fn(async () => ({ ok: true as const })),
     setPlaylistCover: vi.fn(async () => ({ ok: true as const, canceled: true as const })),
     removePlaylistCover: vi.fn(async () => ({ ok: true as const })),
@@ -94,6 +101,41 @@ describe('PlaylistsController', () => {
 
     blocked[0].retry()
     await vi.waitFor(() => expect(api.movePlaylistItem).toHaveBeenCalledTimes(2))
+  })
+
+  it('optimistically reorders sidebar summaries and persists the move', async () => {
+    let playlists = [summary, summary2]
+    const api = {
+      getPlaylists: vi.fn(async () => playlists),
+      reorderPlaylist: vi.fn(async ({ id, toIndex }: { id: string; toIndex: number }) => {
+        const next = [...playlists]
+        const from = next.findIndex((item) => item.id === id)
+        const [moved] = next.splice(from, 1)
+        next.splice(toIndex, 0, moved)
+        playlists = next
+        return { ok: true as const }
+      })
+    }
+    const { controller } = setup(api)
+    await controller.reload()
+
+    await controller.move('p2', 0)
+
+    expect(api.reorderPlaylist).toHaveBeenCalledWith({ id: 'p2', toIndex: 0 })
+    expect(controller.getState().summaries.map((item) => item.id)).toEqual(['p2', 'p1'])
+  })
+
+  it('rolls back a failed sidebar reorder', async () => {
+    const { controller, blocked } = setup({
+      getPlaylists: vi.fn(async () => [summary, summary2]),
+      reorderPlaylist: vi.fn(async () => ({ ok: false as const, reason: 'read-only' as const }))
+    })
+    await controller.reload()
+
+    await controller.move('p2', 0)
+
+    expect(controller.getState().summaries.map((item) => item.id)).toEqual(['p1', 'p2'])
+    expect(blocked[0]?.reason).toBe('read-only')
   })
 
   it('optimistically removes and rolls back on failure', async () => {

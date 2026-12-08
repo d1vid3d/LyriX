@@ -18,11 +18,11 @@ This is the **only** file where volatile verification numbers (test counts, file
 | `npm run format:check` | Passes (Prettier, code and configuration only). |
 | `npm run lint` | Passes (ESLint flat config, including type-aware TypeScript rules). |
 | `npm run typecheck` | Passes (main/preload and renderer projects). |
-| `npm test` | 870 tests pass across 94 files. |
+| `npm test` | 873 tests pass across 94 files. |
 | `npm run verify:fast` | Passes; runs `format:check`, lint, both typechecks, and the unit tests. |
 | `npm run verify:strict` | Passes; runs the fast gate, build, Tier 1, and Tier 2. |
 | `npm run build` | Passes; emits `build/main`, `build/preload`, `build/renderer`. |
-| `npm run test:e2e` | Passes; 304 smoke checks, 11 multi-artist checks, and 80 format checks (Tier 1). |
+| `npm run test:e2e` | Passes; 310 smoke checks, 11 multi-artist checks, and 80 format checks (Tier 1). |
 | `npm run test:e2e:full` | Passes; 161 checks (Tier 2 regression). |
 | `npm run test:e2e:visual` | Passes; 36 checks (Tier 3 visual). |
 | `npm run dev` | Starts electron-vite and Electron. |
@@ -125,10 +125,10 @@ separate `e2e` CI job on pull requests, pushes, and manual dispatch.
 | `tests/navModel.test.ts` | One Library section containing every view; active sidebar item for every view and detail parent; `aria-current` only on the active item; badge passthrough and omission for zero/unknown; collapsed passthrough; generated shortcut labels; playlist plus/upload section-action icons; playlist thumbnail precedence (custom cover, resolver fallback, icon). |
 | `tests/scrollRestore.test.ts` | Clamped scroll target for normal, negative, oversized, non-scrolling, and invalid metrics. |
 | `tests/mouseNavigation.test.ts` | Mouse side buttons 3/4 map to back/forward; other buttons are ignored. |
-| `tests/playlistsStore.test.ts` | Playlist path validation; lazy directory creation; main+.bak delete; create/default names/rename/delete; duplicate adds and insertion index; remove by itemId; move edges; missing fingerprint rows; re-resolution and library switch; external RMW/unknown fields; relink healing on the next write; newer-version read-only; unreadable-file skip count; missing removal requires an index; portable cover write/version/URL, replace, remove, delete-with-playlist, malformed-stamp ignore, and invalid-version/empty-bytes rejection. |
+| `tests/playlistsStore.test.ts` | Playlist path validation; lazy directory creation; main+.bak delete; create/default names/rename/delete; new-playlist-top sidebar order, move persistence, and reload; duplicate adds and insertion index; remove by itemId; move edges; missing fingerprint rows; re-resolution and library switch; external RMW/unknown fields; relink healing on the next write; newer-version read-only; unreadable-file skip count; missing removal requires an index; portable cover write/version/URL, replace, remove, delete-with-playlist, malformed-stamp ignore, and invalid-version/empty-bytes rejection. |
 | `tests/m3u8.test.ts` | Writer BOM/EXT tags, relative/absolute path fallback, forward slashes, skipped missing count; parser BOM/CRLF/comments/backslashes/file URLs/commas/playlist/limits. |
 | `tests/m3u8Resolve.test.ts` | Directory and root resolution, unique/ambiguous suffix, fingerprint duration fallback, cross-root import, unmatched reporting. |
-| `tests/playlistsController.test.ts` | Optimistic reorder/remove rollback and retry, disclaimer routing, library-change reload/clear, cover picker success/cancel/invalid handling, and cover-removal toast. |
+| `tests/playlistsController.test.ts` | Optimistic sidebar reorder and item reorder/remove rollback and retry, disclaimer routing, library-change reload/clear, cover picker success/cancel/invalid handling, and cover-removal toast. |
 | `tests/playlistCover.test.ts` | JPEG/PNG source-name guards, center-crop math for landscape/portrait/square, invalid dimensions, and the 512 px target. |
 | `tests/playlistName.test.ts` | Name trim/length/control rules, default Untitled naming, playlist/item id patterns. |
 | `tests/playlistPickerModel.test.ts` | New row order, natural filter, missing meta. |
@@ -183,7 +183,7 @@ Three tiers drive the built app through raw Chrome DevTools Protocol (CDP). They
 
 | Tier | Command | Scope | When to run |
 | --- | --- | --- | --- |
-| 1 - smoke | `npm run test:e2e` | Scan, album open, playback, mixed-format scan, per-format playback/midpoint seek/quality/cover/lyrics, unsupported-format exclusion, album quality header, shared track/playlist list headers and clock icons, inset rounded row hover/current surfaces with header clearance, heart-before-time order with an inset duration, album-link text-sized hitbox, track-row artist/album links, album-header artist links, playlist bare icon-only More, playlist inline-name commit on blur and navigation, Now Playing album/artist hover, shared list-header/post-rule gap, formatted release date above the normalized copyright block and release rows, Now Playing quality, Track info via context menu and the `i` toggle, player-bar current-track Track info, vertically centered transport controls with optical offsets for the skip/play glyphs and centered pause bars, stable seek timeline across track changes, player-card hover/hitbox, seek-bar drag preview/commit, shared queue/playlist drag pickup/settle, lineless track lists, queue header/count cleanup, shared floating-window chrome, shuffle/repeat controls, queue panel/drag/context menus + icon-only header actions + Escape priority, album-card menu Go to artist, favorites not-created/ready states, first-write LyrixData files, Favorites view/empty state, heart removal, F shortcut, queue hearts, history off/opt-in, counted play append, Recent view/meta, immediate Recent highlight on playback, recent queue context, Clear confirmation, shortcuts overlay + Escape layering, Media Session metadata/state, line/word/plain lyrics, missing lyrics, line seek, live track changes, Now Playing open/close, search/view/scroll preservation, console cleanliness. | Required for UI and Contract changes. Not for Cosmetic or Logic changes. |
+| 1 - smoke | `npm run test:e2e` | Scan, album open, playback, mixed-format scan, per-format playback/midpoint seek/quality/cover/lyrics, unsupported-format exclusion, album quality header, shared track/playlist list headers and clock icons, inset rounded row hover/current surfaces with header clearance, heart-before-time order with an inset duration, album-link text-sized hitbox, track-row artist/album links, album-header artist links, playlist bare icon-only More, playlist inline-name commit on blur and navigation, playlist sidebar drag order in expanded and collapsed modes with new playlists first, Now Playing album/artist hover, shared list-header/post-rule gap, formatted release date above the normalized copyright block and release rows, Now Playing quality, Track info via context menu and the `i` toggle, player-bar current-track Track info, vertically centered transport controls with optical offsets for the skip/play glyphs and centered pause bars, stable seek timeline across track changes, player-card hover/hitbox, seek-bar drag preview/commit, shared queue/playlist drag pickup/settle, lineless track lists, queue header/count cleanup, shared floating-window chrome, shuffle/repeat controls, queue panel/drag/context menus + icon-only header actions + Escape priority, album-card menu Go to artist, favorites not-created/ready states, first-write LyrixData files, Favorites view/empty state, heart removal, F shortcut, queue hearts, history off/opt-in, counted play append, Recent view/meta, immediate Recent highlight on playback, recent queue context, Clear confirmation, shortcuts overlay + Escape layering, Media Session metadata/state, line/word/plain lyrics, missing lyrics, line seek, live track changes, Now Playing open/close, search/view/scroll preservation, console cleanliness. | Required for UI and Contract changes. Not for Cosmetic or Logic changes. |
 | 2 — full | `npm run test:e2e:full` | Startup and cached settings, library metadata, transport wiring, volume persistence, rescan, relaunch, views/search/sort, virtualization with 600 tracks, renderer health. | Required for Contract changes. Not for UI, Logic, or Cosmetic changes. |
 | 3 — visual | `npm run test:e2e:visual` | Three-color word highlighting (white unsung current words, grey inactive, coral sweep/marker, coral retained on sung syllables), close/reopen stale-progress regression, active-line sharpness, neutral gray Now Playing info toggle, mono smoke quality line, player-bar button colors/sizes/icons, optical offsets for the skip/play glyphs with centered pause bars, neutral shuffle/repeat states, and the mist play button. | Required when appearance changed and the visual suite covers the area; otherwise use a screenshot or manual eyeball. |
 
@@ -212,7 +212,11 @@ The harness layout is:
   navigate to their detail pages, that the album header artist is a link, and that the playlist More
   action is a bare icon-only three-dot button. Playlist-name
   checks assert blur commits the draft, an invalid blur is discarded, and switching playlists flushes
-  the previous draft before the next detail renders. Now Playing hover checks
+  the previous draft before the next detail renders. Playlist sidebar-order checks assert a new
+  playlist is first in both the sidebar and main summaries, then drag the first row to the end in the
+  expanded sidebar and the compact rail, checking the shared ghost/source/shift visuals, that
+  playlist thumbnails are not native drag sources, and the
+  persisted order after each drop. Now Playing hover checks
   assert both album and artist links turn coral with no underline.
   App-bar checks verify the menu trigger, brand/status, and centered scoped search live in one
   drag-region bar; per-view checks verify the Library eyebrow, Library title, and
@@ -248,7 +252,7 @@ The harness layout is:
   the obsidian card highlight while each credit only turns coral when itself hovered, without
   underline. Seek-bar checks drag while paused, assert the fill and label preview without moving
   `audio.currentTime`, then release and assert the seek and the paused bar state stay in sync.
-  Drag checks cover both the queue and playlist: the fixed clone renders above the queue panel, the
+  Drag checks cover the queue, playlist, and sidebar playlist section: the fixed clone renders above the queue panel, the
   source row hides, neighbouring rows shift, no insertion line is present, and the clone settles into
   the drop slot before it is removed. Lineless-list checks assert the track, album, and playlist rows
   have no bottom border while the track header, album info, and playlist header each keep an inset top

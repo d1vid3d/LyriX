@@ -134,6 +134,8 @@ interface NavSectionDefinition {
   id: string
   label: string
   items: readonly NavItemDefinition[]
+  emptyText?: string
+  reorderable?: boolean
 }
 ```
 
@@ -159,9 +161,9 @@ To add a section without touching the shell:
 A future dynamic section (for example playlists) can supply its own sections/footer items to the
 same model builder. The current **Playlists** section is built by
 `renderer/playlists/playlistNav.ts`, uses detail targets instead of `viewId`, has plus and upload
-icon-only section actions, shows "No playlists yet" when empty, and resolves each row thumbnail from
-the custom cover or the first resolved track's small album cover. A footer item uses the same item
-shape and is rendered below the sections.
+icon-only section actions, shows "No playlists yet" when empty, resolves each row thumbnail from the
+custom cover or the first resolved track's small album cover, and marks the section `reorderable`.
+A footer item uses the same item shape and is rendered below the sections.
 
 ## Sidebar model and DOM (`navModel.ts`, `sidebar.ts`)
 
@@ -181,7 +183,11 @@ section/footer item models. Rules:
 visible label, badge, icon, `title` tooltip (`label (shortcut)`), and `aria-current="page"` when
 active. An item with `thumbnailUrl` (playlists) renders a 24 px rounded `<img>` instead of the SVG
 icon and swaps back to the icon when the image fails. Up/Down/Home/End move roving focus within the
-sidebar; Enter/Space use native button activation. The component knows nothing about controllers.
+sidebar; Enter/Space use native button activation. A `reorderable` section adds a pointer-threshold
+drag on its rows in both sidebar widths, reuses the shared `ListDragController`
+ghost/shift/settle animation, blocks native image drag from its thumbnails, and reports
+`onReorderItem(sectionId, itemId, toIndex)` without owning persistence. The component knows nothing
+about controllers.
 
 `SidebarResizer` (`sidebarResizer.ts`) owns the splitter. It captures the pointer, applies
 `--sidebar-width` to the shell, toggles `.sidebar--collapsed` and `aria-valuenow`, and reports live

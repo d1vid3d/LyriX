@@ -40,8 +40,9 @@ albums.
 | `AppInfo` | `packaged`, `machineId`, and `lyrixData: { status: LyrixDataStatus, formatVersion }`; display-only About facts, no paths. |
 | `FavoritesState` | `items: [{ trackId, addedAt }]` and `missing: [{ path, title, artist, album, addedAt }]`. |
 | `FavoritesSetResult` | `{ ok: true, state }` or `{ ok: false, reason }` with `read-only`, `unavailable`, `newer-version`, or `invalid`. |
-| `PlaylistSummary` / `PlaylistDetailView` | Renderer-safe playlist list/detail shapes (ids, names, statuses, counts, `coverTrackId` fallback, custom `coverUrl`, no paths). |
+| `PlaylistSummary` / `PlaylistDetailView` | Renderer-safe playlist list/detail shapes (ids, names, statuses, counts, `coverTrackId` fallback, custom `coverUrl`, no paths). The array order is the persisted sidebar order. |
 | `PlaylistsMutationResult` / `PlaylistCreateResult` / `PlaylistCoverResult` | `{ ok: true, ... }` or `{ ok: false, reason }` with `read-only`, `unavailable`, `newer-version`, `not-found`, or `invalid`; the cover result may also carry `canceled`. |
+| `PlaylistReorderInput` | `{ id, toIndex }` for moving a playlist within the persisted sidebar order. |
 | `HistoryItem` | `trackId`, `lastPlayedAt`, `playCount` after aggregation. |
 | `HistoryRecordingState` | `enabled`, `status` (`off`/`recording`/`not-created`/`blocked`), and blocked `reason`. |
 | `HistoryState` | `recent: HistoryItem[]` plus the recording state. |

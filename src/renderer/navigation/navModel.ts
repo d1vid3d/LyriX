@@ -45,6 +45,7 @@ export interface NavSectionModel {
   items: NavItemModel[]
   actions: readonly NavSectionActionModel[]
   emptyText: string | null
+  reorderable: boolean
 }
 
 export interface NavModel {
@@ -124,7 +125,8 @@ export function buildNavModel(options: BuildNavModelOptions): NavModel {
       label: section.label,
       items: section.items.map(buildItem),
       actions: section.actions ?? [],
-      emptyText: section.emptyText ?? null
+      emptyText: section.emptyText ?? null,
+      reorderable: section.reorderable === true
     })),
     footerItems: footerItems.map(buildItem),
     collapsed: options.collapsed

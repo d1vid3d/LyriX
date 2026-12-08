@@ -482,6 +482,19 @@ body[data-platform='darwin'] .app-bar {
   color: var(--white);
 }
 
+.sidebar__list--reorderable .sidebar__item--reorderable {
+  user-select: none;
+}
+
+body.is-reordering .sidebar__item--reorderable {
+  cursor: grabbing;
+}
+
+.sidebar--collapsed .sidebar__playlist-item {
+  width: 48px;
+  margin: 0 auto;
+}
+
 .sidebar__icon {
   display: none;
   width: 18px;

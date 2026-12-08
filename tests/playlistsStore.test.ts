@@ -130,13 +130,51 @@ describe('PlaylistsStore', () => {
     expect((await playlists.list()).map((summary) => summary.name)).toEqual([
       'Same',
       'Same',
-      'Untitled playlist',
-      'Untitled playlist 2'
+      'Untitled playlist 2',
+      'Untitled playlist'
     ])
 
     if (!first.ok) return
     expect(await playlists.rename(first.playlistId, 'Renamed')).toEqual({ ok: true })
     expect((await playlists.list()).some((summary) => summary.name === 'Renamed')).toBe(true)
+  })
+
+  it('moves sidebar playlists, keeps new ones at the top, and survives a reload', async () => {
+    const { root, album, playlists } = await setup()
+    const first = await playlists.create('First', [])
+    const second = await playlists.create('Second', [])
+    const third = await playlists.create('Third', [])
+    if (!first.ok || !second.ok || !third.ok) throw new Error('create failed')
+
+    expect((await playlists.list()).map((summary) => summary.name)).toEqual([
+      'Third',
+      'Second',
+      'First'
+    ])
+
+    expect(await playlists.move(third.playlistId, 2)).toEqual({ ok: true })
+    expect((await playlists.list()).map((summary) => summary.name)).toEqual([
+      'Second',
+      'First',
+      'Third'
+    ])
+
+    const fourth = await playlists.create('Fourth', [])
+    if (!fourth.ok) throw new Error('create failed')
+    expect((await playlists.list()).map((summary) => summary.name)).toEqual([
+      'Fourth',
+      'Second',
+      'First',
+      'Third'
+    ])
+
+    await playlists.setLibrary(root, [album])
+    expect((await playlists.list()).map((summary) => summary.name)).toEqual([
+      'Fourth',
+      'Second',
+      'First',
+      'Third'
+    ])
   })
 
   it('adds duplicates and inserts at an index with stable distinct item ids', async () => {

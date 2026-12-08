@@ -70,7 +70,7 @@ import { createNavigationScroll } from './navigationScroll'
 import { NowPlayingController } from './nowPlaying'
 import { PlayerBar } from './playerBar'
 import { PlaylistList } from '../playlists/playlistList'
-import { buildPlaylistsNavSection } from '../playlists/playlistNav'
+import { buildPlaylistsNavSection, PLAYLISTS_NAV_SECTION_ID } from '../playlists/playlistNav'
 import { PlaylistsController } from '../playlists/playlistsController'
 import { buildPlaylistStatusModel, playlistEmptyMessage } from '../playlists/playlistStatusModel'
 import { PlaylistView } from '../playlists/playlistView'
@@ -624,11 +624,15 @@ sidebar = new Sidebar({
       if (item.viewId) navigation.switchView(item.viewId)
     },
     onSectionAction: (sectionId, actionId) => {
-      if (sectionId !== 'playlists') return
+      if (sectionId !== PLAYLISTS_NAV_SECTION_ID) return
       if (actionId === 'new-playlist') void createPlaylistWithTracks('', [])
       else if (actionId === 'import-playlist') void importPlaylist()
     },
-    onItemMenu: (item, position) => openPlaylistSidebarMenu(item, position)
+    onItemMenu: (item, position) => openPlaylistSidebarMenu(item, position),
+    onReorderItem: (sectionId, itemId, toIndex) => {
+      if (sectionId !== PLAYLISTS_NAV_SECTION_ID) return
+      void playlistsController.move(itemId, toIndex)
+    }
   }
 })
 

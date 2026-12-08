@@ -24,6 +24,9 @@ IPC contract, and the M3U8 import/export pipeline.
   portable 512 px center-cropped JPEG and travels with the library.
 - `playlistId` is a random 32-character lowercase hex string, independent of the name. Renaming never
   moves a file.
+- Sidebar order is not stored in playlist files. The optional `playlistOrder: string[]` in
+  `library.json` lists playlist ids in display order. It is not an index: the directory listing
+  remains the source of truth, and ids whose files disappeared are ignored.
 - File shape:
 
 ```json
@@ -83,7 +86,9 @@ clobbered. Unknown item ids are ignored. Relinked refs are reported immediately 
 during a real successful mutation.
 
 Summaries: `{ id, name, trackCount, missingCount, durationSec, updatedAt, readOnly,
-coverTrackId, coverUrl }`, sorted by name with case-insensitive natural ordering. `trackCount` and
+coverTrackId, coverUrl }`, sorted by `library.json`'s optional `playlistOrder`. New and imported
+playlists are written first. Playlists missing from the order (legacy or externally added files)
+sort by name above ordered entries, so a library with no order stays name-sorted. `trackCount` and
 duration cover resolved items; `missingCount` covers unresolved stored refs. `coverTrackId` is the
 first resolved track (the renderer's fallback cover); `coverUrl` is the custom cover URL or null.
 
@@ -91,11 +96,13 @@ Detail items: `{ itemId, status: found | relinked | missing, trackId | null, add
 artist, album, durationSec }`. Missing items use the stored fingerprint text. `PlaylistDetailView`
 also carries `coverUrl`.
 
-Operations: `create(name?, trackIds?)`, `rename`, `delete`, `addTracks(trackIds, index?)`
-(duplicates and insertion index supported), `removeItems(itemIds)`, `moveItem(itemId, toIndex)`,
-`removeMissing`, `setCover(jpeg, version)`, and `removeCover`. Removing missing items requires a live
-library index. A mutation with no real change does not write. `setCover` writes the JPEG first and
-then the JSON stamp; `removeCover` clears the stamp first and then deletes the JPEG (best effort).
+Operations: `create(name?, trackIds?)`, `rename`, `delete`, `move(id, toIndex)`,
+`addTracks(trackIds, index?)` (duplicates and insertion index supported), `removeItems(itemIds)`,
+`moveItem(itemId, toIndex)`, `removeMissing`, `setCover(jpeg, version)`, and `removeCover`. `create`
+writes the new id first in `playlistOrder`; `move` rewrites the order and does not touch playlist
+files. Removing missing items requires a live library index. A mutation with no real change does not
+write. `setCover` writes the JPEG first and then the JSON stamp; `removeCover` clears the stamp first
+and then deletes the JPEG (best effort).
 The native picker lives in `playlistsCoverFlow.ts`: it validates the id and write status in main,
 opens the dialog, compresses the image, and passes bytes to `setCover`. The renderer never supplies a
 path.
@@ -112,6 +119,7 @@ path.
 | `playlists:add-tracks` | `{ id, trackIds, index? }` | mutation result |
 | `playlists:remove-items` | `{ id, itemIds }` | mutation result |
 | `playlists:move-item` | `{ id, itemId, toIndex }` | mutation result |
+| `playlists:reorder` | `{ id, toIndex }` | mutation result |
 | `playlists:remove-missing` | playlist id | mutation result |
 | `playlists:set-cover` | playlist id | `{ ok: true } \| { ok: true, canceled: true } \| failure` |
 | `playlists:remove-cover` | playlist id | mutation result |
@@ -120,8 +128,8 @@ path.
 
 Failures are `{ ok: false, reason }` with `read-only`, `unavailable`, `newer-version`, `not-found`,
 or `invalid`. Every handler validates inputs, catches errors, and never throws across IPC. Inputs
-carry only playlist ids, item ids, and track ids; no paths. `playlists:changed` is debounced about
-300 ms and carries renderer-safe summaries.
+carry only playlist ids, item ids, track ids, and order indices; no paths. `playlists:changed` is
+debounced about 300 ms and carries renderer-safe summaries.
 
 ## M3U8 export (`m3u8.ts`, `playlistsTransfer.ts`)
 

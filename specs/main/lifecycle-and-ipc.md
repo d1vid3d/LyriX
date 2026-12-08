@@ -102,7 +102,7 @@ the in-memory snapshot.
 | `playlists:get` | playlist id | `PlaylistDetailView \| null` |
 | `playlists:create` | `{ name, trackIds? }` | `{ ok: true, playlistId } \| failure` |
 | `playlists:rename` / `delete` / `remove-missing` | validated id/name | mutation result |
-| `playlists:add-tracks` / `remove-items` / `move-item` | validated ids and index | mutation result |
+| `playlists:add-tracks` / `remove-items` / `move-item` / `reorder` | validated ids and index | mutation result |
 | `playlists:export` | playlist id | `{ exported, skipped, fileName } \| canceled \| failure` |
 | `playlists:import` | - | `{ playlistId, imported, total, unmatched } \| canceled \| failure` |
 | `lyrics:get-sources` | `trackId: unknown` | `LyricSources \| null` |
@@ -179,7 +179,7 @@ The preload exposes exactly one global, `window.library`, typed by `LibraryApi`:
 | `clearHistory()` | `history:clear` | Atomically empties history.jsonl. |
 | `getPlaylists()` / `getPlaylist(id)` | `playlists:list` / `get` | Renderer-safe summaries/details, no paths. |
 | `createPlaylist` / `renamePlaylist` / `deletePlaylist` | `playlists:create` / `rename` / `delete` | Validates names/ids and returns playlist ids or a failure reason. |
-| `addPlaylistTracks` / `removePlaylistItems` / `movePlaylistItem` / `removePlaylistMissing` | matching channels | Id/item-id-only mutations. |
+| `addPlaylistTracks` / `removePlaylistItems` / `movePlaylistItem` / `reorderPlaylist` / `removePlaylistMissing` | matching channels | Id/item-id/index-only mutations; `reorderPlaylist` persists the sidebar order in `library.json`. |
 | `exportPlaylist(id)` / `importPlaylist()` | `playlists:export` / `import` | Native dialogs live in main; only counts/ids cross. |
 | `getSettings()` | `settings:get` | Returns normalized settings. |
 | `updateSettings(patch)` | `settings:update` | Strict field patch (`lyricPreference`, `rescanOnStartup`); returns the saved settings or a failure. |

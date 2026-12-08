@@ -36,6 +36,8 @@ export interface NavSectionDefinition {
   items: readonly NavItemDefinition[]
   actions?: readonly NavSectionActionDefinition[]
   emptyText?: string
+  /** Section items can be pointer-dragged to reorder; the owning controller persists it. */
+  reorderable?: boolean
 }
 
 /**
