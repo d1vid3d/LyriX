@@ -536,6 +536,7 @@ nowPlaying = new NowPlayingController({
 toolbar = new ToolbarController({
   elements,
   getActiveView: () => navigation.getActiveView(),
+  getActiveDetail: () => navigation.getDetail(),
   setActiveView: (view) => navigation.setActiveView(view),
   isNowPlayingOpen: () => nowPlaying.isOpen(),
   leaveNowPlaying: () => nowPlaying.leaveForNavigation(),

@@ -292,7 +292,8 @@ menu. The app bar no longer contains a view switcher, sort select, or help butto
 
 - `applyUiSettings` validates persisted view/sort keys, sets the restored view through navigation,
   and selects defaults.
-- `syncViewControls` updates the scoped search placeholder/`aria-label` for the active view, closes a
+- `syncViewControls` updates the scoped search placeholder/`aria-label` for the active view (using
+  `Search this playlist...` / `Search this playlist` when a playlist detail is open), closes a
   stale sort menu if the view changed, and refreshes the sort button's label, `data-sort-key`, and
   `aria-expanded`.
 - The sort button opens a radio-style `SortMenu` built from `getSortOptions(activeView)`, with the

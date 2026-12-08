@@ -2932,6 +2932,19 @@ async function main(runner, ctx) {
     playlistSummary.startsWith('1 track · '),
     playlistSummary
   )
+  const playlistSearch = await cdp.evaluate(`(() => {
+    const input = document.querySelector('#search')
+    return {
+      placeholder: input?.getAttribute('placeholder') ?? '',
+      label: input?.getAttribute('aria-label') ?? ''
+    }
+  })()`)
+  runner.check(
+    'playlist detail scopes the search placeholder and label',
+    playlistSearch.placeholder === 'Search this playlist...' &&
+      playlistSearch.label === 'Search this playlist',
+    JSON.stringify(playlistSearch)
+  )
 
   await clickSelector(cdp, '#playlist-name')
   await cdp.waitFor(

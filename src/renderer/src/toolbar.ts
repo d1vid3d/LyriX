@@ -10,12 +10,14 @@ import {
   isSortKey
 } from '../library/query'
 import type { LibraryView } from '../library/query'
+import type { DetailRef } from '../navigation/navigationHistory'
 import { SortMenu } from '../ui/sortMenu'
 import type { AppElements } from './dom'
 
 export interface ToolbarDeps {
   elements: AppElements
   getActiveView(): LibraryView
+  getActiveDetail?(): DetailRef | null
   setActiveView(view: LibraryView): void
   isNowPlayingOpen(): boolean
   leaveNowPlaying(): void
@@ -108,8 +110,15 @@ export class ToolbarController {
       this.sortMenu.close(false)
     }
 
-    elements.searchInput.placeholder = getSearchPlaceholder(activeView)
-    elements.searchInput.setAttribute('aria-label', getSearchLabel(activeView))
+    const detail = this.deps.getActiveDetail?.() ?? null
+    const playlistDetail = detail?.kind === 'playlist'
+    elements.searchInput.placeholder = playlistDetail
+      ? 'Search this playlist...'
+      : getSearchPlaceholder(activeView)
+    elements.searchInput.setAttribute(
+      'aria-label',
+      playlistDetail ? 'Search this playlist' : getSearchLabel(activeView)
+    )
     this.syncSortButton()
   }
 
