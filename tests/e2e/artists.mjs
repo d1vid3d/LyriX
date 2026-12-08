@@ -224,7 +224,10 @@ async function run() {
       'utf8'
     )
 
-    app = await launchApp({ userDataDir, settings: { lastFolder: musicDir, volume: 0 } })
+    app = await launchApp({
+      userDataDir,
+      settings: { lastFolder: musicDir, volume: 0, rescanOnStartup: false }
+    })
     const failures = await runSuite({
       title: 'E2E artists',
       main: (runner) => main(runner, { cdp: app.cdp }),

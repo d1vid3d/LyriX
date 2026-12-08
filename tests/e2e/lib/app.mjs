@@ -20,9 +20,10 @@ export function fixturePath(...parts) {
   return join(fixturesRoot, ...parts)
 }
 
-/** Creates a throw-away directory under the OS temp dir. */
+/** Creates a throw-away directory under the OS temp dir and resolves 8.3 short names. */
 export async function makeTempRoot(label) {
-  return fs.mkdtemp(join(tmpdir(), `lyrix-e2e-${label}-`))
+  const root = await fs.mkdtemp(join(tmpdir(), `lyrix-e2e-${label}-`))
+  return fs.realpath(root)
 }
 
 export async function seedSettings(userDataDir, settings = {}) {

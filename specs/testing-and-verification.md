@@ -252,10 +252,10 @@ The harness layout is:
   first, the right block hides at 760px, and the card/center never overlap or overflow. The Now Playing checks toggle the overlay from the card/chevron, verify the header owns
   Close + Translation + source controls on one row, confirm the duplicate heart is gone, and verify
   the track title opens the album instead.
-- `tests/e2e/artists.mjs` - Tier 1 companion. Seeds a v2 `library-cache.json` (including empty
-  extras and FLAC quality) with patched multi-artist credits, then checks split artist rows/counts,
-  collab albums under both artists, the full display credit, per-name Now Playing/player-bar links,
-  and first-credit `Go to artist`.
+- `tests/e2e/artists.mjs` - Tier 1 companion. Seeds a v3 `library-cache.json` (including empty
+  extras and FLAC quality) with patched multi-artist credits and disables startup refresh so the
+  patch is authoritative, then checks split artist rows/counts, collab albums under both artists,
+  the full display credit, per-name Now Playing/player-bar links, and first-credit `Go to artist`.
 - `tests/e2e/full/index.mjs` — Tier 2 orchestrator; `library.mjs`, `playback.mjs`, and `views.mjs`
   hold the domain checks.
 - `tests/e2e/full/visual.mjs` — Tier 3.
@@ -264,8 +264,9 @@ The harness layout is:
 The harness launches Electron with `--remote-debugging-port=0`, reads the port from
 `DevToolsActivePort` in the isolated `userData` directory, and seeds `settings.json` with
 `lastFolder` so no native folder dialog is needed. Fixtures are copied into the OS temp directory
-and never scanned in place. Prerequisites are Node 22+ and a graphical desktop session; fixture
-regeneration additionally needs ffmpeg on `PATH`.
+and never scanned in place. Temp roots are canonicalized with `fs.realpath` so seeded cache paths
+match the app's realpath-normalized folder. Prerequisites are Node 22+ and a graphical desktop
+session; fixture regeneration additionally needs ffmpeg on `PATH`.
 
 On failure, the suites keep the temp root and print its path. `<tempRoot>/artifacts/` contains
 `failure.png`, `renderer-console.log`, `app.log`, `state.json`, and `failures.json` when available.
