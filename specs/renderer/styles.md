@@ -108,8 +108,9 @@ Component CSS must consume these tokens; no component sheet contains a literal h
   mono 10px Title/Artist/Album labels, 36px covers, 13px titles, 12px ash artist/album cells, mono
   11px durations, and a reserved 40px heart column. Recently played adds the mono meta column
   before the duration. Header padding and row padding align exactly. The inset top rule
-  (`--space-3` on each side) is attached to the header's bottom edge, so labels and rule share one
-  consistent gap across every list.
+  (`--space-3` on each side) is attached to the header's bottom edge, and every shared track row uses
+  the same inset `--obsidian` hover/current surface: `--space-3` side insets, 8px radius, and 8px
+  clearance below the rule. Album rows and queue rows keep their own surfaces.
 - Favorites and Recently played show their status line and actions on the second header row. The
   Recently played empty state is a structured block: `HISTORY` eyebrow, 20/500 “Nothing played yet”,
   a 14px smoke body, the primary Start recording action, and the mono `v… | local-first | <folder>`
@@ -127,7 +128,7 @@ Component CSS must consume these tokens; no component sheet contains a literal h
   structure; sidebar history owns Back/Forward.
 - Playlist detail reuses the cover/heading/action language, a mono summary line, an inset top rule,
   a bare 28px icon-only More trigger that only shows a hover well, the shared lineless track rows with
-  drag/remove variants, and a centered empty state.
+  the inset rounded hover/current surface, drag/remove variants, and a centered empty state.
 
 ## Drag reorder (`styles/drag.css`)
 

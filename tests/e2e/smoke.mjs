@@ -2395,21 +2395,33 @@ async function main(runner, ctx) {
     const row = document.querySelector('#track-scroll .track-row-wrap')
     const header = document.querySelector('#track-scroll .list-header')
     const rule = header ? getComputedStyle(header, '::after') : null
+    const surface = row ? getComputedStyle(row, '::before') : null
+    const headerBox = header?.getBoundingClientRect()
+    const rowBox = row?.getBoundingClientRect()
     return {
       row: row ? getComputedStyle(row).borderBottomWidth : '',
       header: header ? getComputedStyle(header).borderBottomWidth : '',
       ruleHeight: rule?.height ?? '',
       ruleLeft: rule ? parseFloat(rule.left) : 0,
-      ruleRight: rule ? parseFloat(rule.right) : 0
+      ruleRight: rule ? parseFloat(rule.right) : 0,
+      surfaceLeft: surface ? parseFloat(surface.left) : 0,
+      surfaceRight: surface ? parseFloat(surface.right) : 0,
+      surfaceRadius: surface ? parseFloat(surface.borderTopLeftRadius) : 0,
+      gap: headerBox && rowBox ? Math.round(rowBox.top - headerBox.bottom) : null
     }
   })()`)
   runner.check(
-    'track list keeps only an inset header rule',
+    'track list keeps only an inset, rounded, gapped hover surface',
     trackListBorders.row === '0px' &&
       trackListBorders.header === '0px' &&
       trackListBorders.ruleHeight === '1px' &&
       trackListBorders.ruleLeft > 0 &&
-      trackListBorders.ruleRight > 0,
+      trackListBorders.ruleRight > 0 &&
+      trackListBorders.surfaceLeft === trackListBorders.ruleLeft &&
+      trackListBorders.surfaceRight === trackListBorders.ruleRight &&
+      trackListBorders.surfaceRadius === 8 &&
+      trackListBorders.gap !== null &&
+      trackListBorders.gap >= 6,
     JSON.stringify(trackListBorders)
   )
 
@@ -2879,6 +2891,9 @@ async function main(runner, ctx) {
     const row = scroll?.querySelector('.track-row')
     const rowWrap = scroll?.querySelector('.track-row-wrap--playlist')
     const rule = header ? getComputedStyle(header, '::after') : null
+    const surface = rowWrap ? getComputedStyle(rowWrap, '::before') : null
+    const headerBox = header?.getBoundingClientRect()
+    const rowBox = rowWrap?.getBoundingClientRect()
     const left = (element) => element?.getBoundingClientRect().left ?? 0
     return {
       labels: cells.map((cell) => cell.textContent ?? ''),
@@ -2891,11 +2906,14 @@ async function main(runner, ctx) {
       border: rowWrap ? getComputedStyle(rowWrap).borderBottomWidth : '',
       ruleHeight: rule?.height ?? '',
       ruleLeft: rule ? parseFloat(rule.left) : 0,
-      ruleRight: rule ? parseFloat(rule.right) : 0
+      ruleRight: rule ? parseFloat(rule.right) : 0,
+      surfaceLeft: surface ? parseFloat(surface.left) : 0,
+      surfaceRadius: surface ? parseFloat(surface.borderTopLeftRadius) : 0,
+      gap: headerBox && rowBox ? Math.round(rowBox.top - headerBox.bottom) : null
     }
   })()`)
   runner.check(
-    'playlist header labels the columns, aligns, and keeps lineless rows',
+    'playlist header labels the columns, aligns, and keeps an inset gapped surface',
     JSON.stringify(playlistHeader.labels) ===
       JSON.stringify(['', '', 'Title', 'Artist', 'Album', '', '', '']) &&
       playlistHeader.timeIcon === '#ui-clock' &&
@@ -2903,7 +2921,11 @@ async function main(runner, ctx) {
       playlistHeader.border === '0px' &&
       playlistHeader.ruleHeight === '1px' &&
       playlistHeader.ruleLeft > 0 &&
-      playlistHeader.ruleRight > 0,
+      playlistHeader.ruleRight > 0 &&
+      playlistHeader.surfaceLeft === playlistHeader.ruleLeft &&
+      playlistHeader.surfaceRadius === 8 &&
+      playlistHeader.gap !== null &&
+      playlistHeader.gap >= 6,
     JSON.stringify(playlistHeader)
   )
 

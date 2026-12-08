@@ -904,13 +904,28 @@ body.is-resizing-sidebar {
 }
 
 .track-row-wrap {
+  position: relative;
   display: flex;
   align-items: center;
   width: 100%;
+  isolation: isolate;
 }
 
-.track-row-wrap:hover,
-.track-row-wrap:has(.track-row.playing) {
+/* Shared hover/current surface for every virtual track list (Tracks, Favorites, Recently played,
+   and Playlist). The inset and radius match the sticky header rule so the surface never touches the
+   panel edge; album rows and queue rows keep their own structurally different treatments. */
+.track-row-wrap::before {
+  position: absolute;
+  inset: 0 var(--space-3);
+  z-index: -1;
+  border-radius: var(--radius-8);
+  background: transparent;
+  content: '';
+  pointer-events: none;
+}
+
+.track-row-wrap:hover::before,
+.track-row-wrap:has(.track-row.playing)::before {
   background: var(--obsidian);
 }
 
@@ -1049,6 +1064,12 @@ body.is-resizing-sidebar {
 
 .virtual-list-spacer {
   min-height: 0;
+}
+
+/* Keep the first virtual row's hover/current surface clear of the sticky header rule. Album rows
+   get the same 8px clearance from their own list padding; queue rows keep their panel spacing. */
+.track-scroll > .virtual-list-spacer {
+  margin-top: 8px;
 }
 
 .empty-state {

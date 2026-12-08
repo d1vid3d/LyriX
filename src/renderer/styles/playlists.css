@@ -229,16 +229,11 @@
   gap: 4px;
 }
 
-.track-row-wrap--playlist:hover,
-.track-row-wrap--playlist:has(.track-row.playing) {
-  background: var(--obsidian);
-}
-
-.list-drag--active .track-row-wrap--playlist:hover {
+.list-drag--active .track-row-wrap--playlist:hover::before {
   background: transparent;
 }
 
-.list-drag--active .track-row-wrap--playlist:has(.track-row.playing) {
+.list-drag--active .track-row-wrap--playlist:has(.track-row.playing)::before {
   background: var(--obsidian);
 }
 
