@@ -1581,8 +1581,9 @@ body.is-resizing-sidebar {
   height: 16px;
 }
 
-/* Optical centering: the skip glyphs are bar-heavy on one side, and the primary icon sits
-   slightly left in the white circle at its geometric center. */
+/* Optical centering: the skip glyphs are bar-heavy on one side, and the play triangle's solid base
+   reads left of its bounding-box center. The pause bars are symmetric and stay on the geometric
+   center. */
 #previous .icon {
   transform: translateX(-1px);
 }
@@ -1591,8 +1592,12 @@ body.is-resizing-sidebar {
   transform: translateX(1px);
 }
 
-.play-pause .icon {
+.play-pause .icon-play {
   transform: translateX(1px);
+}
+
+.play-pause .icon-pause {
+  transform: none;
 }
 
 .control-button--primary {

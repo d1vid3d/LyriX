@@ -152,7 +152,8 @@ Component CSS must consume these tokens; no component sheet contains a literal h
   sit beside the text, and the empty space to the card's right is not clickable.
 - Center: five transport buttons (34px shuffle/prev/next/repeat, 38px play/pause) above the time /
   seek / duration row. The control row is vertically centered between the bar's top edge and the
-  seek line; transport glyphs use 1px horizontal optical offsets. Times are mono 10px smoke in 38px
+  seek line; the skip glyphs and the play triangle use their 1px horizontal optical offsets, while
+  the symmetric pause bars stay on the circle's geometric center. Times are mono 10px smoke in 38px
   columns.
 - Right: 110px volume pill and 34px queue toggle.
 - Seek and volume remain real range inputs for behavior, but are rendered as 4px pills: a

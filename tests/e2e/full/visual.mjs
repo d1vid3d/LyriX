@@ -362,7 +362,7 @@ async function playerButtons(runner, tempRoot) {
       idle.playPause.height === 38
   )
   runner.check(
-    'transport glyphs use optical centering offsets',
+    'skip and play glyphs keep optical offsets while pause stays centered',
     idle.previous.iconOffsetX === -1 &&
       idle.previous.iconOffsetY === 0 &&
       idle.next.iconOffsetX === 1 &&
@@ -422,8 +422,8 @@ async function playerButtons(runner, tempRoot) {
   )
   runner.check('pause icon visible while playing', playing.playPause.visibleIconCount === 1)
   runner.check(
-    'pause glyph uses optical centering',
-    playing.playPause.iconOffsetX === 1 && playing.playPause.iconOffsetY === 0,
+    'pause glyph stays centered in the circle',
+    playing.playPause.iconOffsetX === 0 && playing.playPause.iconOffsetY === 0,
     JSON.stringify(playing.playPause)
   )
   runner.check('previous enabled while playing', !playing.previous.disabled)
