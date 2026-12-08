@@ -89,11 +89,10 @@ dispatch. The `checks` job uses `windows-latest` with Node 22 and runs, in order
 Superseded runs on the same ref are cancelled.
 
 The `e2e` job runs after `checks` on the same runner image and invokes `npm run test:e2e` (build
-plus Tier 1). It is limited to pushes and manual dispatch until a hosted Windows runner has proven
-it can launch Electron and drive the CDP suites; after one green run, remove the pull-request
-exclusion and make it a required check. If the hosted runner cannot launch Electron, move the job
-to a self-hosted Windows runner with a desktop session rather than dropping the suite.
-Packaging and installer generation remain separate from the verification workflow.
+plus Tier 1). It runs on the same triggers as `checks`; mark it as a required check in branch
+protection. If a runner cannot launch Electron, move the job to a self-hosted Windows runner with a
+desktop session rather than dropping the suite. Packaging and installer generation remain separate
+from the verification workflow.
 
 ## TypeScript projects
 

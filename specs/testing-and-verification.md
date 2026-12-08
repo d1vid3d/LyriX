@@ -43,7 +43,7 @@ results for that matrix.
 
 The non-E2E checks also run in CI on every pull request and on pushes to `main` and `dev`; the
 workflow scope is owned by [build-and-config.md](build-and-config.md). Tier 1 also runs in the
-separate `e2e` CI job on pushes and manual dispatch until it is proven on a hosted runner.
+separate `e2e` CI job on pull requests, pushes, and manual dispatch.
 
 ## Coverage map
 
