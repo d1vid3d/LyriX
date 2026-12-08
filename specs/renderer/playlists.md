@@ -72,8 +72,10 @@ persisted as `lastView`.
   (`detail.coverUrl`), else the first resolved track's album cover, else the `♪` placeholder; a
   custom cover that fails to load falls back to the track cover. Read-only playlists hide the cover
   button.
-- Inline-editable name validated by the shared name rules (Enter commits, Escape cancels),
-  `<n> tracks · duration`, status line, Play, Shuffle, and a bare icon-only three-dot More menu
+- Inline-editable name validated by the shared name rules (Enter commits, Escape cancels, blur
+  commits, and leaving the playlist flushes the draft before the next detail renders). An invalid
+  blurred value is discarded. `<n> tracks · duration`, status line, Play, Shuffle, and a bare
+  icon-only three-dot More menu
   (Rename, Change cover…, Remove cover, Export as M3U8…, Remove missing, Delete playlist). The
   sidebar context menu mirrors the cover actions.
 - `Change cover…` calls `setPlaylistCover(id)`; main owns the native picker and writes the JPEG.

@@ -432,9 +432,8 @@ const playlistView = new PlaylistView({
     const summary = id ? findPlaylistSummary(id) : null
     if (summary) contextMenu.show(buildPlaylistMoreMenu(summary), position)
   },
-  onRename: (name) => {
-    const id = currentPlaylistId()
-    if (id) void renamePlaylist(id, name)
+  onRename: (id, name) => {
+    void renamePlaylist(id, name)
   },
   onChangeCover: () => {
     const id = currentPlaylistId()

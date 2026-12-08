@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { copyFixtureTree, launchApp, makeTempRoot, stopAllApps } from './lib/app.mjs'
 import { delay } from './lib/cdp.mjs'
 import {
+  blurActiveElement,
   clickAlbum,
   clickAppMenuItem,
   clickMenuItem,
@@ -3121,6 +3122,106 @@ async function main(runner, ctx) {
     'sidebar thumbnail falls back to the first track cover',
     sidebarFallback.startsWith('media://cover/') && sidebarFallback.endsWith('?size=small'),
     sidebarFallback
+  )
+
+  runner.step('playlist name edit commits on blur and navigation')
+  await clickSelector(cdp, '[data-section-action="new-playlist"]')
+  await cdp.waitFor(
+    'new playlist starts inline edit',
+    `document.querySelector('#playlist-name-input').hidden === false &&
+      document.activeElement === document.querySelector('#playlist-name-input')`
+  )
+  await cdp.evaluate(`(() => {
+    const input = document.querySelector('#playlist-name-input')
+    input.value = 'Blur Mix'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })()`)
+  await blurActiveElement(cdp)
+  await cdp.waitFor(
+    'blur commits the inline playlist name',
+    `document.querySelector('#playlist-name').textContent === 'Blur Mix' &&
+      document.querySelector('#playlist-name-input').hidden === true`
+  )
+  await cdp.waitFor(
+    'blur rename reaches the sidebar',
+    `[...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')]
+      .some((item) => item.textContent.includes('Blur Mix'))`
+  )
+
+  await clickSelector(cdp, '#playlist-name')
+  await cdp.waitFor(
+    'blur-mix playlist re-enters inline edit for invalid check',
+    `document.querySelector('#playlist-name-input').hidden === false`
+  )
+  await cdp.evaluate(`(() => {
+    const input = document.querySelector('#playlist-name-input')
+    input.value = ''
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })()`)
+  await blurActiveElement(cdp)
+  await cdp.waitFor(
+    'an invalid blurred name is discarded',
+    `document.querySelector('#playlist-name').textContent === 'Blur Mix' &&
+      document.querySelector('#playlist-name-input').hidden === true`
+  )
+
+  await clickSelector(cdp, '#playlist-name')
+  await cdp.waitFor(
+    'blur-mix playlist re-enters inline edit',
+    `document.querySelector('#playlist-name-input').hidden === false`
+  )
+  await cdp.evaluate(`(() => {
+    const input = document.querySelector('#playlist-name-input')
+    input.value = 'Navigation Mix'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })()`)
+  await cdp.evaluate(`(() => {
+    const item = [...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')]
+      .find((candidate) => candidate.textContent.includes('Smoke Mix Renamed'))
+    item?.click()
+  })()`)
+  await cdp.waitFor(
+    'switching playlists flushes the previous draft',
+    `document.querySelector('#playlist-name').textContent === 'Smoke Mix Renamed' &&
+      document.querySelector('#playlist-name-input').hidden === true &&
+      [...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')]
+        .some((item) => item.textContent.includes('Navigation Mix'))`
+  )
+
+  await cdp.evaluate(`(() => {
+    const item = [...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')]
+      .find((candidate) => candidate.textContent.includes('Navigation Mix'))
+    item?.click()
+  })()`)
+  await cdp.waitFor(
+    'navigation-mix detail shows its committed name',
+    `document.querySelector('#playlist-name').textContent === 'Navigation Mix'`
+  )
+  await clickSelector(cdp, '#playlist-more')
+  await cdp.waitFor(
+    'navigation-mix More menu opens',
+    `document.querySelector('.context-menu')?.hidden === false`
+  )
+  await clickMenuItem(cdp, 'Delete playlist')
+  await cdp.waitFor(
+    'navigation-mix delete asks for confirmation',
+    `document.querySelector('#confirm-dialog').hidden === false`
+  )
+  await clickSelector(cdp, '.confirm-dialog__confirm')
+  await cdp.waitFor(
+    'navigation-mix playlist is removed',
+    `![...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')]
+      .some((item) => item.textContent.includes('Navigation Mix'))`
+  )
+  await cdp.evaluate(`(() => {
+    const item = [...document.querySelectorAll('#sidebar-nav button[data-detail-kind="playlist"]')]
+      .find((candidate) => candidate.textContent.includes('Smoke Mix Renamed'))
+    item?.click()
+  })()`)
+  await cdp.waitFor(
+    'smoke playlist reopens after cleanup',
+    `document.querySelector('#playlist-view').hidden === false &&
+      document.querySelector('#playlist-name').textContent === 'Smoke Mix Renamed'`
   )
 
   await clickSelector(cdp, '#playlist-more')

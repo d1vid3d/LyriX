@@ -19,7 +19,7 @@ export interface PlaylistViewDeps {
   onPlay(): void
   onShuffle(): void
   onMore(position: MenuPosition): void
-  onRename(name: string): void
+  onRename(id: string, name: string): void
   onChangeCover(): void
 }
 
@@ -27,6 +27,7 @@ export interface PlaylistViewDeps {
 export class PlaylistView {
   private readonly deps: PlaylistViewDeps
   private editing = false
+  private currentId: string | null = null
   private currentName = ''
 
   constructor(deps: PlaylistViewDeps) {
@@ -39,6 +40,7 @@ export class PlaylistView {
     )
     deps.elements.playlistCoverButton.addEventListener('click', () => deps.onChangeCover())
     deps.elements.playlistNameButton.addEventListener('click', () => this.beginNameEdit())
+    deps.elements.playlistNameInput.addEventListener('blur', () => this.flushNameEdit())
     deps.elements.playlistNameInput.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') {
         event.preventDefault()
@@ -54,6 +56,12 @@ export class PlaylistView {
   render(model: PlaylistViewRenderModel): void {
     const { elements } = this.deps
     const { detail, status } = model
+
+    // A route change must not carry the previous playlist's draft into this one.
+    if (this.editing && this.currentId !== null && this.currentId !== detail.id) {
+      this.flushNameEdit()
+    }
+    this.currentId = detail.id
     this.currentName = detail.name
 
     if (!this.editing) {
@@ -103,24 +111,34 @@ export class PlaylistView {
     elements.playlistNameInput.removeAttribute('aria-invalid')
   }
 
+  /** Commits a pending inline edit before the current playlist is left. */
+  flushNameEdit(): void {
+    if (!this.editing) return
+    if (!this.commitName()) this.cancelNameEdit()
+  }
+
   destroy(): void {
     this.cancelNameEdit()
   }
 
-  private commitName(): void {
+  private commitName(): boolean {
     const { elements } = this.deps
     const name = normalizePlaylistName(elements.playlistNameInput.value)
     if (name === null) {
       elements.playlistNameInput.setAttribute('aria-invalid', 'true')
-      return
+      return false
     }
 
+    const id = this.currentId
+    const previousName = this.currentName
     this.editing = false
     elements.playlistNameInput.hidden = true
     elements.playlistNameButton.hidden = false
     elements.playlistNameInput.removeAttribute('aria-invalid')
     elements.playlistNameButton.textContent = name
-    if (name !== this.currentName) this.deps.onRename(name)
+    this.currentName = name
+    if (name !== previousName && id) this.deps.onRename(id, name)
+    return true
   }
 }
 

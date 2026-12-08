@@ -53,10 +53,10 @@
   then Genre, Label, Composer, and Catalog # rows. There is
   no visible `RELEASE` heading, no inline Back button; sidebar Back/Forward handle history.
 - **Artist detail** — artist name/counts, Play and Shuffle, album grid (no inline Back button).
-- **Playlist detail** - cover button with a Change cover overlay, inline-editable name,
-  summary/status, Play/Shuffle, a bare icon-only three-dot More, a shared Title/Artist/Album/clock
-  column header, a virtualized playlist list with artist/album links and drag/remove/missing
-  variants, and read-only state.
+- **Playlist detail** - cover button with a Change cover overlay, inline-editable name that commits
+  on Enter or blur, summary/status, Play/Shuffle, a bare icon-only three-dot More, a shared
+  Title/Artist/Album/clock column header, a virtualized playlist list with artist/album links and
+  drag/remove/missing variants, and read-only state.
 - **Now Playing** - header row with Close on the left and the Translation quick toggle, lyric source
   chip, and neutral gray Track info `i` toggle on the right; body with large cover, title, per-name
   artist links, an album link, a per-track quality line, and the lyric status/scroller. No favorite

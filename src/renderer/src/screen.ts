@@ -106,6 +106,7 @@ export class ScreenController {
     }
 
     const detail = this.deps.navigation.getDetail()
+    if (detail?.kind !== 'playlist') this.deps.playlistView.flushNameEdit()
     if (detail) {
       // Keep the hidden list ready so Back restores it with search and sort applied.
       this.renderLibraryView(this.deps.navigation.getActiveView())
